@@ -1,8 +1,8 @@
 public import ISO_9075_Foundation
 
 public struct _RawRepresentableRawRepresentation<QueryOutput: RawRepresentable>:
-    SQL.QueryRepresentable
-where QueryOutput.RawValue: SQL.QueryBindable {
+    QueryRepresentable
+where QueryOutput.RawValue: QueryBindable {
     public var queryOutput: QueryOutput
 
     public init(queryOutput: QueryOutput) {
@@ -14,23 +14,23 @@ extension _RawRepresentableRawRepresentation: Equatable where QueryOutput: Equat
 extension _RawRepresentableRawRepresentation: Hashable where QueryOutput: Hashable {}
 extension _RawRepresentableRawRepresentation: Sendable where QueryOutput: Sendable {}
 
-extension RawRepresentable where RawValue: SQL.QueryBindable {
+extension RawRepresentable where RawValue: QueryBindable {
     public typealias RawRepresentation = _RawRepresentableRawRepresentation<Self>
 }
 
-extension Optional where Wrapped: RawRepresentable, Wrapped.RawValue: SQL.QueryBindable {
+extension Optional where Wrapped: RawRepresentable, Wrapped.RawValue: QueryBindable {
     @_documentation(visibility: private)
     public typealias RawRepresentation = _RawRepresentableRawRepresentation<Wrapped>?
 }
 
-extension _RawRepresentableRawRepresentation: SQL.QueryBindable {
+extension _RawRepresentableRawRepresentation: QueryBindable {
     public var queryBinding: ISO.`9075`.Value {
         queryOutput.rawValue.queryBinding
     }
 }
 
-extension _RawRepresentableRawRepresentation: SQL.QueryDecodable {
-    public init(decoder: inout some SQL.QueryDecoder & ~Escapable) throws(SQL.QueryDecodingError) {
+extension _RawRepresentableRawRepresentation: QueryDecodable {
+    public init(decoder: inout some QueryDecoder & ~Escapable) throws(QueryDecodingError) {
         let rawValue = try QueryOutput.RawValue(decoder: &decoder)
         guard let queryOutput = QueryOutput(rawValue: rawValue)
         else { throw .dataCorrupted("\(rawValue) as \(QueryOutput.self)") }

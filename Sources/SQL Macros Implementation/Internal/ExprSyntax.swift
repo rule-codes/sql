@@ -5,15 +5,15 @@ import SwiftSyntaxBuilder
 extension ExprSyntax {
     var literalType: TypeSyntax? {
         if self.is(BooleanLiteralExprSyntax.self) {
-            "Swift.Bool"
+            return "Swift.Bool"
         } else if self.is(FloatLiteralExprSyntax.self) {
-            "Swift.Double"
+            return "Swift.Double"
         } else if self.is(IntegerLiteralExprSyntax.self) {
-            "Swift.Int"
+            return "Swift.Int"
         } else if self.is(StringLiteralExprSyntax.self) {
-            "Swift.String"
+            return "Swift.String"
         } else {
-            nil
+            return nil
         }
     }
 

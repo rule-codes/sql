@@ -5,7 +5,7 @@ import RFC_4122
 public import SQL
 import Time
 
-extension Date: SQL.QueryBindable {
+extension Date: QueryBindable {
     public var queryBinding: ISO.`9075`.Value {
         let seconds = timeIntervalSince1970.rounded(.down)
         return .timestamp(
@@ -17,7 +17,7 @@ extension Date: SQL.QueryBindable {
         )
     }
 
-    public init(decoder: inout some SQL.QueryDecoder & ~Escapable) throws(SQL.QueryDecodingError) {
+    public init(decoder: inout some QueryDecoder & ~Escapable) throws(QueryDecodingError) {
         let instant = try Time.Instant(decoder: &decoder)
         self.init(
             timeIntervalSince1970: Double(instant.secondsSinceUnixEpoch) + Double(instant.nanosecondFraction) / 1_000_000_000
@@ -25,26 +25,26 @@ extension Date: SQL.QueryBindable {
     }
 }
 
-extension UUID: SQL.QueryBindable {
+extension UUID: QueryBindable {
     public var queryBinding: ISO.`9075`.Value { .uuid(IETF.RFC.`4122`.UUID(bytes: uuid)) }
 
-    public init(decoder: inout some SQL.QueryDecoder & ~Escapable) throws(SQL.QueryDecodingError) {
+    public init(decoder: inout some QueryDecoder & ~Escapable) throws(QueryDecodingError) {
         self.init(uuid: try IETF.RFC.`4122`.UUID(decoder: &decoder).bytes)
     }
 }
 
-extension Data: SQL.QueryBindable {
+extension Data: QueryBindable {
     public var queryBinding: ISO.`9075`.Value { .blob(map(Byte.init(bitPattern:))) }
 
-    public init(decoder: inout some SQL.QueryDecoder & ~Escapable) throws(SQL.QueryDecodingError) {
+    public init(decoder: inout some QueryDecoder & ~Escapable) throws(QueryDecodingError) {
         self.init(try [Byte](decoder: &decoder).map(\.bitPattern))
     }
 }
 
-extension URL: SQL.QueryBindable {
+extension URL: QueryBindable {
     public var queryBinding: ISO.`9075`.Value { .text(absoluteString) }
 
-    public init(decoder: inout some SQL.QueryDecoder & ~Escapable) throws(SQL.QueryDecodingError) {
+    public init(decoder: inout some QueryDecoder & ~Escapable) throws(QueryDecodingError) {
         let string = try String(decoder: &decoder)
         guard let url = Self(string: string) else { throw .dataCorrupted("\(string) as URL") }
         self = url

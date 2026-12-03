@@ -23,7 +23,7 @@ extension PatternBindingSyntax {
 
         annotated.initializer =
             annotated.initializer
-            ?? InitializerClauseSyntax(
+            ?? InitializerClauseSyntax.init(
                 equal: .equalToken(leadingTrivia: " ", trailingTrivia: " "),
                 value: NilLiteralExprSyntax()
             )

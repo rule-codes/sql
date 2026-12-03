@@ -1,409 +1,409 @@
-extension SQL.Select where From: SQL.Table {
+extension Select where From: Table {
     public subscript<
-        each C: SQL.QueryRepresentable,
-        each J: SQL.Table,
-        S: SQL.SelectStatement<(), From, ()>
+        each C: QueryRepresentable,
+        each J: Table,
+        S: SelectStatement<(), From, ()>
     >(
         dynamicMember keyPath: KeyPath<From.Type, S>
-    ) -> SQL.Select<Columns, From, Joins>
+    ) -> Select<Columns, From, Joins>
     where Columns == (repeat each C), Joins == (repeat each J) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        each J: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        each J: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<C2, From, ()>>
-    ) -> SQL.Select<(repeat each C1, C2), From, Joins>
+        dynamicMember keyPath: KeyPath<From.Type, Select<C2, From, ()>>
+    ) -> Select<(repeat each C1, C2), From, Joins>
     where Columns == (repeat each C1), Joins == (repeat each J) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        each J: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        each J: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(C2, C3), From, ()>>
-    ) -> SQL.Select<(repeat each C1, C2, C3), From, Joins>
+        dynamicMember keyPath: KeyPath<From.Type, Select<(C2, C3), From, ()>>
+    ) -> Select<(repeat each C1, C2, C3), From, Joins>
     where Columns == (repeat each C1), Joins == (repeat each J) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        each J: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        C4: QueryRepresentable,
+        each J: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(C2, C3, C4), From, ()>>
-    ) -> SQL.Select<(repeat each C1, C2, C3, C4), From, Joins>
+        dynamicMember keyPath: KeyPath<From.Type, Select<(C2, C3, C4), From, ()>>
+    ) -> Select<(repeat each C1, C2, C3, C4), From, Joins>
     where Columns == (repeat each C1), Joins == (repeat each J) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        C5: SQL.QueryRepresentable,
-        each J: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        C4: QueryRepresentable,
+        C5: QueryRepresentable,
+        each J: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(C2, C3, C4, C5), From, ()>>
-    ) -> SQL.Select<(repeat each C1, C2, C3, C4, C5), From, Joins>
+        dynamicMember keyPath: KeyPath<From.Type, Select<(C2, C3, C4, C5), From, ()>>
+    ) -> Select<(repeat each C1, C2, C3, C4, C5), From, Joins>
     where Columns == (repeat each C1), Joins == (repeat each J) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        each J1: Table,
+        J2: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<C2, From, J2>>
-    ) -> SQL.Select<(repeat each C1, C2), From, (repeat each J1, J2)>
+        dynamicMember keyPath: KeyPath<From.Type, Select<C2, From, J2>>
+    ) -> Select<(repeat each C1, C2), From, (repeat each J1, J2)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        each J1: Table,
+        J2: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(C2, C3), From, J2>>
-    ) -> SQL.Select<(repeat each C1, C2, C3), From, (repeat each J1, J2)>
+        dynamicMember keyPath: KeyPath<From.Type, Select<(C2, C3), From, J2>>
+    ) -> Select<(repeat each C1, C2, C3), From, (repeat each J1, J2)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        C4: QueryRepresentable,
+        each J1: Table,
+        J2: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(C2, C3, C4), From, J2>>
-    ) -> SQL.Select<(repeat each C1, C2, C3, C4), From, (repeat each J1, J2)>
+        dynamicMember keyPath: KeyPath<From.Type, Select<(C2, C3, C4), From, J2>>
+    ) -> Select<(repeat each C1, C2, C3, C4), From, (repeat each J1, J2)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        C5: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        C4: QueryRepresentable,
+        C5: QueryRepresentable,
+        each J1: Table,
+        J2: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(C2, C3, C4, C5), From, J2>>
-    ) -> SQL.Select<(repeat each C1, C2, C3, C4, C5), From, (repeat each J1, J2)>
+        dynamicMember keyPath: KeyPath<From.Type, Select<(C2, C3, C4, C5), From, J2>>
+    ) -> Select<(repeat each C1, C2, C3, C4, C5), From, (repeat each J1, J2)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table,
-        J3: SQL.Table
+        each C: QueryRepresentable,
+        each J1: Table,
+        J2: Table,
+        J3: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(), From, (J2, J3)>>
-    ) -> SQL.Select<(repeat each C), From, (repeat each J1, J2, J3)>
+        dynamicMember keyPath: KeyPath<From.Type, Select<(), From, (J2, J3)>>
+    ) -> Select<(repeat each C), From, (repeat each J1, J2, J3)>
     where Columns == (repeat each C), Joins == (repeat each J1) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table,
-        J3: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        each J1: Table,
+        J2: Table,
+        J3: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<C2, From, (J2, J3)>>
-    ) -> SQL.Select<(repeat each C1, C2), From, (repeat each J1, J2, J3)>
+        dynamicMember keyPath: KeyPath<From.Type, Select<C2, From, (J2, J3)>>
+    ) -> Select<(repeat each C1, C2), From, (repeat each J1, J2, J3)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table,
-        J3: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        each J1: Table,
+        J2: Table,
+        J3: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(C2, C3), From, (J2, J3)>>
-    ) -> SQL.Select<(repeat each C1, C2, C3), From, (repeat each J1, J2, J3)>
+        dynamicMember keyPath: KeyPath<From.Type, Select<(C2, C3), From, (J2, J3)>>
+    ) -> Select<(repeat each C1, C2, C3), From, (repeat each J1, J2, J3)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table,
-        J3: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        C4: QueryRepresentable,
+        each J1: Table,
+        J2: Table,
+        J3: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(C2, C3, C4), From, (J2, J3)>>
-    ) -> SQL.Select<(repeat each C1, C2, C3, C4), From, (repeat each J1, J2, J3)>
+        dynamicMember keyPath: KeyPath<From.Type, Select<(C2, C3, C4), From, (J2, J3)>>
+    ) -> Select<(repeat each C1, C2, C3, C4), From, (repeat each J1, J2, J3)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self + project(From.self, through: keyPath)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        C5: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table,
-        J3: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        C4: QueryRepresentable,
+        C5: QueryRepresentable,
+        each J1: Table,
+        J2: Table,
+        J3: Table
     >(
-        dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(C2, C3, C4, C5), From, (J2, J3)>>
-    ) -> SQL.Select<(repeat each C1, C2, C3, C4, C5), From, (repeat each J1, J2, J3)>
+        dynamicMember keyPath: KeyPath<From.Type, Select<(C2, C3, C4, C5), From, (J2, J3)>>
+    ) -> Select<(repeat each C1, C2, C3, C4, C5), From, (repeat each J1, J2, J3)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self + project(From.self, through: keyPath)
     }
 }
 
-extension SQL.Select where From: SQL.TableDraft {
+extension Select where From: TableDraft {
     public subscript<
-        each C: SQL.QueryRepresentable,
-        each J: SQL.Table,
-        S: SQL.SelectStatement<(), From.SourceTable, ()>
+        each C: QueryRepresentable,
+        each J: Table,
+        S: SelectStatement<(), From.SourceTable, ()>
     >(
         dynamicMember keyPath: KeyPath<From.SourceTable.Type, S>
-    ) -> SQL.Select<Columns, From, Joins>
+    ) -> Select<Columns, From, Joins>
     where Columns == (repeat each C), Joins == (repeat each J) {
         self
-            + SQL.Select<(), From, ()>(clauses: project(From.SourceTable.self, through: keyPath).asSelect().clauses)
+            + Select<(), From, ()>(clauses: project(From.SourceTable.self, through: keyPath).asSelect().clauses)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        each J: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        each J: Table
     >(
-        dynamicMember keyPath: KeyPath<From.SourceTable.Type, SQL.Select<C2, From.SourceTable, ()>>
-    ) -> SQL.Select<(repeat each C1, C2), From, Joins>
+        dynamicMember keyPath: KeyPath<From.SourceTable.Type, Select<C2, From.SourceTable, ()>>
+    ) -> Select<(repeat each C1, C2), From, Joins>
     where Columns == (repeat each C1), Joins == (repeat each J) {
         self
-            + SQL.Select<C2, From, ()>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<C2, From, ()>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        each J: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        each J: Table
     >(
         dynamicMember keyPath: KeyPath<
-            From.SourceTable.Type, SQL.Select<(C2, C3), From.SourceTable, ()>
+            From.SourceTable.Type, Select<(C2, C3), From.SourceTable, ()>
         >
-    ) -> SQL.Select<(repeat each C1, C2, C3), From, Joins>
+    ) -> Select<(repeat each C1, C2, C3), From, Joins>
     where Columns == (repeat each C1), Joins == (repeat each J) {
         self
-            + SQL.Select<(C2, C3), From, ()>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<(C2, C3), From, ()>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        each J: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        C4: QueryRepresentable,
+        each J: Table
     >(
         dynamicMember keyPath: KeyPath<
-            From.SourceTable.Type, SQL.Select<(C2, C3, C4), From.SourceTable, ()>
+            From.SourceTable.Type, Select<(C2, C3, C4), From.SourceTable, ()>
         >
-    ) -> SQL.Select<(repeat each C1, C2, C3, C4), From, Joins>
+    ) -> Select<(repeat each C1, C2, C3, C4), From, Joins>
     where Columns == (repeat each C1), Joins == (repeat each J) {
         self
-            + SQL.Select<(C2, C3, C4), From, ()>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<(C2, C3, C4), From, ()>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        C5: SQL.QueryRepresentable,
-        each J: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        C4: QueryRepresentable,
+        C5: QueryRepresentable,
+        each J: Table
     >(
         dynamicMember keyPath: KeyPath<
-            From.SourceTable.Type, SQL.Select<(C2, C3, C4, C5), From.SourceTable, ()>
+            From.SourceTable.Type, Select<(C2, C3, C4, C5), From.SourceTable, ()>
         >
-    ) -> SQL.Select<(repeat each C1, C2, C3, C4, C5), From, Joins>
+    ) -> Select<(repeat each C1, C2, C3, C4, C5), From, Joins>
     where Columns == (repeat each C1), Joins == (repeat each J) {
         self
-            + SQL.Select<(C2, C3, C4, C5), From, ()>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<(C2, C3, C4, C5), From, ()>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        each J1: Table,
+        J2: Table
     >(
-        dynamicMember keyPath: KeyPath<From.SourceTable.Type, SQL.Select<C2, From.SourceTable, J2>>
-    ) -> SQL.Select<(repeat each C1, C2), From, (repeat each J1, J2)>
+        dynamicMember keyPath: KeyPath<From.SourceTable.Type, Select<C2, From.SourceTable, J2>>
+    ) -> Select<(repeat each C1, C2), From, (repeat each J1, J2)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self
-            + SQL.Select<C2, From, J2>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<C2, From, J2>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        each J1: Table,
+        J2: Table
     >(
         dynamicMember keyPath: KeyPath<
-            From.SourceTable.Type, SQL.Select<(C2, C3), From.SourceTable, J2>
+            From.SourceTable.Type, Select<(C2, C3), From.SourceTable, J2>
         >
-    ) -> SQL.Select<(repeat each C1, C2, C3), From, (repeat each J1, J2)>
+    ) -> Select<(repeat each C1, C2, C3), From, (repeat each J1, J2)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self
-            + SQL.Select<(C2, C3), From, J2>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<(C2, C3), From, J2>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        C4: QueryRepresentable,
+        each J1: Table,
+        J2: Table
     >(
         dynamicMember keyPath: KeyPath<
-            From.SourceTable.Type, SQL.Select<(C2, C3, C4), From.SourceTable, J2>
+            From.SourceTable.Type, Select<(C2, C3, C4), From.SourceTable, J2>
         >
-    ) -> SQL.Select<(repeat each C1, C2, C3, C4), From, (repeat each J1, J2)>
+    ) -> Select<(repeat each C1, C2, C3, C4), From, (repeat each J1, J2)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self
-            + SQL.Select<(C2, C3, C4), From, J2>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<(C2, C3, C4), From, J2>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        C5: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        C4: QueryRepresentable,
+        C5: QueryRepresentable,
+        each J1: Table,
+        J2: Table
     >(
         dynamicMember keyPath: KeyPath<
-            From.SourceTable.Type, SQL.Select<(C2, C3, C4, C5), From.SourceTable, J2>
+            From.SourceTable.Type, Select<(C2, C3, C4, C5), From.SourceTable, J2>
         >
-    ) -> SQL.Select<(repeat each C1, C2, C3, C4, C5), From, (repeat each J1, J2)>
+    ) -> Select<(repeat each C1, C2, C3, C4, C5), From, (repeat each J1, J2)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self
-            + SQL.Select<(C2, C3, C4, C5), From, J2>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<(C2, C3, C4, C5), From, J2>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 
     public subscript<
-        each C: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table,
-        J3: SQL.Table
+        each C: QueryRepresentable,
+        each J1: Table,
+        J2: Table,
+        J3: Table
     >(
         dynamicMember keyPath: KeyPath<
-            From.SourceTable.Type, SQL.Select<(), From.SourceTable, (J2, J3)>
+            From.SourceTable.Type, Select<(), From.SourceTable, (J2, J3)>
         >
-    ) -> SQL.Select<(repeat each C), From, (repeat each J1, J2, J3)>
+    ) -> Select<(repeat each C), From, (repeat each J1, J2, J3)>
     where Columns == (repeat each C), Joins == (repeat each J1) {
         self
-            + SQL.Select<(), From, (J2, J3)>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<(), From, (J2, J3)>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table,
-        J3: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        each J1: Table,
+        J2: Table,
+        J3: Table
     >(
         dynamicMember keyPath: KeyPath<
-            From.SourceTable.Type, SQL.Select<C2, From.SourceTable, (J2, J3)>
+            From.SourceTable.Type, Select<C2, From.SourceTable, (J2, J3)>
         >
-    ) -> SQL.Select<(repeat each C1, C2), From, (repeat each J1, J2, J3)>
+    ) -> Select<(repeat each C1, C2), From, (repeat each J1, J2, J3)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self
-            + SQL.Select<C2, From, (J2, J3)>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<C2, From, (J2, J3)>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table,
-        J3: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        each J1: Table,
+        J2: Table,
+        J3: Table
     >(
         dynamicMember keyPath: KeyPath<
-            From.SourceTable.Type, SQL.Select<(C2, C3), From.SourceTable, (J2, J3)>
+            From.SourceTable.Type, Select<(C2, C3), From.SourceTable, (J2, J3)>
         >
-    ) -> SQL.Select<(repeat each C1, C2, C3), From, (repeat each J1, J2, J3)>
+    ) -> Select<(repeat each C1, C2, C3), From, (repeat each J1, J2, J3)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self
-            + SQL.Select<(C2, C3), From, (J2, J3)>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<(C2, C3), From, (J2, J3)>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table,
-        J3: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        C4: QueryRepresentable,
+        each J1: Table,
+        J2: Table,
+        J3: Table
     >(
         dynamicMember keyPath: KeyPath<
-            From.SourceTable.Type, SQL.Select<(C2, C3, C4), From.SourceTable, (J2, J3)>
+            From.SourceTable.Type, Select<(C2, C3, C4), From.SourceTable, (J2, J3)>
         >
-    ) -> SQL.Select<(repeat each C1, C2, C3, C4), From, (repeat each J1, J2, J3)>
+    ) -> Select<(repeat each C1, C2, C3, C4), From, (repeat each J1, J2, J3)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self
-            + SQL.Select<(C2, C3, C4), From, (J2, J3)>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<(C2, C3, C4), From, (J2, J3)>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        C5: SQL.QueryRepresentable,
-        each J1: SQL.Table,
-        J2: SQL.Table,
-        J3: SQL.Table
+        each C1: QueryRepresentable,
+        C2: QueryRepresentable,
+        C3: QueryRepresentable,
+        C4: QueryRepresentable,
+        C5: QueryRepresentable,
+        each J1: Table,
+        J2: Table,
+        J3: Table
     >(
         dynamicMember keyPath: KeyPath<
-            From.SourceTable.Type, SQL.Select<(C2, C3, C4, C5), From.SourceTable, (J2, J3)>
+            From.SourceTable.Type, Select<(C2, C3, C4, C5), From.SourceTable, (J2, J3)>
         >
-    ) -> SQL.Select<(repeat each C1, C2, C3, C4, C5), From, (repeat each J1, J2, J3)>
+    ) -> Select<(repeat each C1, C2, C3, C4, C5), From, (repeat each J1, J2, J3)>
     where Columns == (repeat each C1), Joins == (repeat each J1) {
         self
-            + SQL.Select<(C2, C3, C4, C5), From, (J2, J3)>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
+            + Select<(C2, C3, C4, C5), From, (J2, J3)>(clauses: project(From.SourceTable.self, through: keyPath).clauses)
     }
 }

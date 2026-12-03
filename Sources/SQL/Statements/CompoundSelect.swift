@@ -1,27 +1,27 @@
 public import ISO_9075_Foundation
 
-extension SQL.PartialSelectStatement {
+extension PartialSelectStatement {
     public func union(
         all: Bool = false,
-        _ other: some SQL.PartialSelectStatement<QueryValue>
-    ) -> some SQL.PartialSelectStatement<QueryValue> {
+        _ other: some PartialSelectStatement<QueryValue>
+    ) -> some PartialSelectStatement<QueryValue> {
         CompoundSelect(lhs: self, operator: all ? .unionAll : .union, rhs: other)
     }
 
     public func intersect<F, J>(
-        _ other: some SQL.SelectStatement<QueryValue, F, J>
-    ) -> some SQL.PartialSelectStatement<QueryValue> {
+        _ other: some SelectStatement<QueryValue, F, J>
+    ) -> some PartialSelectStatement<QueryValue> {
         CompoundSelect(lhs: self, operator: .intersect, rhs: other)
     }
 
     public func except<F, J>(
-        _ other: some SQL.SelectStatement<QueryValue, F, J>
-    ) -> some SQL.PartialSelectStatement<QueryValue> {
+        _ other: some SelectStatement<QueryValue, F, J>
+    ) -> some PartialSelectStatement<QueryValue> {
         CompoundSelect(lhs: self, operator: .except, rhs: other)
     }
 }
 
-private struct CompoundSelect<QueryValue>: SQL.PartialSelectStatement {
+private struct CompoundSelect<QueryValue>: PartialSelectStatement {
     struct Operator {
         static var except: Self { Self(queryFragment: "EXCEPT") }
         static var intersect: Self { Self(queryFragment: "INTERSECT") }
@@ -35,7 +35,7 @@ private struct CompoundSelect<QueryValue>: SQL.PartialSelectStatement {
     let rhs: ISO.`9075`.Fragment
     let hasUpsertParsingAmbiguity: Bool
 
-    init(lhs: some SQL.PartialSelectStatement, operator: Operator, rhs: some SQL.PartialSelectStatement) {
+    init(lhs: some PartialSelectStatement, operator: Operator, rhs: some PartialSelectStatement) {
         self.lhs = lhs.query
         self.operator = `operator`.queryFragment
         self.rhs = rhs.query

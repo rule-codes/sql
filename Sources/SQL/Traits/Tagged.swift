@@ -5,26 +5,26 @@
     extension Tagged: _OptionalPromotable
     where Tag: ~Copyable & ~Escapable, Underlying: _OptionalPromotable {}
 
-    extension Tagged: SQL.QueryBindable where Tag: ~Copyable & ~Escapable, Underlying: SQL.QueryBindable {
+    extension Tagged: QueryBindable where Tag: ~Copyable & ~Escapable, Underlying: QueryBindable {
         public var queryBinding: ISO.`9075`.Value {
             underlying.queryBinding
         }
     }
 
-    extension Tagged: SQL.QueryDecodable where Tag: ~Copyable & ~Escapable, Underlying: SQL.QueryDecodable {
-        public init(decoder: inout some SQL.QueryDecoder & ~Escapable) throws(SQL.QueryDecodingError) {
+    extension Tagged: QueryDecodable where Tag: ~Copyable & ~Escapable, Underlying: QueryDecodable {
+        public init(decoder: inout some QueryDecoder & ~Escapable) throws(QueryDecodingError) {
             self.init(_unchecked: try Underlying(decoder: &decoder))
         }
     }
 
-    extension Tagged: SQL.QueryExpression where Tag: ~Copyable & ~Escapable, Underlying: SQL.QueryExpression {
+    extension Tagged: QueryExpression where Tag: ~Copyable & ~Escapable, Underlying: QueryExpression {
         public var queryFragment: ISO.`9075`.Fragment {
             underlying.queryFragment
         }
     }
 
-    extension Tagged: SQL.QueryRepresentable
-    where Tag: ~Copyable & ~Escapable, Underlying: SQL.QueryRepresentable {
+    extension Tagged: QueryRepresentable
+    where Tag: ~Copyable & ~Escapable, Underlying: QueryRepresentable {
         public typealias QueryOutput = Tagged<Tag, Underlying.QueryOutput>
 
         public var queryOutput: QueryOutput {

@@ -1,4 +1,4 @@
-import ISO_9075_Foundation
+public import ISO_9075_Foundation
 
-public enum _TableColumn<Root: SQL.Table, Value: SQL.QueryRepresentable> {
+public enum _TableColumn<Root: Table, Value: QueryRepresentable> {
 }

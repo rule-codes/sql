@@ -18,7 +18,7 @@ extension CountingDatabase {
     public var transactions: Int { counted.withLock { $0 } }
 
     @_disfavoredOverload
-    nonisolated(nonsending) public func read<Value, Thrown: Swift.Error>(
+    public nonisolated(nonsending) func read<Value, Thrown: Swift.Error>(
         _ body: sending (borrowing Connection) throws(Thrown) -> sending Value
     ) async throws(ISO.`9075`.Failure<Thrown>) -> sending Value {
         counted.withLock { $0 += 1 }
@@ -26,7 +26,7 @@ extension CountingDatabase {
     }
 
     @_disfavoredOverload
-    nonisolated(nonsending) public func write<Value, Thrown: Swift.Error>(
+    public nonisolated(nonsending) func write<Value, Thrown: Swift.Error>(
         _ body: sending (borrowing Connection) throws(Thrown) -> sending Value
     ) async throws(ISO.`9075`.Failure<Thrown>) -> sending Value {
         counted.withLock { $0 += 1 }
@@ -34,7 +34,7 @@ extension CountingDatabase {
     }
 
     @_disfavoredOverload
-    nonisolated(nonsending) public func withRollback<Value, Thrown: Swift.Error>(
+    public nonisolated(nonsending) func withRollback<Value, Thrown: Swift.Error>(
         _ body: sending (borrowing Connection) throws(Thrown) -> sending Value
     ) async throws(ISO.`9075`.Failure<Thrown>) -> sending Value {
         counted.withLock { $0 += 1 }

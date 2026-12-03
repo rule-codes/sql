@@ -1,21 +1,18 @@
 public import ISO_9075_Call_Level_Interface
-public import SQL
 
-extension SQL {
-    public struct Migrator<Database: ISO.`9075`.Database>: Sendable {
-        public private(set) var migrations: [SQL.Migration<Database.Connection>]
+public struct Migrator<Database: ISO.`9075`.Database>: Sendable {
+    public private(set) var migrations: [Migration<Database.Connection>]
 
-        /// The table that records which migrations ran. Two schemas that share a database each name their own.
-        public let table: ISO.`9075`.Identifier
+    /// The table that records which migrations ran. Two schemas that share a database each name their own.
+    public let table: ISO.`9075`.Identifier
 
-        public init(_ migrations: [SQL.Migration<Database.Connection>] = [], table: ISO.`9075`.Identifier = Self.defaultTable) {
-            self.migrations = migrations
-            self.table = table
-        }
+    public init(_ migrations: [Migration<Database.Connection>] = [], table: ISO.`9075`.Identifier = Self.defaultTable) {
+        self.migrations = migrations
+        self.table = table
     }
 }
 
-extension SQL.Migrator {
+extension Migrator {
     public enum Error: Swift.Error, Hashable, Sendable {
         case database(ISO.`9075`.Error)
         case migration(name: String, ISO.`9075`.Error)
@@ -24,7 +21,7 @@ extension SQL.Migrator {
     }
 }
 
-extension SQL.Migrator {
+extension Migrator {
     public static var defaultTable: ISO.`9075`.Identifier { ISO.`9075`.Identifier("_sql_migrations") }
 
     public var names: [String] { migrations.map(\.name) }
@@ -33,14 +30,14 @@ extension SQL.Migrator {
         _ name: String,
         up: @escaping @Sendable (borrowing Database.Connection) throws(ISO.`9075`.Error) -> Void
     ) {
-        migrations.append(SQL.Migration(name: name, up: up))
+        migrations.append(Migration(name: name, up: up))
     }
 
-    public mutating func register(_ migration: SQL.Migration<Database.Connection>) {
+    public mutating func register(_ migration: Migration<Database.Connection>) {
         migrations.append(migration)
     }
 
-    public func pending(applied: Set<String>) -> [SQL.Migration<Database.Connection>] {
+    public func pending(applied: Set<String>) -> [Migration<Database.Connection>] {
         migrations.filter { !applied.contains($0.name) }
     }
 
@@ -54,7 +51,7 @@ extension SQL.Migrator {
     public func migrate(_ database: Database) async throws(Error) {
         if let duplicate { throw .duplicate(name: duplicate) }
         let applied: Set<String>
-        do throws(ISO.`9075`.Error) {
+        do {
             _ = try await database.execute(bookkeeping)
             applied = try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> Set<String> in
                 try self.applied(in: connection)
@@ -69,7 +66,7 @@ extension SQL.Migrator {
 
     public func migrate(_ database: Database, before name: String) async throws(Error) {
         guard names.contains(name) else { throw .missing(name: name) }
-        try await SQL.Migrator(Array(migrations.prefix { $0.name != name }), table: table).migrate(database)
+        try await Migrator(Array(migrations.prefix { $0.name != name }), table: table).migrate(database)
     }
 
     /// Runs every migration not yet recorded, in order, on `connection` and inside the caller's transaction: the form
@@ -111,8 +108,8 @@ extension SQL.Migrator {
         _ = try connection.execute("INSERT INTO \(table) (\(quote: "name")) VALUES (\(.text(name)))")
     }
 
-    private func apply(_ migration: SQL.Migration<Database.Connection>, to database: Database) async throws(Error) {
-        do throws(ISO.`9075`.Error) {
+    private func apply(_ migration: Migration<Database.Connection>, to database: Database) async throws(Error) {
+        do {
             try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
                 try migration.up(connection)
                 try record(migration.name, in: connection)

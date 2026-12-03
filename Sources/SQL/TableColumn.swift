@@ -1,0 +1,141 @@
+public import ISO_9075_Foundation
+
+public protocol _TableColumnExpression<Root, Value>: QueryExpression where Value == QueryValue {
+    associatedtype Root: Table
+    associatedtype Value: QueryRepresentable
+
+    var _names: [String] { get }
+
+    var defaultValue: Value.QueryOutput? { get }
+
+    var keyPath: KeyPath<Root, Value.QueryOutput> { get }
+}
+
+extension TableColumnExpression {
+    public var _names: [String] { [name] }
+
+    public var returningFragment: ISO.`9075`.Fragment {
+        Value.queryFragment(decoding: "\(quote: name)")
+    }
+}
+
+public struct TableColumn<Root: Table, Value: QueryRepresentable & QueryBindable>:
+    WritableTableColumnExpression
+{
+    public let name: String
+
+    @usableFromInline
+    let _defaultValue: () -> Value.QueryOutput?
+
+    @usableFromInline
+    let _keyPath: () -> KeyPath<Root, Value.QueryOutput>
+
+    @inlinable
+    public init(
+        _ name: String,
+        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
+        default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
+    ) {
+        self.name = name
+        self._defaultValue = defaultValue
+        self._keyPath = keyPath
+    }
+
+    @inlinable
+    public init(
+        _ name: String,
+        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value>,
+        default defaultValue: @autoclosure @escaping () -> Value? = nil
+    ) where Value == Value.QueryOutput {
+        self.name = name
+        self._defaultValue = defaultValue
+        self._keyPath = keyPath
+    }
+}
+
+extension TableColumn {
+    public typealias QueryValue = Value
+
+    public var defaultValue: Value.QueryOutput? { _defaultValue() }
+
+    public var keyPath: KeyPath<Root, Value.QueryOutput> { _keyPath() }
+
+    public var queryFragment: ISO.`9075`.Fragment {
+        let column: ISO.`9075`.Fragment = "\(Root.self).\(quote: name)"
+        return _isSelecting ? Value.queryFragment(decoding: column) : column
+    }
+
+    public var _columns: [Column<Root>] {
+        [Column(name: name, isWritable: true, keyPath: keyPath, as: Value.self)]
+    }
+
+    public var _writableColumns: [Column<Root>] { _columns }
+}
+
+extension _TableColumn {
+    @inlinable
+    public static func `for`(
+        _ name: String,
+        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
+        default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
+    ) -> TableColumn<Root, Value>
+    where Value: QueryBindable {
+        TableColumn(name, keyPath: keyPath(), default: defaultValue())
+    }
+
+    @inlinable
+    public static func `for`(
+        _ name: String,
+        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value>,
+        default defaultValue: @autoclosure @escaping () -> Value? = nil
+    ) -> TableColumn<Root, Value>
+    where Value: QueryBindable, Value == Value.QueryOutput {
+        TableColumn(name, keyPath: keyPath(), default: defaultValue())
+    }
+
+    @_disfavoredOverload
+    public static func `for`(
+        _ name: String,
+        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
+        default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
+    ) -> ColumnGroup<Root, Value>
+    where Value: Table, Value.QueryOutput: Table {
+        ColumnGroup(name, keyPath: keyPath(), default: defaultValue())
+    }
+
+    @_disfavoredOverload
+    public static func `for`(
+        _ name: String,
+        keyPath: KeyPath<Root, Value>,
+        default defaultValue: Value? = nil
+    ) -> ColumnGroup<Root, Value>
+    where Value: Table, Value == Value.QueryOutput {
+        ColumnGroup(name, keyPath: keyPath, default: defaultValue)
+    }
+
+    public static func `for`<Wrapped>(
+        _ name: String,
+        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
+        default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
+    ) -> OptionalColumnGroup<Root, Wrapped>
+    where Value == Wrapped?, Wrapped: Table, Wrapped.QueryOutput: Table {
+        OptionalColumnGroup(base: ColumnGroup(name, keyPath: keyPath(), default: defaultValue()))
+    }
+}
+
+extension GeneratedColumn {
+    public typealias QueryValue = Value
+
+    public var defaultValue: Value.QueryOutput? { _defaultValue() }
+
+    public var keyPath: KeyPath<Root, Value.QueryOutput> { _keyPath() }
+
+    public var queryFragment: ISO.`9075`.Fragment {
+        let column: ISO.`9075`.Fragment = "\(Root.self).\(quote: name)"
+        return _isSelecting ? Value.queryFragment(decoding: column) : column
+    }
+
+    public var _columns: [Column<Root>] {
+        [Column(name: name, isWritable: false, keyPath: keyPath, as: Value.self)]
+    }
+}

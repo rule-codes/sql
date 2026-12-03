@@ -104,10 +104,8 @@ package enum ColumnCheckGroupMacro: PeerMacro {
                 switch argument.label?.text {
                 case nil:
                     message = "Column name cannot be applied to a column group"
-
                 case "generated":
                     message = "Argument 'generated' cannot be applied to a column group"
-
                 default:
                     continue
                 }
@@ -207,7 +205,6 @@ private func diagnoseUnrepresentableColumn(
     switch suggestion {
     case .none:
         message = "'\(type)' is not representable as a column"
-
     case .rawRepresentation:
         message = """
             '\(type)' is not representable as a column; conform it to 'QueryBindable' to store it as its \

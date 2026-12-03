@@ -41,7 +41,6 @@ extension DeclGroupSyntax {
                 ] {
                     return attr
                 }
-
             default:
                 break
             }
@@ -59,7 +58,6 @@ extension DeclGroupSyntax {
             case .keyword(.public), .keyword(.package), .keyword(.internal),
                 .keyword(.fileprivate), .keyword(.private), .keyword(.open):
                 return true
-
             default:
                 return false
             }

@@ -3,7 +3,7 @@ public import SQL_Macros
 import Testing
 
 @Table
-public struct Note: SQL.Table {
+public struct Note {
     public let id: Int
     public var title: String = "Untitled"
     public var body: String?
