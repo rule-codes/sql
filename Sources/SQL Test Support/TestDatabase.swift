@@ -42,21 +42,21 @@ extension TestDatabase {
     }
 
     @_disfavoredOverload
-    public nonisolated(nonsending) func read<Value, Thrown: Swift.Error>(
+    nonisolated(nonsending) public func read<Value, Thrown: Swift.Error>(
         _ body: sending (borrowing Connection) throws(Thrown) -> sending Value
     ) async throws(ISO.`9075`.Failure<Thrown>) -> sending Value {
         try scope(.read, body)
     }
 
     @_disfavoredOverload
-    public nonisolated(nonsending) func write<Value, Thrown: Swift.Error>(
+    nonisolated(nonsending) public func write<Value, Thrown: Swift.Error>(
         _ body: sending (borrowing Connection) throws(Thrown) -> sending Value
     ) async throws(ISO.`9075`.Failure<Thrown>) -> sending Value {
         try scope(.write, body)
     }
 
     @_disfavoredOverload
-    public nonisolated(nonsending) func withRollback<Value, Thrown: Swift.Error>(
+    nonisolated(nonsending) public func withRollback<Value, Thrown: Swift.Error>(
         _ body: sending (borrowing Connection) throws(Thrown) -> sending Value
     ) async throws(ISO.`9075`.Failure<Thrown>) -> sending Value {
         try scope(.rollback, body)

@@ -39,7 +39,7 @@ extension SQL.UpdatesGroup {
     public subscript<Member: SQL.QueryExpression>(
         dynamicMember keyPath: KeyPath<Values.TableColumns, SQL.TableColumn<Values.QueryOutput, Member>>
     ) -> Member.QueryOutput {
-        get { fatalError() }
+        get { fatalError("An update only writes this column; it never reads it.") }
         set {}
     }
 
@@ -70,7 +70,7 @@ extension SQL.UpdatesGroup {
                 Use '#bind' to explicitly wrap this value in a query expression: '$0.column = #bind(value)'
                 """
         )
-        get { fatalError() }
+        get { fatalError("An update only writes this column; it never reads it.") }
         set {
             let row = Member(queryOutput: newValue)
             updates.append(

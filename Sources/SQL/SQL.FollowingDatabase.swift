@@ -75,8 +75,6 @@ extension SQL {
     }
 }
 
-// MARK: - A followed read as a stream
-
 extension SQL.FollowingDatabase {
     /// The answer `body` reads now, and again after each commit that changes it, for a caller on no actor.
     ///
@@ -114,6 +112,7 @@ actor FollowedReadListener {
             for try await answer in answers {
                 switch answer {
                 case .value(let value): continuation.yield(value)
+
                 case .failed(let failed):
                     continuation.finish(throwing: failed.error)
                     return

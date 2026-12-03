@@ -74,8 +74,10 @@ extension SQL.Where: SQL.SelectStatement {
         switch scope {
         case .default:
             select = SQL.Select(clauses: From.all._selectClauses)
+
         case .empty:
             select = SQL.Select(isEmpty: true, where: predicates)
+
         case .unscoped:
             select = SQL.Select()
         }

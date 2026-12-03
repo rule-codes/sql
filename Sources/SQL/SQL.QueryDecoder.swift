@@ -61,6 +61,8 @@ extension SQL.QueryDecoder where Self: ~Escapable {
         _ column: Column
     ) throws(SQL.QueryDecodingError) -> Value.QueryOutput?
     where Column.Value == Value? {
+        // WHY: `?? nil` makes the call pick the other overload; without it, this one calls itself.
+        // swiftlint:disable:next redundant_nil_coalescing
         try decode(column) ?? nil
     }
 }

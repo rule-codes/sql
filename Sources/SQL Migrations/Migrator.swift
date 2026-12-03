@@ -54,7 +54,7 @@ extension SQL.Migrator {
     public func migrate(_ database: Database) async throws(Error) {
         if let duplicate { throw .duplicate(name: duplicate) }
         let applied: Set<String>
-        do {
+        do throws(ISO.`9075`.Error) {
             _ = try await database.execute(bookkeeping)
             applied = try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> Set<String> in
                 try self.applied(in: connection)
@@ -112,7 +112,7 @@ extension SQL.Migrator {
     }
 
     private func apply(_ migration: SQL.Migration<Database.Connection>, to database: Database) async throws(Error) {
-        do {
+        do throws(ISO.`9075`.Error) {
             try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
                 try migration.up(connection)
                 try record(migration.name, in: connection)

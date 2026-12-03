@@ -1877,6 +1877,9 @@ private struct CopyOnWrite<Value> {
 
 extension CopyOnWrite: Sendable where Value: Sendable {}
 
+// swift-linter:disable:next unchecked sendable without reason
+// REASON: copy on write: the storage is written only after isKnownUniquelyReferenced, so a shared
+// instance is only read.
 extension CopyOnWrite.Storage: @unchecked Sendable where Value: Sendable {}
 
 extension SQL.Select {
@@ -1972,7 +1975,7 @@ extension _JoinClause {
             query.append("\(`operator`) ")
         }
         query.append("JOIN \(tableReference) ")
-        if let tableAlias = tableAlias {
+        if let tableAlias {
             query.append("AS \(quote: tableAlias) ")
         }
         query.append("ON \(constraint)")

@@ -81,6 +81,6 @@ extension Optional where Wrapped: SQL.Table {
         flattenedMember _: KeyPath<Member, Member>,
         column keyPath: KeyPath<Wrapped, Member.QueryOutput?>
     ) -> Member.QueryOutput? {
-        self?[keyPath: keyPath] ?? nil
+        self?[keyPath: keyPath]
     }
 }

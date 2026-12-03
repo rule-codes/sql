@@ -1,4 +1,4 @@
-public import ISO_9075_Call_Level_Interface
+import ISO_9075_Call_Level_Interface
 import SQL
 import SQL_Revision
 

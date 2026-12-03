@@ -1,7 +1,7 @@
-public import Cache
+import Cache
 public import Cardinal
 public import ISO_9075_Call_Level_Interface
-public import Lock
+import Lock
 public import SQL
 
 extension SQL.Revision {

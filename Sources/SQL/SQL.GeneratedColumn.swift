@@ -1,4 +1,4 @@
-public import ISO_9075_Foundation
+import ISO_9075_Foundation
 
 extension SQL {
     public struct GeneratedColumn<Root: SQL.Table, Value: SQL.QueryRepresentable & SQL.QueryBindable>:

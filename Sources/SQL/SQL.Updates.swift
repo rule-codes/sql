@@ -49,7 +49,7 @@ extension SQL.Updates {
     public subscript<Value: SQL.QueryExpression>(
         dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.TableColumn<Base, Value>>
     ) -> Value.QueryOutput {
-        get { fatalError() }
+        get { fatalError("An update only writes this column; it never reads it.") }
         set {}
     }
 
@@ -78,11 +78,11 @@ extension SQL.Updates {
                 Use '#bind' to explicitly wrap this value in a query expression: '$0.column = #bind(value)'
                 """
         )
-        get { fatalError() }
+        get { fatalError("An update only writes this column; it never reads it.") }
         set {
             let row = Value?(queryOutput: newValue)
             updates.append(
-                contentsOf: Optional<Value>.TableColumns.writableColumns.map { ($0.name, $0.render(row)) }
+                contentsOf: Value?.TableColumns.writableColumns.map { ($0.name, $0.render(row)) }
             )
         }
     }
@@ -98,7 +98,7 @@ extension SQL.Updates {
                 Use '#bind' to explicitly wrap this value in a query expression: '$0.column = #bind(value)'
                 """
         )
-        get { fatalError() }
+        get { fatalError("An update only writes this column; it never reads it.") }
         set {
             let row = Value(queryOutput: newValue)
             updates.append(

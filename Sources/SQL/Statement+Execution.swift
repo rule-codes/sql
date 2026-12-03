@@ -1,4 +1,4 @@
-public import Cardinal
+import Cardinal
 public import ISO_9075_Call_Level_Interface
 
 extension SQL.Statement {

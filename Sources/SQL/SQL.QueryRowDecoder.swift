@@ -19,7 +19,6 @@ extension SQL {
         }
 
         @inlinable
-        @usableFromInline
         mutating func next<Value>(
             _ convert: (ISO.`9075`.Value) throws(SQL.QueryDecodingError) -> Value?
         ) throws(SQL.QueryDecodingError) -> Value? {

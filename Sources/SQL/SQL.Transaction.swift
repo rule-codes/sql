@@ -10,7 +10,7 @@ extension SQL {
 }
 
 extension ISO.`9075`.Reader {
-    public nonisolated(nonsending) func read<T: SQL.Transaction>(
+    nonisolated(nonsending) public func read<T: SQL.Transaction>(
         _ transaction: T
     ) async throws(T.Failure) -> T.Value where T.Failure: SQL.TransactionError {
         do throws(ISO.`9075`.Failure<T.Failure>) {
@@ -35,7 +35,7 @@ extension ISO.`9075`.Reader {
 }
 
 extension ISO.`9075`.Database {
-    public nonisolated(nonsending) func write<T: SQL.Transaction>(
+    nonisolated(nonsending) public func write<T: SQL.Transaction>(
         _ transaction: T
     ) async throws(T.Failure) -> T.Value where T.Failure: SQL.TransactionError {
         do throws(ISO.`9075`.Failure<T.Failure>) {

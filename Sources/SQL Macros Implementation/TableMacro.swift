@@ -603,12 +603,12 @@ extension TableMacro: ExtensionMacro {
                     let \(identifier) = try decoder.decode(Self.columns.\(identifier)) ?? nil
                     """
                 )
-                let caseArgumentLabel: String
-                if let firstName = parameter.firstName, firstName.tokenKind != .wildcard {
-                    caseArgumentLabel = "\(firstName.text.trimmingBackticks()): "
-                } else {
-                    caseArgumentLabel = ""
-                }
+                let caseArgumentLabel: String =
+                    if let firstName = parameter.firstName, firstName.tokenKind != .wildcard {
+                        "\(firstName.text.trimmingBackticks()): "
+                    } else {
+                        ""
+                    }
                 decodingAssignments.append(
                     """
                     if let \(identifier) {
@@ -696,7 +696,7 @@ extension TableMacro: ExtensionMacro {
             extensionMembers.append(initFromOther)
         }
 
-        var extensions: [ExtensionDeclSyntax] = [
+        return [
             DeclSyntax(
                 """
                 \(declaration.attributes.availability)\(nonisolated)extension \(type)\
@@ -706,8 +706,7 @@ extension TableMacro: ExtensionMacro {
                 """
             )
             .cast(ExtensionDeclSyntax.self)
-        ]
-        return extensions
+        ] as [ExtensionDeclSyntax]
     }
 }
 
@@ -768,8 +767,10 @@ extension TableMacro: MemberMacro {
                 switch argument.label {
                 case nil:
                     tableName = argument.expression.trimmed
+
                 case .some(let label) where label.text == "schema":
                     schemaName = argument.expression.trimmed
+
                 default:
                     break
                 }
@@ -1336,6 +1337,7 @@ extension TableMacro: MemberMacro {
                 switch declaration.accessLevelModifier?.name.tokenKind {
                 case nil, .keyword(.internal):
                     draftAccess = ""
+
                 case .keyword(let access):
                     draftAccess = "\(declaration.accessLevelModifier?.name.text ?? "") "
                     if [.public, .package].contains(access),
@@ -1346,6 +1348,7 @@ extension TableMacro: MemberMacro {
                     {
                         draftMembers.append(initializer.declaration)
                     }
+
                 default:
                     draftAccess = "\(declaration.accessLevelModifier?.name.text ?? "") "
                 }
@@ -1547,14 +1550,12 @@ extension TableMacro: MemberAttributeMacro {
             }
         }
 
-        let checkAttribute: [AttributeSyntax]
-        if let columnType {
-            checkAttribute = ["@\(macrosModuleName)::ColumnCheck(\(columnType.trimmed).self)"]
+        return if let columnType {
+            ["@\(macrosModuleName)::ColumnCheck(\(columnType.trimmed).self)"]
         } else if let initializer = binding.initializer {
-            checkAttribute = ["@\(macrosModuleName)::ColumnCheck(\(initializer.value.trimmed))"]
+            ["@\(macrosModuleName)::ColumnCheck(\(initializer.value.trimmed))"]
         } else {
-            checkAttribute = []
+            []
         }
-        return checkAttribute
     }
 }

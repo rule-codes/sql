@@ -1,4 +1,4 @@
-public import Lock
+import Lock
 public import SQL
 
 extension SQL.Revision {
