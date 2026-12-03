@@ -24,7 +24,6 @@ let package = Package(
         .trait(name: "Tagged", description: "SQL conformances for Tagged")
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Parser"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/cache", branch: "main"),
@@ -83,7 +82,8 @@ let package = Package(
         .target(
             name: "SQL Migrations",
             dependencies: [
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075")
+                .target(name: "SQL"),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
             ]
         ),
         .target(
@@ -132,6 +132,7 @@ let package = Package(
         .testTarget(
             name: "SQL Migrations Tests",
             dependencies: [
+                .target(name: "SQL"),
                 .target(name: "SQL Migrations"),
                 .target(name: "SQL Test Support"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
@@ -150,16 +151,16 @@ let package = Package(
     swiftLanguageModes: [.v6]
 )
 
-for target in package.targets where ![.system, .binary, .plugin].contains(target.type) {
-    let ecosystem: [SwiftSetting] = [
-        .strictMemorySafety(),
-        .enableUpcomingFeature("ExistentialAny"),
-        .enableUpcomingFeature("InternalImportsByDefault"),
-        .enableUpcomingFeature("MemberImportVisibility"),
-        .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-        .enableUpcomingFeature("InferIsolatedConformances"),
-        .enableExperimentalFeature("Lifetimes"),
-    ]
-
-    target.swiftSettings = (target.swiftSettings ?? []) + ecosystem
+for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
 }

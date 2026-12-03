@@ -1,10 +1,11 @@
-public import ISO_9075_Call_Level_Interface
 import Byte
 import FIPS_180_4
+public import ISO_9075_Call_Level_Interface
+public import SQL
 public import SQL_Migrations
 
 extension Laws {
-    public static func lock(of migrator: Migrator<TestDatabase>) async throws(ISO.`9075`.Error) -> String {
+    public static func lock(of migrator: SQL.Migrator<TestDatabase>) async throws(ISO.`9075`.Error) -> String {
         var lines: [String] = []
         for migration in migrator.migrations {
             let database = TestDatabase()
@@ -17,7 +18,7 @@ extension Laws {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    public static func violations(of migrator: Migrator<TestDatabase>, locked: String) async throws(ISO.`9075`.Error) -> [Violation] {
+    public static func violations(of migrator: SQL.Migrator<TestDatabase>, locked: String) async throws(ISO.`9075`.Error) -> [Violation] {
         let collector = Collector()
         let now = try await lock(of: migrator).split(separator: "\n").map(String.init)
         let before = locked.split(separator: "\n").map(String.init)

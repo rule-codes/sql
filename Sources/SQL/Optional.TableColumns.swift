@@ -1,45 +1,45 @@
-public import Byte
-public import ISO_9075_Foundation
+import Byte
+import ISO_9075_Foundation
 
-extension Optional where Wrapped: Table {
+extension Optional where Wrapped: SQL.Table {
     @dynamicMemberLookup
-    public struct TableColumns: TableDefinition {
+    public struct TableColumns: SQL.TableDefinition {
         public typealias QueryValue = Optional
 
-        public static var allColumns: [Column<Optional>] {
+        public static var allColumns: [SQL.Column<Optional>] {
             Wrapped.TableColumns.allColumns.map(\.optional)
         }
 
-        public static var writableColumns: [Column<Optional>] {
+        public static var writableColumns: [SQL.Column<Optional>] {
             Wrapped.TableColumns.writableColumns.map(\.optional)
         }
 
         public subscript<Member>(
-            dynamicMember keyPath: KeyPath<Wrapped.TableColumns, TableColumn<Wrapped, Member>>
-        ) -> TableColumn<Optional, Member?> {
+            dynamicMember keyPath: KeyPath<Wrapped.TableColumns, SQL.TableColumn<Wrapped, Member>>
+        ) -> SQL.TableColumn<Optional, Member?> {
             let column = Wrapped.columns[keyPath: keyPath]
-            return TableColumn<Optional, Member?>(
+            return SQL.TableColumn<Optional, Member?>(
                 column.name,
                 keyPath: \.[member: \Member.self, column: column.keyPath]
             )
         }
 
         public subscript<Member>(
-            dynamicMember keyPath: KeyPath<Wrapped.TableColumns, GeneratedColumn<Wrapped, Member>>
-        ) -> GeneratedColumn<Optional, Member?> {
+            dynamicMember keyPath: KeyPath<Wrapped.TableColumns, SQL.GeneratedColumn<Wrapped, Member>>
+        ) -> SQL.GeneratedColumn<Optional, Member?> {
             let column = Wrapped.columns[keyPath: keyPath]
-            return GeneratedColumn<Optional, Member?>(
+            return SQL.GeneratedColumn<Optional, Member?>(
                 column.name,
                 keyPath: \.[member: \Member.self, column: column.keyPath]
             )
         }
 
         public subscript<Member>(
-            dynamicMember keyPath: KeyPath<Wrapped.TableColumns, ColumnGroup<Wrapped, Member>>
-        ) -> OptionalColumnGroup<Optional, Member> {
+            dynamicMember keyPath: KeyPath<Wrapped.TableColumns, SQL.ColumnGroup<Wrapped, Member>>
+        ) -> SQL.OptionalColumnGroup<Optional, Member> {
             let column = Wrapped.columns[keyPath: keyPath]
-            return OptionalColumnGroup(
-                base: ColumnGroup<Optional, Member?>(
+            return SQL.OptionalColumnGroup(
+                base: SQL.ColumnGroup<Optional, Member?>(
                     column.groupName,
                     keyPath: \.[member: \Member.self, column: column.keyPath]
                 )
@@ -48,12 +48,12 @@ extension Optional where Wrapped: Table {
 
         public subscript<Member>(
             dynamicMember keyPath: KeyPath<
-                Wrapped.TableColumns, OptionalColumnGroup<Wrapped, Member>
+                Wrapped.TableColumns, SQL.OptionalColumnGroup<Wrapped, Member>
             >
-        ) -> OptionalColumnGroup<Optional, Member> {
+        ) -> SQL.OptionalColumnGroup<Optional, Member> {
             let column = Wrapped.columns[keyPath: keyPath]
-            return OptionalColumnGroup(
-                base: ColumnGroup<Optional, Member?>(
+            return SQL.OptionalColumnGroup(
+                base: SQL.ColumnGroup<Optional, Member?>(
                     column.groupName,
                     keyPath: \.[flattenedMember: \Member.self, column: column.keyPath]
                 )
@@ -61,10 +61,10 @@ extension Optional where Wrapped: Table {
         }
 
         public subscript<Member>(
-            dynamicMember keyPath: KeyPath<Wrapped.TableColumns, CaseColumn<Wrapped, Member>>
-        ) -> TableColumn<Optional, Member??> {
+            dynamicMember keyPath: KeyPath<Wrapped.TableColumns, SQL.CaseColumn<Wrapped, Member>>
+        ) -> SQL.TableColumn<Optional, Member??> {
             let column = Wrapped.columns[keyPath: keyPath].base
-            return TableColumn<Optional, Member??>(
+            return SQL.TableColumn<Optional, Member??>(
                 column.name,
                 keyPath: \.[member: \Member?.self, column: column.keyPath]
             )
@@ -72,26 +72,26 @@ extension Optional where Wrapped: Table {
 
         public subscript<Member>(
             dynamicMember keyPath: KeyPath<
-                Wrapped.TableColumns, CaseColumnGroup<Wrapped, Member>
+                Wrapped.TableColumns, SQL.CaseColumnGroup<Wrapped, Member>
             >
-        ) -> ColumnGroup<Optional, Member??> {
+        ) -> SQL.ColumnGroup<Optional, Member??> {
             let column = Wrapped.columns[keyPath: keyPath].base
-            return ColumnGroup<Optional, Member??>(
+            return SQL.ColumnGroup<Optional, Member??>(
                 column.groupName,
                 keyPath: \.[member: \Member?.self, column: column.keyPath]
             )
         }
 
-        public subscript<Member: QueryExpression>(
+        public subscript<Member: SQL.QueryExpression>(
             dynamicMember keyPath: KeyPath<Wrapped.TableColumns, Member>
-        ) -> some QueryExpression<Member.QueryValue?> {
+        ) -> some SQL.QueryExpression<Member.QueryValue?> {
             Member?.some(Wrapped.columns[keyPath: keyPath])
         }
 
         @_disfavoredOverload
         public subscript<QueryValue>(
-            dynamicMember keyPath: KeyPath<Wrapped.TableColumns, some QueryExpression<QueryValue?>>
-        ) -> some QueryExpression<QueryValue?> {
+            dynamicMember keyPath: KeyPath<Wrapped.TableColumns, some SQL.QueryExpression<QueryValue?>>
+        ) -> some SQL.QueryExpression<QueryValue?> {
             Wrapped.columns[keyPath: keyPath]
         }
     }

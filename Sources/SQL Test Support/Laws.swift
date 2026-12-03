@@ -96,7 +96,7 @@ public enum Laws {
             + Self.revisions(guarding: database)
     }
 
-    struct Refusal: TransactionError, Equatable {
+    struct Refusal: SQL.TransactionError, Equatable {
         var statement: ISO.`9075`.Error?
 
         init(statement: ISO.`9075`.Error?) {
@@ -108,7 +108,7 @@ public enum Laws {
         }
     }
 
-    struct Inserting: Transaction {
+    struct Inserting: SQL.Transaction {
         let failing: Bool
 
         func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Refusal) {

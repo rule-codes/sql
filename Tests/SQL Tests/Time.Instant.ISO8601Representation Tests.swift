@@ -9,17 +9,17 @@ enum `Time.Instant.ISO8601Representation Tests` {}
 extension `Time.Instant.ISO8601Representation Tests` {
     @Suite struct `Time.Instant.ISO8601Representation` {
         /// One text column, as a store hands it back.
-        struct Text: QueryDecoder {
+        struct Text: SQL.QueryDecoder {
             var text: String?
 
-            mutating func decode(_ columnType: String.Type) throws(QueryDecodingError) -> String? { text }
-            mutating func decode(_ columnType: [Byte].Type) throws(QueryDecodingError) -> [Byte]? { throw .typeMismatch(expected: "text") }
-            mutating func decode(_ columnType: Double.Type) throws(QueryDecodingError) -> Double? { throw .typeMismatch(expected: "text") }
-            mutating func decode(_ columnType: Int64.Type) throws(QueryDecodingError) -> Int64? { throw .typeMismatch(expected: "text") }
-            mutating func decode(_ columnType: UInt64.Type) throws(QueryDecodingError) -> UInt64? { throw .typeMismatch(expected: "text") }
-            mutating func decode(_ columnType: Bool.Type) throws(QueryDecodingError) -> Bool? { throw .typeMismatch(expected: "text") }
-            mutating func decode(_ columnType: Time.Instant.Type) throws(QueryDecodingError) -> Time.Instant? { throw .typeMismatch(expected: "text") }
-            mutating func decode(_ columnType: IETF.RFC.`4122`.UUID.Type) throws(QueryDecodingError) -> IETF.RFC.`4122`.UUID? { throw .typeMismatch(expected: "text") }
+            mutating func decode(_ columnType: String.Type) throws(SQL.QueryDecodingError) -> String? { text }
+            mutating func decode(_ columnType: [Byte].Type) throws(SQL.QueryDecodingError) -> [Byte]? { throw .typeMismatch(expected: "text") }
+            mutating func decode(_ columnType: Double.Type) throws(SQL.QueryDecodingError) -> Double? { throw .typeMismatch(expected: "text") }
+            mutating func decode(_ columnType: Int64.Type) throws(SQL.QueryDecodingError) -> Int64? { throw .typeMismatch(expected: "text") }
+            mutating func decode(_ columnType: UInt64.Type) throws(SQL.QueryDecodingError) -> UInt64? { throw .typeMismatch(expected: "text") }
+            mutating func decode(_ columnType: Bool.Type) throws(SQL.QueryDecodingError) -> Bool? { throw .typeMismatch(expected: "text") }
+            mutating func decode(_ columnType: Time.Instant.Type) throws(SQL.QueryDecodingError) -> Time.Instant? { throw .typeMismatch(expected: "text") }
+            mutating func decode(_ columnType: IETF.RFC.`4122`.UUID.Type) throws(SQL.QueryDecodingError) -> IETF.RFC.`4122`.UUID? { throw .typeMismatch(expected: "text") }
         }
 
         static let instant = Time.Instant(_unchecked: (), secondsSinceUnixEpoch: 1_792_108_800, nanosecondFraction: 123_000_000)
@@ -37,9 +37,9 @@ extension `Time.Instant.ISO8601Representation Tests` {
 
         @Test func `text that is not a timestamp is refused, and a missing value is missing`() {
             var corrupt = Text(text: "yesterday")
-            #expect(throws: QueryDecodingError.self) { try Time.Instant.ISO8601Representation(decoder: &corrupt) }
+            #expect(throws: SQL.QueryDecodingError.self) { try Time.Instant.ISO8601Representation(decoder: &corrupt) }
             var missing = Text(text: nil)
-            #expect(throws: QueryDecodingError.self) { try Time.Instant.ISO8601Representation(decoder: &missing) }
+            #expect(throws: SQL.QueryDecodingError.self) { try Time.Instant.ISO8601Representation(decoder: &missing) }
         }
     }
 }

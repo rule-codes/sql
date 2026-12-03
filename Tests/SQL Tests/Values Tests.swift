@@ -12,7 +12,7 @@ extension `Values Tests` {
     struct `VALUES statements` {
         @Test func `basics`() {
             snapshot(as: .sql) {
-                Values {
+                SQL.Values {
                     (1, "Hello", true)
                 }
             } matches: {
@@ -24,7 +24,7 @@ extension `Values Tests` {
 
         @Test func `multiple rows`() {
             snapshot(as: .sql) {
-                Values {
+                SQL.Values {
                     (1, "Hello", true)
                     (2, "Goodbye", false)
                 }
@@ -38,7 +38,7 @@ extension `Values Tests` {
         @Test func `control flow`() {
             let includeGoodbye = false
             snapshot(as: .sql) {
-                Values {
+                SQL.Values {
                     for n in 1...2 {
                         (n, "Hello")
                     }
@@ -56,7 +56,7 @@ extension `Values Tests` {
         @Test func `single column`() {
             snapshot(as: .sql) {
                 rows(
-                    Values {
+                    SQL.Values {
                         "Hello"
                         "Goodbye"
                     }
@@ -70,11 +70,11 @@ extension `Values Tests` {
 
         @Test func `union`() {
             snapshot(as: .sql) {
-                Values {
+                SQL.Values {
                     (1, "Hello", true)
                 }
                 .union(
-                    Values {
+                    SQL.Values {
                         (2, "Goodbye", false)
                     }
                 )
@@ -89,8 +89,8 @@ extension `Values Tests` {
 
         @Test func `select`() {
             snapshot(as: .sql) {
-                Select(
-                    Values {
+                SQL.Select(
+                    SQL.Values {
                         (1, "Hello", true)
                         (2, "Goodbye", false)
                     }
@@ -109,8 +109,8 @@ extension `Values Tests` {
 
         @Test func `select closure`() {
             snapshot(as: .sql) {
-                Select(
-                    Values {
+                SQL.Select(
+                    SQL.Values {
                         (1, "Hello", true)
                         (2, "Goodbye", false)
                     }
@@ -129,8 +129,8 @@ extension `Values Tests` {
 
         @Test func `select order`() {
             snapshot(as: .sql) {
-                Select(
-                    Values {
+                SQL.Select(
+                    SQL.Values {
                         (1, "Hello", true)
                         (2, "Goodbye", false)
                     }
@@ -149,8 +149,8 @@ extension `Values Tests` {
 
         @Test func `select order key path`() {
             snapshot(as: .sql) {
-                Select(
-                    Values {
+                SQL.Select(
+                    SQL.Values {
                         (2, "Goodbye", false)
                         (1, "Hello", true)
                     }
@@ -169,9 +169,9 @@ extension `Values Tests` {
 
         @Test func `select single column`() {
             snapshot(as: .sql) {
-                Select(
+                SQL.Select(
                     rows(
-                        Values {
+                        SQL.Values {
                             1
                             2
                         }
@@ -189,7 +189,7 @@ extension `Values Tests` {
 
         @Test func `selection rows`() {
             snapshot(as: .sql) {
-                Values {
+                SQL.Values {
                     HighScore.Columns(score: 100, player: "Blob")
                     HighScore.Columns(score: 50, player: "Blob Jr")
                 }
@@ -202,8 +202,8 @@ extension `Values Tests` {
 
         @Test func `select selection rows`() {
             snapshot(as: .sql) {
-                Select(
-                    Values {
+                SQL.Select(
+                    SQL.Values {
                         HighScore.Columns(score: 100, player: "Blob")
                         HighScore.Columns(score: 50, player: "Blob Jr")
                     }
@@ -222,7 +222,7 @@ extension `Values Tests` {
 
         @Test func `mixed rows`() {
             snapshot(as: .sql) {
-                Values {
+                SQL.Values {
                     (1, HighScore.Columns(score: 100, player: "Blob"), true)
                     (2, HighScore.Columns(score: 50, player: "Blob Jr"), false)
                 }
@@ -235,8 +235,8 @@ extension `Values Tests` {
 
         @Test func `select mixed rows`() {
             snapshot(as: .sql) {
-                Select(
-                    Values {
+                SQL.Select(
+                    SQL.Values {
                         (1, HighScore.Columns(score: 100, player: "Blob"), true)
                         (2, HighScore.Columns(score: 50, player: "Blob Jr"), false)
                     }
@@ -257,8 +257,8 @@ extension `Values Tests` {
 
         @Test func `select mixed rows positional`() {
             snapshot(as: .sql) {
-                Select(
-                    Values {
+                SQL.Select(
+                    SQL.Values {
                         (1, HighScore.Columns(score: 100, player: "Blob"), true)
                         (2, HighScore.Columns(score: 50, player: "Blob Jr"), false)
                     }
@@ -279,8 +279,8 @@ extension `Values Tests` {
 
         @Test func `select mixed rows multi key order`() {
             snapshot(as: .sql) {
-                Select(
-                    Values {
+                SQL.Select(
+                    SQL.Values {
                         (1, HighScore.Columns(score: 100, player: "Blob"), true)
                         (2, HighScore.Columns(score: 50, player: "Blob Jr"), false)
                     }
@@ -299,8 +299,8 @@ extension `Values Tests` {
 
         @Test func `select control flow selection rows`() {
             snapshot(as: .sql) {
-                Select(
-                    Values {
+                SQL.Select(
+                    SQL.Values {
                         for score in [100, 50] {
                             HighScore.Columns(score: score, player: "Blob \(score)")
                         }
@@ -318,9 +318,9 @@ extension `Values Tests` {
 
         @Test func `selection common table expression`() {
             snapshot(as: .sql) {
-                With {
-                    Select(
-                        Values {
+                SQL.With {
+                    SQL.Select(
+                        SQL.Values {
                             HighScore.Columns(score: 100, player: "Blob")
                             HighScore.Columns(score: 50, player: "Blob Jr")
                         }
@@ -347,7 +347,7 @@ extension `Values Tests` {
                 Tag.insert {
                     $0.title
                 } select: {
-                    Select(Values { "vacation" })
+                    SQL.Select(SQL.Values { "vacation" })
                 }
             } matches: {
                 """
@@ -363,8 +363,8 @@ extension `Values Tests` {
 
         @Test func `select order positional`() {
             snapshot(as: .sql) {
-                Select(
-                    Values {
+                SQL.Select(
+                    SQL.Values {
                         (2, "Goodbye", false)
                         (1, "Hello", true)
                     }
@@ -401,6 +401,6 @@ private struct Tag {
     var title = ""
 }
 
-private func rows<each V: QueryRepresentable, S: Statement<(repeat each V)>>(_ statement: S) -> S {
+private func rows<each V: SQL.QueryRepresentable, S: SQL.Statement<(repeat each V)>>(_ statement: S) -> S {
     statement
 }

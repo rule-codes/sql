@@ -22,10 +22,12 @@ extension AttributeListSyntax.Element {
             if let availability = attribute.availability {
                 return .attribute(availability)
             }
+
         case .ifConfigDecl(let ifConfig):
             if let availability = ifConfig.availability {
                 return .ifConfigDecl(availability)
             }
+
         @unknown default: return nil
         }
         return nil
@@ -56,6 +58,7 @@ extension IfConfigClauseSyntax.Elements {
         case .attributes(let attributes):
             guard let availability = attributes.availability else { return nil }
             return .attributes(availability)
+
         default:
             return nil
         }
@@ -86,6 +89,7 @@ extension TypeSyntax {
             case .identifier(let identifier)
             where !["Optional", "Swift.Optional"].contains(identifier):
                 return identifier
+
             default:
                 break
             }

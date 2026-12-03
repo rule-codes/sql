@@ -1,7 +1,7 @@
-public import Byte
-public import ISO_9075_Foundation
+import Byte
+import ISO_9075_Foundation
 
-extension Optional.TableColumns where Wrapped.TableColumns: PrimaryKeyedTableDefinition {
+extension Optional.TableColumns where Wrapped.TableColumns: SQL.PrimaryKeyedTableDefinition {
     public struct PrimaryColumn: _TableColumnExpression {
     }
 }

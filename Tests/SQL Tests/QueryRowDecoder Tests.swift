@@ -11,17 +11,17 @@ import Time
 
 extension `QueryRowDecoder Tests`.`Edge Case` {
     @Test func `a text column that is no instant is corrupted data, not a type mismatch`() {
-        var decoder = QueryRowDecoder(row: TestDatabase.Row(["at": .text("not an instant")]))
-        #expect(Self.corrupted { () throws(QueryDecodingError) in _ = try decoder.decode(Time.Instant.self) })
+        var decoder = SQL.QueryRowDecoder(row: TestDatabase.Row(["at": .text("not an instant")]))
+        #expect(Self.corrupted { () throws(SQL.QueryDecodingError) in _ = try decoder.decode(Time.Instant.self) })
     }
 
     @Test func `a text column that is no UUID is corrupted data, not a type mismatch`() {
-        var decoder = QueryRowDecoder(row: TestDatabase.Row(["reference": .text("not a UUID")]))
-        #expect(Self.corrupted { () throws(QueryDecodingError) in _ = try decoder.decode(IETF.RFC.`4122`.UUID.self) })
+        var decoder = SQL.QueryRowDecoder(row: TestDatabase.Row(["reference": .text("not a UUID")]))
+        #expect(Self.corrupted { () throws(SQL.QueryDecodingError) in _ = try decoder.decode(IETF.RFC.`4122`.UUID.self) })
     }
 
-    static func corrupted(_ body: () throws(QueryDecodingError) -> Void) -> Bool {
-        do throws(QueryDecodingError) {
+    static func corrupted(_ body: () throws(SQL.QueryDecodingError) -> Void) -> Bool {
+        do throws(SQL.QueryDecodingError) {
             try body()
             return false
         } catch {
