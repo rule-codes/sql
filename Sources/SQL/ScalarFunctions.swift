@@ -1,156 +1,160 @@
 public import ISO_9075_Foundation
 
-extension QueryExpression where QueryValue: Swift.Collection {
-    public func length() -> some QueryExpression<Int> {
-        QueryFunction("length", self)
+extension SQL.QueryExpression where QueryValue: Swift.Collection {
+    public func length() -> some SQL.QueryExpression<Int> {
+        SQL.QueryFunction("length", self)
     }
 }
 
-extension QueryExpression where QueryValue: FloatingPoint {
+extension SQL.QueryExpression where QueryValue: FloatingPoint {
     public func round(
-        _ precision: (some QueryExpression<Int>)? = Int?.none
-    ) -> some QueryExpression<QueryValue> {
-        SQLQueryExpression(
+        _ precision: (some SQL.QueryExpression<Int>)? = Int?.none
+    ) -> some SQL.QueryExpression<QueryValue> {
+        SQL.SQLQueryExpression(
             "\(ISO.`9075`.Keyword.roundOpen)round(\(ISO.`9075`.Keyword.roundOperandOpen)\(self)\(ISO.`9075`.Keyword.roundOperandClose)\(precision.map { precision -> ISO.`9075`.Fragment in ", \(ISO.`9075`.Keyword.roundPrecisionOpen)\(precision)\(ISO.`9075`.Keyword.roundPrecisionClose)" } ?? ""))\(ISO.`9075`.Keyword.roundClose)",
             as: QueryValue.self
         )
     }
 }
 
-extension QueryExpression
+extension SQL.QueryExpression
 where QueryValue: _OptionalPromotable, QueryValue._Optionalized.Wrapped: Numeric {
-    public func abs() -> some QueryExpression<QueryValue> {
-        QueryFunction("abs", self)
+    public func abs() -> some SQL.QueryExpression<QueryValue> {
+        SQL.QueryFunction("abs", self)
     }
 }
 
-extension QueryExpression where QueryValue: _OptionalPromotable {
-    public func nullif<Other: QueryExpression>(
+extension SQL.QueryExpression where QueryValue: _OptionalPromotable {
+    public func nullif<Other: SQL.QueryExpression>(
         _ other: Other
-    ) -> SQLQueryExpression<QueryValue._Optionalized>
+    ) -> SQL.SQLQueryExpression<QueryValue._Optionalized>
     where
         Other.QueryValue: _OptionalPromotable,
         Other.QueryValue._Optionalized == QueryValue._Optionalized
     {
-        SQLQueryExpression(QueryFunction("nullif", self, other))
+        SQL.SQLQueryExpression(SQL.QueryFunction("nullif", self, other))
     }
 }
 
-extension QueryExpression where QueryValue: _OptionalProtocol {
+extension SQL.QueryExpression where QueryValue: _OptionalProtocol {
     public static func ?? (
         lhs: Self,
-        rhs: some QueryExpression<QueryValue.Wrapped>
-    ) -> CoalesceFunction<QueryValue.Wrapped> {
-        CoalesceFunction([lhs.queryFragment, rhs.queryFragment])
+        rhs: some SQL.QueryExpression<QueryValue.Wrapped>
+    ) -> SQL.CoalesceFunction<QueryValue.Wrapped> {
+        SQL.CoalesceFunction([lhs.queryFragment, rhs.queryFragment])
     }
 
     public static func ?? (
         lhs: Self,
-        rhs: some QueryExpression<QueryValue>
-    ) -> CoalesceFunction<QueryValue> {
-        CoalesceFunction([lhs.queryFragment, rhs.queryFragment])
+        rhs: some SQL.QueryExpression<QueryValue>
+    ) -> SQL.CoalesceFunction<QueryValue> {
+        SQL.CoalesceFunction([lhs.queryFragment, rhs.queryFragment])
     }
 }
 
-extension QueryExpression where QueryValue: _OptionalPromotable<String?> {
-    public func lower() -> some QueryExpression<QueryValue> {
-        QueryFunction("lower", self)
+extension SQL.QueryExpression where QueryValue: _OptionalPromotable<String?> {
+    public func lower() -> some SQL.QueryExpression<QueryValue> {
+        SQL.QueryFunction("lower", self)
     }
 }
 
-extension QueryExpression where QueryValue == String {
+extension SQL.QueryExpression where QueryValue == String {
     public func ltrim(
-        _ characters: (some QueryExpression<QueryValue>)? = QueryValue?.none
-    ) -> some QueryExpression<QueryValue> {
-        guard let characters else { return QueryFunction("ltrim", self) }
-        return QueryFunction("ltrim", self, characters)
+        _ characters: (some SQL.QueryExpression<QueryValue>)? = QueryValue?.none
+    ) -> some SQL.QueryExpression<QueryValue> {
+        guard let characters else { return SQL.QueryFunction("ltrim", self) }
+        return SQL.QueryFunction("ltrim", self, characters)
     }
 
-    public func octetLength() -> some QueryExpression<Int> {
-        QueryFunction("octet_length", self)
+    public func octetLength() -> some SQL.QueryExpression<Int> {
+        SQL.QueryFunction("octet_length", self)
     }
 }
 
-extension QueryExpression where QueryValue == String {
+extension SQL.QueryExpression where QueryValue == String {
     public func replace(
-        _ other: some QueryExpression<QueryValue>,
-        _ replacement: some QueryExpression<QueryValue>
-    ) -> some QueryExpression<QueryValue> {
-        QueryFunction("replace", self, other, replacement)
+        _ other: some SQL.QueryExpression<QueryValue>,
+        _ replacement: some SQL.QueryExpression<QueryValue>
+    ) -> some SQL.QueryExpression<QueryValue> {
+        SQL.QueryFunction("replace", self, other, replacement)
     }
 
     public func rtrim(
-        _ characters: (some QueryExpression<QueryValue>)? = QueryValue?.none
-    ) -> some QueryExpression<QueryValue> {
-        guard let characters else { return QueryFunction("rtrim", self) }
-        return QueryFunction("rtrim", self, characters)
+        _ characters: (some SQL.QueryExpression<QueryValue>)? = QueryValue?.none
+    ) -> some SQL.QueryExpression<QueryValue> {
+        guard let characters else { return SQL.QueryFunction("rtrim", self) }
+        return SQL.QueryFunction("rtrim", self, characters)
     }
 
     public func substr(
-        _ offset: some QueryExpression<Int>,
-        _ length: (some QueryExpression<Int>)? = Int?.none
-    ) -> some QueryExpression<QueryValue> {
-        guard let length else { return QueryFunction("substr", self, offset) }
-        return QueryFunction("substr", self, offset, length)
+        _ offset: some SQL.QueryExpression<Int>,
+        _ length: (some SQL.QueryExpression<Int>)? = Int?.none
+    ) -> some SQL.QueryExpression<QueryValue> {
+        guard let length else { return SQL.QueryFunction("substr", self, offset) }
+        return SQL.QueryFunction("substr", self, offset, length)
     }
 
     public func trim(
-        _ characters: (some QueryExpression<QueryValue>)? = QueryValue?.none
-    ) -> some QueryExpression<QueryValue> {
-        guard let characters else { return QueryFunction("trim", self) }
-        return QueryFunction("trim", self, characters)
+        _ characters: (some SQL.QueryExpression<QueryValue>)? = QueryValue?.none
+    ) -> some SQL.QueryExpression<QueryValue> {
+        guard let characters else { return SQL.QueryFunction("trim", self) }
+        return SQL.QueryFunction("trim", self, characters)
     }
 }
 
-extension QueryExpression where QueryValue: _OptionalPromotable<String?> {
-    public func upper() -> some QueryExpression<QueryValue> {
-        QueryFunction("upper", self)
+extension SQL.QueryExpression where QueryValue: _OptionalPromotable<String?> {
+    public func upper() -> some SQL.QueryExpression<QueryValue> {
+        SQL.QueryFunction("upper", self)
     }
 }
 
-public struct QueryFunction<QueryValue>: QueryExpression {
-    let name: ISO.`9075`.Fragment
-    let arguments: [ISO.`9075`.Fragment]
+extension SQL {
+    public struct QueryFunction<QueryValue>: SQL.QueryExpression {
+        let name: ISO.`9075`.Fragment
+        let arguments: [ISO.`9075`.Fragment]
 
-    public init<each Argument: QueryExpression>(
-        _ name: ISO.`9075`.Fragment,
-        _ arguments: repeat each Argument
-    ) {
-        self.name = name
-        self.arguments = Array(repeat each arguments)
+        public init<each Argument: SQL.QueryExpression>(
+            _ name: ISO.`9075`.Fragment,
+            _ arguments: repeat each Argument
+        ) {
+            self.name = name
+            self.arguments = Array(repeat each arguments)
+        }
     }
 }
 
-extension QueryFunction {
+extension SQL.QueryFunction {
     public var queryFragment: ISO.`9075`.Fragment {
         "\(name)(\(arguments.joined(separator: ", ")))"
     }
 }
 
-public struct CoalesceFunction<QueryValue>: QueryExpression {
-    private let arguments: [ISO.`9075`.Fragment]
+extension SQL {
+    public struct CoalesceFunction<QueryValue>: SQL.QueryExpression {
+        private let arguments: [ISO.`9075`.Fragment]
 
-    fileprivate init(_ arguments: [ISO.`9075`.Fragment]) {
-        self.arguments = arguments
+        fileprivate init(_ arguments: [ISO.`9075`.Fragment]) {
+            self.arguments = arguments
+        }
     }
 }
 
-extension CoalesceFunction {
+extension SQL.CoalesceFunction {
     public var queryFragment: ISO.`9075`.Fragment {
         "coalesce(\(arguments.joined(separator: ", ")))"
     }
 
     public static func ?? <T: _OptionalProtocol<QueryValue>>(
-        lhs: some QueryExpression<T>,
+        lhs: some SQL.QueryExpression<T>,
         rhs: Self
-    ) -> CoalesceFunction<QueryValue> {
+    ) -> SQL.CoalesceFunction<QueryValue> {
         Self([lhs.queryFragment] + rhs.arguments)
     }
 }
 
-extension CoalesceFunction where QueryValue: _OptionalProtocol {
+extension SQL.CoalesceFunction where QueryValue: _OptionalProtocol {
     public static func ?? (
-        lhs: some QueryExpression<QueryValue>,
+        lhs: some SQL.QueryExpression<QueryValue>,
         rhs: Self
     ) -> Self {
         Self([lhs.queryFragment] + rhs.arguments)

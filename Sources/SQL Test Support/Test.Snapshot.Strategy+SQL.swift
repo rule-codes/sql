@@ -2,14 +2,14 @@ import ISO_9075_Foundation
 public import SQL
 public import Test
 
-extension Test::Test.Snapshot.Strategy where Value: SQL::Statement, Format == Swift.String {
+extension Test::Test.Snapshot.Strategy where Value: SQL::SQL.Statement, Format == Swift.String {
     /// The statement's SQL, with values inline.
     public static var sql: Self {
         Test::Test.Snapshot.Strategy<Swift.String, Swift.String>.lines.pullback(\.query.debugDescription)
     }
 }
 
-extension Test::Test.Snapshot.Strategy where Value: QueryExpression, Format == Swift.String {
+extension Test::Test.Snapshot.Strategy where Value: SQL.QueryExpression, Format == Swift.String {
     /// The expression's SQL, with values inline.
     public static var sql: Self {
         Test::Test.Snapshot.Strategy<Swift.String, Swift.String>.lines.pullback(\.queryFragment.debugDescription)
@@ -87,7 +87,7 @@ extension Rows {
 
         case .struct, .class:
             guard !(value is any CustomStringConvertible), !(value is any CustomDebugStringConvertible),
-                !(value is any QueryBindable), !mirror.children.isEmpty
+                !(value is any SQL.QueryBindable), !mirror.children.isEmpty
             else { return inline(value) }
             let fields = mirror.children.map { child in
                 "  \(child.label ?? "_"): "
@@ -110,7 +110,7 @@ extension Rows {
         if let string = value as? Swift.String {
             return Swift.String(reflecting: string)
         }
-        if !(value is any CustomStringConvertible), let value = value as? any QueryBindable {
+        if !(value is any CustomStringConvertible), let value = value as? any SQL.QueryBindable {
             return value.queryFragment.debugDescription
         }
         return Swift.String(describing: value)

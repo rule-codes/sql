@@ -1,8 +1,8 @@
 public import ISO_9075_Foundation
 
-public protocol _TableColumnExpression<Root, Value>: QueryExpression where Value == QueryValue {
-    associatedtype Root: Table
-    associatedtype Value: QueryRepresentable
+public protocol _TableColumnExpression<Root, Value>: SQL.QueryExpression where Value == QueryValue {
+    associatedtype Root: SQL.Table
+    associatedtype Value: SQL.QueryRepresentable
 
     var _names: [String] { get }
 
@@ -11,7 +11,7 @@ public protocol _TableColumnExpression<Root, Value>: QueryExpression where Value
     var keyPath: KeyPath<Root, Value.QueryOutput> { get }
 }
 
-extension TableColumnExpression {
+extension SQL.TableColumnExpression {
     public var _names: [String] { [name] }
 
     public var returningFragment: ISO.`9075`.Fragment {
@@ -19,41 +19,43 @@ extension TableColumnExpression {
     }
 }
 
-public struct TableColumn<Root: Table, Value: QueryRepresentable & QueryBindable>:
-    WritableTableColumnExpression
-{
-    public let name: String
+extension SQL {
+    public struct TableColumn<Root: SQL.Table, Value: SQL.QueryRepresentable & SQL.QueryBindable>:
+        SQL.WritableTableColumnExpression
+    {
+        public let name: String
 
-    @usableFromInline
-    let _defaultValue: () -> Value.QueryOutput?
+        @usableFromInline
+        let _defaultValue: () -> Value.QueryOutput?
 
-    @usableFromInline
-    let _keyPath: () -> KeyPath<Root, Value.QueryOutput>
+        @usableFromInline
+        let _keyPath: () -> KeyPath<Root, Value.QueryOutput>
 
-    @inlinable
-    public init(
-        _ name: String,
-        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
-        default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
-    ) {
-        self.name = name
-        self._defaultValue = defaultValue
-        self._keyPath = keyPath
-    }
+        @inlinable
+        public init(
+            _ name: String,
+            keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
+            default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
+        ) {
+            self.name = name
+            self._defaultValue = defaultValue
+            self._keyPath = keyPath
+        }
 
-    @inlinable
-    public init(
-        _ name: String,
-        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value>,
-        default defaultValue: @autoclosure @escaping () -> Value? = nil
-    ) where Value == Value.QueryOutput {
-        self.name = name
-        self._defaultValue = defaultValue
-        self._keyPath = keyPath
+        @inlinable
+        public init(
+            _ name: String,
+            keyPath: @autoclosure @escaping () -> KeyPath<Root, Value>,
+            default defaultValue: @autoclosure @escaping () -> Value? = nil
+        ) where Value == Value.QueryOutput {
+            self.name = name
+            self._defaultValue = defaultValue
+            self._keyPath = keyPath
+        }
     }
 }
 
-extension TableColumn {
+extension SQL.TableColumn {
     public typealias QueryValue = Value
 
     public var defaultValue: Value.QueryOutput? { _defaultValue() }
@@ -65,11 +67,11 @@ extension TableColumn {
         return _isSelecting ? Value.queryFragment(decoding: column) : column
     }
 
-    public var _columns: [Column<Root>] {
-        [Column(name: name, isWritable: true, keyPath: keyPath, as: Value.self)]
+    public var _columns: [SQL.Column<Root>] {
+        [SQL.Column(name: name, isWritable: true, keyPath: keyPath, as: Value.self)]
     }
 
-    public var _writableColumns: [Column<Root>] { _columns }
+    public var _writableColumns: [SQL.Column<Root>] { _columns }
 }
 
 extension _TableColumn {
@@ -78,9 +80,9 @@ extension _TableColumn {
         _ name: String,
         keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
         default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
-    ) -> TableColumn<Root, Value>
-    where Value: QueryBindable {
-        TableColumn(name, keyPath: keyPath(), default: defaultValue())
+    ) -> SQL.TableColumn<Root, Value>
+    where Value: SQL.QueryBindable {
+        SQL.TableColumn(name, keyPath: keyPath(), default: defaultValue())
     }
 
     @inlinable
@@ -88,9 +90,9 @@ extension _TableColumn {
         _ name: String,
         keyPath: @autoclosure @escaping () -> KeyPath<Root, Value>,
         default defaultValue: @autoclosure @escaping () -> Value? = nil
-    ) -> TableColumn<Root, Value>
-    where Value: QueryBindable, Value == Value.QueryOutput {
-        TableColumn(name, keyPath: keyPath(), default: defaultValue())
+    ) -> SQL.TableColumn<Root, Value>
+    where Value: SQL.QueryBindable, Value == Value.QueryOutput {
+        SQL.TableColumn(name, keyPath: keyPath(), default: defaultValue())
     }
 
     @_disfavoredOverload
@@ -98,9 +100,9 @@ extension _TableColumn {
         _ name: String,
         keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
         default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
-    ) -> ColumnGroup<Root, Value>
-    where Value: Table, Value.QueryOutput: Table {
-        ColumnGroup(name, keyPath: keyPath(), default: defaultValue())
+    ) -> SQL.ColumnGroup<Root, Value>
+    where Value: SQL.Table, Value.QueryOutput: SQL.Table {
+        SQL.ColumnGroup(name, keyPath: keyPath(), default: defaultValue())
     }
 
     @_disfavoredOverload
@@ -108,22 +110,22 @@ extension _TableColumn {
         _ name: String,
         keyPath: KeyPath<Root, Value>,
         default defaultValue: Value? = nil
-    ) -> ColumnGroup<Root, Value>
-    where Value: Table, Value == Value.QueryOutput {
-        ColumnGroup(name, keyPath: keyPath, default: defaultValue)
+    ) -> SQL.ColumnGroup<Root, Value>
+    where Value: SQL.Table, Value == Value.QueryOutput {
+        SQL.ColumnGroup(name, keyPath: keyPath, default: defaultValue)
     }
 
     public static func `for`<Wrapped>(
         _ name: String,
         keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
         default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
-    ) -> OptionalColumnGroup<Root, Wrapped>
-    where Value == Wrapped?, Wrapped: Table, Wrapped.QueryOutput: Table {
-        OptionalColumnGroup(base: ColumnGroup(name, keyPath: keyPath(), default: defaultValue()))
+    ) -> SQL.OptionalColumnGroup<Root, Wrapped>
+    where Value == Wrapped?, Wrapped: SQL.Table, Wrapped.QueryOutput: SQL.Table {
+        SQL.OptionalColumnGroup(base: SQL.ColumnGroup(name, keyPath: keyPath(), default: defaultValue()))
     }
 }
 
-extension GeneratedColumn {
+extension SQL.GeneratedColumn {
     public typealias QueryValue = Value
 
     public var defaultValue: Value.QueryOutput? { _defaultValue() }
@@ -135,7 +137,7 @@ extension GeneratedColumn {
         return _isSelecting ? Value.queryFragment(decoding: column) : column
     }
 
-    public var _columns: [Column<Root>] {
-        [Column(name: name, isWritable: false, keyPath: keyPath, as: Value.self)]
+    public var _columns: [SQL.Column<Root>] {
+        [SQL.Column(name: name, isWritable: false, keyPath: keyPath, as: Value.self)]
     }
 }

@@ -3,24 +3,24 @@ import SQL
 import SQL_Revision
 
 extension Laws {
-    static let revision = Revision(table: ISO.`9075`.Identifier("sql_revision_laws_revision"))
+    static let revision = SQL.Revision(table: ISO.`9075`.Identifier("sql_revision_laws_revision"))
 
     static let counter: ISO.`9075`.Identifier = ISO.`9075`.Identifier("sql_revision_laws_counter")
 
-    struct Increment: Transaction {
+    struct Increment: SQL.Transaction {
         func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
             let value = try Laws.count(counter, in: connection)
             _ = try connection.execute("UPDATE \(counter) SET \(quote: "value") = \(ISO.`9075`.Value.int(Int64(value + 1)))")
         }
     }
 
-    struct Counted: Transaction {
+    struct Counted: SQL.Transaction {
         func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Int {
             try Laws.count(counter, in: connection)
         }
     }
 
-    struct Failing: Transaction {
+    struct Failing: SQL.Transaction {
         func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Refusal) {
             throw Refusal(statement: nil)
         }
@@ -91,13 +91,13 @@ extension Laws {
         collector.expect("writers that hold the revision all commit", refused, 0)
         collector.expect("writers that hold the revision queue, so none loses another's change", try await database.read(Counted()), before + writers)
 
-        let memo = Revision.Memo<String>(revision: revision)
+        let memo = SQL.Revision.Memo<String>(revision: revision)
         let first = try await memo.value(of: Counted(), for: "counter", in: database)
         try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
             _ = try connection.execute("UPDATE \(counter) SET \(quote: "value") = \(ISO.`9075`.Value.int(-5))")
         }
         collector.expect("a read at an unmoved revision is answered from the memo", try await memo.value(of: Counted(), for: "counter", in: database), first)
-        let pin = Revision.Pin()
+        let pin = SQL.Revision.Pin()
         let pinned = try await memo.value(of: Counted(), for: "counter", in: database, pinned: pin)
         try await database.write(Increment(), moving: revision)
         collector.expect("a read after a write that moved the revision is read again", try await memo.value(of: Counted(), for: "counter", in: database), -4)

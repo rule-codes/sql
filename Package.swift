@@ -83,7 +83,8 @@ let package = Package(
         .target(
             name: "SQL Migrations",
             dependencies: [
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075")
+                .target(name: "SQL"),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
             ]
         ),
         .target(
@@ -132,6 +133,7 @@ let package = Package(
         .testTarget(
             name: "SQL Migrations Tests",
             dependencies: [
+                .target(name: "SQL"),
                 .target(name: "SQL Migrations"),
                 .target(name: "SQL Test Support"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),

@@ -1,16 +1,18 @@
 public import ISO_9075_Foundation
 
-public struct CaseColumn<Root: Table, Payload: QueryRepresentable & QueryBindable>:
-    WritableTableColumnExpression
-{
-    package let base: TableColumn<Root, Payload?>
+extension SQL {
+    public struct CaseColumn<Root: SQL.Table, Payload: SQL.QueryRepresentable & SQL.QueryBindable>:
+        SQL.WritableTableColumnExpression
+    {
+        package let base: SQL.TableColumn<Root, Payload?>
 
-    package init(base: TableColumn<Root, Payload?>) {
-        self.base = base
+        package init(base: SQL.TableColumn<Root, Payload?>) {
+            self.base = base
+        }
     }
 }
 
-extension CaseColumn {
+extension SQL.CaseColumn {
     public typealias QueryValue = Payload?
 
     public typealias Value = Payload?
@@ -23,22 +25,24 @@ extension CaseColumn {
 
     public var queryFragment: ISO.`9075`.Fragment { base.queryFragment }
 
-    public var _columns: [Column<Root>] { base._columns }
+    public var _columns: [SQL.Column<Root>] { base._columns }
 
-    public var _writableColumns: [Column<Root>] { base._writableColumns }
+    public var _writableColumns: [SQL.Column<Root>] { base._writableColumns }
 }
 
-@dynamicMemberLookup
-public struct CaseColumnGroup<Root: Table, Payload: Table>: _TableColumnExpression
-where Payload.QueryOutput: Table {
-    package let base: ColumnGroup<Root, Payload?>
+extension SQL {
+    @dynamicMemberLookup
+    public struct CaseColumnGroup<Root: SQL.Table, Payload: SQL.Table>: _TableColumnExpression
+    where Payload.QueryOutput: SQL.Table {
+        package let base: SQL.ColumnGroup<Root, Payload?>
 
-    package init(base: ColumnGroup<Root, Payload?>) {
-        self.base = base
+        package init(base: SQL.ColumnGroup<Root, Payload?>) {
+            self.base = base
+        }
     }
 }
 
-extension CaseColumnGroup {
+extension SQL.CaseColumnGroup {
     public typealias QueryValue = Payload?
 
     public typealias Value = Payload?
@@ -53,17 +57,17 @@ extension CaseColumnGroup {
 
     public var queryFragment: ISO.`9075`.Fragment { base.queryFragment }
 
-    public var _columns: [Column<Root>] { base._columns }
+    public var _columns: [SQL.Column<Root>] { base._columns }
 
-    public var _writableColumns: [Column<Root>] { base._writableColumns }
+    public var _writableColumns: [SQL.Column<Root>] { base._writableColumns }
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Payload.QueryOutput.TableColumns, TableColumn<Payload.QueryOutput, Member>
+            Payload.QueryOutput.TableColumns, SQL.TableColumn<Payload.QueryOutput, Member>
         >
-    ) -> TableColumn<Root, Member?> {
+    ) -> SQL.TableColumn<Root, Member?> {
         let column = Payload.QueryOutput.columns[keyPath: keyPath]
-        return TableColumn<Root, Member?>(
+        return SQL.TableColumn<Root, Member?>(
             column.name,
             keyPath: base.keyPath.appending(
                 path: \.[member: \Member.self, column: column.keyPath]
@@ -72,15 +76,15 @@ extension CaseColumnGroup {
     }
 }
 
-extension OptionalColumnGroup {
+extension SQL.OptionalColumnGroup {
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.QueryOutput.TableColumns, CaseColumn<Values.QueryOutput, Member>
+            Values.QueryOutput.TableColumns, SQL.CaseColumn<Values.QueryOutput, Member>
         >
-    ) -> CaseColumn<Root, Member> {
+    ) -> SQL.CaseColumn<Root, Member> {
         let column = Values.QueryOutput.columns[keyPath: keyPath].base
-        return CaseColumn(
-            base: TableColumn<Root, Member?>(
+        return SQL.CaseColumn(
+            base: SQL.TableColumn<Root, Member?>(
                 column.name,
                 keyPath: base.keyPath.appending(
                     path: \.[flattenedMember: \Member.self, column: column.keyPath]
@@ -91,12 +95,12 @@ extension OptionalColumnGroup {
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.QueryOutput.TableColumns, CaseColumnGroup<Values.QueryOutput, Member>
+            Values.QueryOutput.TableColumns, SQL.CaseColumnGroup<Values.QueryOutput, Member>
         >
-    ) -> CaseColumnGroup<Root, Member> {
+    ) -> SQL.CaseColumnGroup<Root, Member> {
         let column = Values.QueryOutput.columns[keyPath: keyPath].base
-        return CaseColumnGroup(
-            base: ColumnGroup<Root, Member?>(
+        return SQL.CaseColumnGroup(
+            base: SQL.ColumnGroup<Root, Member?>(
                 column.groupName,
                 keyPath: base.keyPath.appending(
                     path: \.[flattenedMember: \Member.self, column: column.keyPath]
@@ -106,15 +110,15 @@ extension OptionalColumnGroup {
     }
 }
 
-extension CaseColumnGroup {
+extension SQL.CaseColumnGroup {
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Payload.QueryOutput.TableColumns, OptionalColumnGroup<Payload.QueryOutput, Member>
+            Payload.QueryOutput.TableColumns, SQL.OptionalColumnGroup<Payload.QueryOutput, Member>
         >
-    ) -> OptionalColumnGroup<Root, Member> {
+    ) -> SQL.OptionalColumnGroup<Root, Member> {
         let column = Payload.QueryOutput.columns[keyPath: keyPath]
-        return OptionalColumnGroup(
-            base: ColumnGroup<Root, Member?>(
+        return SQL.OptionalColumnGroup(
+            base: SQL.ColumnGroup<Root, Member?>(
                 column.groupName,
                 keyPath: base.keyPath.appending(
                     path: \.[flattenedMember: \Member.self, column: column.keyPath]
@@ -124,7 +128,7 @@ extension CaseColumnGroup {
     }
 }
 
-public enum _CaseColumn<Root: Table, Value> {
+public enum _CaseColumn<Root: SQL.Table, Value> {
 }
 
 extension _CaseColumn {
@@ -132,30 +136,30 @@ extension _CaseColumn {
         _ name: String,
         keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput?>,
         default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
-    ) -> CaseColumn<Root, Value>
-    where Value: QueryRepresentable & QueryBindable {
-        CaseColumn(base: TableColumn(name, keyPath: keyPath(), default: defaultValue()))
+    ) -> SQL.CaseColumn<Root, Value>
+    where Value: SQL.QueryRepresentable & SQL.QueryBindable {
+        SQL.CaseColumn(base: SQL.TableColumn(name, keyPath: keyPath(), default: defaultValue()))
     }
 
     public static func `for`(
         _ name: String,
         keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput?>,
         default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
-    ) -> CaseColumnGroup<Root, Value>
-    where Value: QueryRepresentable, Value: Table, Value.QueryOutput: Table {
-        CaseColumnGroup(base: ColumnGroup(name, keyPath: keyPath(), default: defaultValue()))
+    ) -> SQL.CaseColumnGroup<Root, Value>
+    where Value: SQL.QueryRepresentable, Value: SQL.Table, Value.QueryOutput: SQL.Table {
+        SQL.CaseColumnGroup(base: SQL.ColumnGroup(name, keyPath: keyPath(), default: defaultValue()))
     }
 }
 
-extension ColumnGroup {
+extension SQL.ColumnGroup {
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.TableColumns, CaseColumn<Values.QueryOutput, Member>
+            Values.TableColumns, SQL.CaseColumn<Values.QueryOutput, Member>
         >
-    ) -> CaseColumn<Root, Member> {
+    ) -> SQL.CaseColumn<Root, Member> {
         let column = Values.columns[keyPath: keyPath]
-        return CaseColumn(
-            base: TableColumn<Root, Member?>(
+        return SQL.CaseColumn(
+            base: SQL.TableColumn<Root, Member?>(
                 column.name,
                 keyPath: self.keyPath.appending(path: column.keyPath)
             )
@@ -164,12 +168,12 @@ extension ColumnGroup {
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.TableColumns, CaseColumnGroup<Values.QueryOutput, Member>
+            Values.TableColumns, SQL.CaseColumnGroup<Values.QueryOutput, Member>
         >
-    ) -> CaseColumnGroup<Root, Member> {
+    ) -> SQL.CaseColumnGroup<Root, Member> {
         let column = Values.columns[keyPath: keyPath]
-        return CaseColumnGroup(
-            base: ColumnGroup<Root, Member?>(
+        return SQL.CaseColumnGroup(
+            base: SQL.ColumnGroup<Root, Member?>(
                 column.groupName,
                 keyPath: self.keyPath.appending(path: column.keyPath)
             )
@@ -177,17 +181,17 @@ extension ColumnGroup {
     }
 }
 
-extension Updates {
+extension SQL.Updates {
     public subscript<Payload>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, CaseColumn<Base, Payload>>
-    ) -> any QueryExpression<Payload?> {
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.CaseColumn<Base, Payload>>
+    ) -> any SQL.QueryExpression<Payload?> {
         Base.columns[keyPath: keyPath]
     }
 
     public subscript<Payload>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, CaseColumn<Base, Payload>>
-    ) -> any QueryExpression<Payload> {
-        get { SQLQueryExpression(Base.columns[keyPath: keyPath].queryFragment) }
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.CaseColumn<Base, Payload>>
+    ) -> any SQL.QueryExpression<Payload> {
+        get { SQL.SQLQueryExpression(Base.columns[keyPath: keyPath].queryFragment) }
         set {
             let column = Base.columns[keyPath: keyPath]
             updates.append((column.name, newValue.queryFragment))
@@ -206,16 +210,16 @@ extension Updates {
             """
     )
     public subscript<Payload>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, CaseColumn<Base, Payload>>
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.CaseColumn<Base, Payload>>
     ) -> Payload.QueryOutput {
         get { fatalError() }
         set {}
     }
 
     public subscript<Payload>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, CaseColumnGroup<Base, Payload>>
-    ) -> any QueryExpression<Payload> {
-        get { SQLQueryExpression(Base.columns[keyPath: keyPath].queryFragment) }
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.CaseColumnGroup<Base, Payload>>
+    ) -> any SQL.QueryExpression<Payload> {
+        get { SQL.SQLQueryExpression(Base.columns[keyPath: keyPath].queryFragment) }
         set {
             let group = Base.columns[keyPath: keyPath]
             let writableNames = Set(group._writableColumns.map(\.name))
@@ -231,7 +235,7 @@ extension Updates {
 
     @_disfavoredOverload
     public subscript<Payload>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, CaseColumnGroup<Base, Payload>>
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.CaseColumnGroup<Base, Payload>>
     ) -> _CaseGroupUpdate<Payload> {
         get { _CaseGroupUpdate() }
         set {}
@@ -239,7 +243,7 @@ extension Updates {
 }
 
 @dynamicMemberLookup
-public struct _CaseGroupUpdate<Payload: Table> where Payload.QueryOutput: Table {}
+public struct _CaseGroupUpdate<Payload: SQL.Table> where Payload.QueryOutput: SQL.Table {}
 
 extension _CaseGroupUpdate {
     @available(
@@ -249,9 +253,9 @@ extension _CaseGroupUpdate {
     )
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Payload.TableColumns, TableColumn<Payload.QueryOutput, Member>
+            Payload.TableColumns, SQL.TableColumn<Payload.QueryOutput, Member>
         >
-    ) -> any QueryExpression<Member> {
+    ) -> any SQL.QueryExpression<Member> {
         get { fatalError() }
         set {}
     }
@@ -263,7 +267,7 @@ extension _CaseGroupUpdate {
     )
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Payload.TableColumns, ColumnGroup<Payload.QueryOutput, Member>
+            Payload.TableColumns, SQL.ColumnGroup<Payload.QueryOutput, Member>
         >
     ) -> _CaseGroupUpdate<Member> {
         get { fatalError() }
@@ -271,21 +275,21 @@ extension _CaseGroupUpdate {
     }
 }
 
-extension UpdatesGroup {
+extension SQL.UpdatesGroup {
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.TableColumns, CaseColumn<Values.QueryOutput, Member>
+            Values.TableColumns, SQL.CaseColumn<Values.QueryOutput, Member>
         >
-    ) -> any QueryExpression<Member?> {
+    ) -> any SQL.QueryExpression<Member?> {
         group[dynamicMember: keyPath]
     }
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.TableColumns, CaseColumn<Values.QueryOutput, Member>
+            Values.TableColumns, SQL.CaseColumn<Values.QueryOutput, Member>
         >
-    ) -> any QueryExpression<Member> {
-        get { SQLQueryExpression(group[dynamicMember: keyPath].queryFragment) }
+    ) -> any SQL.QueryExpression<Member> {
+        get { SQL.SQLQueryExpression(group[dynamicMember: keyPath].queryFragment) }
         set {
             let column = group[dynamicMember: keyPath]
             updates.append((column.name, newValue.queryFragment))
@@ -306,7 +310,7 @@ extension UpdatesGroup {
     )
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.TableColumns, CaseColumn<Values.QueryOutput, Member>
+            Values.TableColumns, SQL.CaseColumn<Values.QueryOutput, Member>
         >
     ) -> Member.QueryOutput {
         get { fatalError() }
@@ -315,10 +319,10 @@ extension UpdatesGroup {
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.TableColumns, CaseColumnGroup<Values.QueryOutput, Member>
+            Values.TableColumns, SQL.CaseColumnGroup<Values.QueryOutput, Member>
         >
-    ) -> any QueryExpression<Member> {
-        get { SQLQueryExpression(group[dynamicMember: keyPath].queryFragment) }
+    ) -> any SQL.QueryExpression<Member> {
+        get { SQL.SQLQueryExpression(group[dynamicMember: keyPath].queryFragment) }
         set {
             let caseGroup = group[dynamicMember: keyPath]
             let writableNames = Set(caseGroup._writableColumns.map(\.name))
@@ -336,7 +340,7 @@ extension UpdatesGroup {
     @_disfavoredOverload
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.TableColumns, CaseColumnGroup<Values.QueryOutput, Member>
+            Values.TableColumns, SQL.CaseColumnGroup<Values.QueryOutput, Member>
         >
     ) -> _CaseGroupUpdate<Member> {
         get { _CaseGroupUpdate() }
@@ -344,13 +348,13 @@ extension UpdatesGroup {
     }
 }
 
-extension TableAlias.TableColumns {
+extension SQL.TableAlias.TableColumns {
     public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, CaseColumn<Base, Member>>
-    ) -> CaseColumn<TableAlias, Member> {
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.CaseColumn<Base, Member>>
+    ) -> SQL.CaseColumn<SQL.TableAlias<Base, Name>, Member> {
         let column = Base.columns[keyPath: keyPath]
-        return CaseColumn(
-            base: TableColumn(
+        return SQL.CaseColumn(
+            base: SQL.TableColumn(
                 column.name,
                 keyPath: \.[member: \Member?.self, column: column.keyPath]
             )
@@ -358,11 +362,11 @@ extension TableAlias.TableColumns {
     }
 
     public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, CaseColumnGroup<Base, Member>>
-    ) -> CaseColumnGroup<TableAlias, Member> {
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.CaseColumnGroup<Base, Member>>
+    ) -> SQL.CaseColumnGroup<SQL.TableAlias<Base, Name>, Member> {
         let column = Base.columns[keyPath: keyPath]
-        return CaseColumnGroup(
-            base: ColumnGroup(
+        return SQL.CaseColumnGroup(
+            base: SQL.ColumnGroup(
                 column.groupName,
                 keyPath: \.[member: \Member?.self, column: column.keyPath]
             )

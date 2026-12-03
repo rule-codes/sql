@@ -1,0 +1,23 @@
+public import ISO_9075_Foundation
+
+public protocol _SelectSource {
+    static var _fromTable: _FromTable? { get }
+}
+
+extension _SelectSource {
+    public static var _fromTable: _FromTable? { nil }
+}
+
+extension SQL.Table {
+    public static var _fromTable: _FromTable? {
+        _FromTable(
+            columns: _allColumnsFragment,
+            reference: schemaName.map { "\(quote: $0).\(tableFragment)" } ?? tableFragment,
+            alias: tableAlias
+        )
+    }
+}
+
+extension Optional: _SelectSource where Wrapped: SQL.Table {}
+
+extension SQL.TableAlias: _SelectSource where Base: SQL.Table {}

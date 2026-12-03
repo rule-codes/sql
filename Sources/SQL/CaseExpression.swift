@@ -1,23 +1,25 @@
 public import ISO_9075_Foundation
 
-public struct Case<Base, QueryValue: _OptionalPromotable> {
-    var base: ISO.`9075`.Fragment?
+extension SQL {
+    public struct Case<Base, QueryValue: _OptionalPromotable> {
+        var base: ISO.`9075`.Fragment?
 
-    public init(
-        _ base: some QueryExpression<Base>
-    ) {
-        self.base = base.queryFragment
+        public init(
+            _ base: some SQL.QueryExpression<Base>
+        ) {
+            self.base = base.queryFragment
+        }
+
+        public init() where Base == Bool {}
     }
-
-    public init() where Base == Bool {}
 }
 
-extension Case {
+extension SQL.Case {
     public func when(
-        _ condition: some QueryExpression<Base>,
-        then expression: some QueryExpression<QueryValue>
-    ) -> Cases<Base, QueryValue?> {
-        Cases(
+        _ condition: some SQL.QueryExpression<Base>,
+        then expression: some SQL.QueryExpression<QueryValue>
+    ) -> SQL.Cases<Base, QueryValue?> {
+        SQL.Cases(
             base: base,
             cases: [
                 When(predicate: condition.queryFragment, expression: expression.queryFragment)
@@ -27,10 +29,10 @@ extension Case {
     }
 
     public func when(
-        _ condition: some QueryExpression<Base>,
-        then expression: some QueryExpression<QueryValue._Optionalized>
-    ) -> Cases<Base, QueryValue._Optionalized> {
-        Cases(
+        _ condition: some SQL.QueryExpression<Base>,
+        then expression: some SQL.QueryExpression<QueryValue._Optionalized>
+    ) -> SQL.Cases<Base, QueryValue._Optionalized> {
+        SQL.Cases(
             base: base,
             cases: [
                 When(predicate: condition.queryFragment, expression: expression.queryFragment)
@@ -40,16 +42,18 @@ extension Case {
     }
 }
 
-public struct Cases<Base, QueryValue: _OptionalProtocol>: QueryExpression {
-    var base: ISO.`9075`.Fragment?
-    var cases: [ISO.`9075`.Fragment]
+extension SQL {
+    public struct Cases<Base, QueryValue: _OptionalProtocol>: SQL.QueryExpression {
+        var base: ISO.`9075`.Fragment?
+        var cases: [ISO.`9075`.Fragment]
+    }
 }
 
-extension Cases {
+extension SQL.Cases {
     public func when(
-        _ condition: some QueryExpression<Base>,
-        then expression: some QueryExpression<QueryValue>
-    ) -> Cases {
+        _ condition: some SQL.QueryExpression<Base>,
+        then expression: some SQL.QueryExpression<QueryValue>
+    ) -> Self {
         var cases = self
         cases.cases.append(
             When(predicate: condition.queryFragment, expression: expression.queryFragment)
@@ -59,9 +63,9 @@ extension Cases {
     }
 
     public func when(
-        _ condition: some QueryExpression<Base>,
-        then expression: some QueryExpression<QueryValue.Wrapped>
-    ) -> Cases {
+        _ condition: some SQL.QueryExpression<Base>,
+        then expression: some SQL.QueryExpression<QueryValue.Wrapped>
+    ) -> Self {
         var cases = self
         cases.cases.append(
             When(predicate: condition.queryFragment, expression: expression.queryFragment)
@@ -71,11 +75,11 @@ extension Cases {
     }
 
     public func `else`(
-        _ expression: some QueryExpression<QueryValue.Wrapped>
-    ) -> some QueryExpression<QueryValue.Wrapped> {
+        _ expression: some SQL.QueryExpression<QueryValue.Wrapped>
+    ) -> some SQL.QueryExpression<QueryValue.Wrapped> {
         var cases = self
         cases.cases.append("ELSE \(expression)")
-        return SQLQueryExpression(cases.queryFragment)
+        return SQL.SQLQueryExpression(cases.queryFragment)
     }
 
     public var queryFragment: ISO.`9075`.Fragment {
@@ -88,7 +92,7 @@ extension Cases {
     }
 }
 
-private struct When: QueryExpression {
+private struct When: SQL.QueryExpression {
     let predicate: ISO.`9075`.Fragment
     let expression: ISO.`9075`.Fragment
 }

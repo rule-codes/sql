@@ -5,11 +5,11 @@ extension ISO.`9075`.Connection where Self: ~Copyable, Self: ~Escapable {
     @usableFromInline
     func fetchAll<Value>(
         _ statement: ISO.`9075`.Fragment,
-        decoding: (inout QueryRowDecoder<Row>) throws(QueryDecodingError) -> Value
+        decoding: (inout SQL.QueryRowDecoder<Row>) throws(SQL.QueryDecodingError) -> Value
     ) throws(ISO.`9075`.Error) -> [Value] {
         try fetchAll(statement) { row throws(ISO.`9075`.Error) in
-            var decoder = QueryRowDecoder(row: row)
-            do throws(QueryDecodingError) {
+            var decoder = SQL.QueryRowDecoder(row: row)
+            do throws(SQL.QueryDecodingError) {
                 return try decoding(&decoder)
             } catch {
                 throw .decoding("\(error)")
