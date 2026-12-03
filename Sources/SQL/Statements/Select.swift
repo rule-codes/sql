@@ -276,7 +276,7 @@ extension SQL {
 extension SQL.ValuesColumns where Value: SQL.QueryRepresentable {
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<Value, Member>
-    ) -> SQL.SQLQueryExpression<Member> {
+    ) -> SQL.Expression<Member> {
         column(
             at: Value._valuesColumnIndex(of: keyPath)
                 ?? (elements ?? SQL.ValuesElement.elements(for: Value.self)).columnIndex(of: keyPath),
@@ -624,7 +624,7 @@ extension SQL.Select where From: SQL.Table {
 
     package func _join<each C: SQL.QueryRepresentable, F: SQL.Table, each J: SQL.Table>(
         _ other: SQL.Select<(repeat each C), F, (repeat each J)>,
-        constraint: SQL.SQLQueryExpression<Bool>
+        constraint: SQL.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From, (F, repeat each J)>
     where Columns == (), Joins == () {
         SQL.Select<(repeat each C), From, (F, repeat each J)>(
@@ -1634,18 +1634,18 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public func map<each C1: SQL.QueryRepresentable, each C2: SQL.QueryExpression>(
-        _ transform: (repeat SQL.SQLQueryExpression<each C1>) -> (repeat each C2)
+        _ transform: (repeat SQL.Expression<each C1>) -> (repeat each C2)
     ) -> SQL.Select<(repeat (each C2).QueryValue), From, Joins>
     where
         QueryValue == (repeat each C1),
         repeat (each C2).QueryValue: SQL.QueryRepresentable
     {
         var iterator = columns.makeIterator()
-        func next<Element>() -> SQL.SQLQueryExpression<Element> {
+        func next<Element>() -> SQL.Expression<Element> {
             guard let column = iterator.next() else {
                 preconditionFailure("a selection has one column for each of its values")
             }
-            return SQL.SQLQueryExpression(column)
+            return SQL.Expression(column)
         }
         return SQL.Select<(repeat (each C2).QueryValue), From, Joins>(
             isEmpty: isEmpty,
@@ -1951,15 +1951,15 @@ extension SQL.ValuesColumns {
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<Value, Member>
-    ) -> SQL.SQLQueryExpression<Member> {
+    ) -> SQL.Expression<Member> {
         column(at: (elements ?? []).columnIndex(of: keyPath), as: Member.self)
     }
 
-    private func column<Member>(at index: Int?, as _: Member.Type) -> SQL.SQLQueryExpression<Member> {
+    private func column<Member>(at index: Int?, as _: Member.Type) -> SQL.Expression<Member> {
         guard let index, columns.indices.contains(index) else {
             preconditionFailure("Could not determine the column for the given key path")
         }
-        return SQL.SQLQueryExpression(columns[index], as: Member.self)
+        return SQL.Expression(columns[index], as: Member.self)
     }
 }
 

@@ -237,7 +237,7 @@ extension SQL.QueryExpression where QueryValue == Bool {
     }
 }
 
-extension SQL.SQLQueryExpression<Bool> {
+extension SQL.Expression<Bool> {
     public mutating func toggle() {
         self = Self(not())
     }
@@ -285,17 +285,17 @@ extension SQL.QueryExpression where QueryValue: Numeric {
 public prefix func - <QueryValue: Numeric>(
     expression: some SQL.QueryExpression<QueryValue>
 ) -> some SQL.QueryExpression<QueryValue> {
-    SQL.SQLQueryExpression<QueryValue>(UnaryOperator(operator: "-", base: expression, separator: ""))
+    SQL.Expression<QueryValue>(UnaryOperator(operator: "-", base: expression, separator: ""))
 }
 
 @_documentation(visibility: private)
 public prefix func + <QueryValue: Numeric>(
     expression: some SQL.QueryExpression<QueryValue>
 ) -> some SQL.QueryExpression<QueryValue> {
-    SQL.SQLQueryExpression<QueryValue>(UnaryOperator(operator: "+", base: expression, separator: ""))
+    SQL.Expression<QueryValue>(UnaryOperator(operator: "+", base: expression, separator: ""))
 }
 
-extension SQL.SQLQueryExpression where QueryValue: Numeric {
+extension SQL.Expression where QueryValue: Numeric {
     public static func += (lhs: inout Self, rhs: some SQL.QueryExpression<QueryValue>) {
         lhs = Self(lhs + rhs)
     }
@@ -362,10 +362,10 @@ extension SQL.QueryExpression where QueryValue: BinaryInteger {
 public prefix func ~ <QueryValue: BinaryInteger>(
     expression: some SQL.QueryExpression<QueryValue>
 ) -> some SQL.QueryExpression<QueryValue> {
-    SQL.SQLQueryExpression<QueryValue>(UnaryOperator(operator: "~", base: expression, separator: ""))
+    SQL.Expression<QueryValue>(UnaryOperator(operator: "~", base: expression, separator: ""))
 }
 
-extension SQL.SQLQueryExpression where QueryValue: BinaryInteger {
+extension SQL.Expression where QueryValue: BinaryInteger {
     public static func &= (lhs: inout Self, rhs: some SQL.QueryExpression<QueryValue>) {
         lhs = Self(lhs & rhs)
     }
@@ -407,7 +407,7 @@ extension SQL.QueryExpression where QueryValue == String {
     }
 }
 
-extension SQL.SQLQueryExpression<String> {
+extension SQL.Expression<String> {
     public static func += (
         lhs: inout Self,
         rhs: some SQL.QueryExpression<QueryValue>
@@ -442,7 +442,7 @@ extension SQL.QueryExpression where QueryValue: SQL.QueryExpression {
         SQL.BinaryOperator(
             lhs: self,
             operator: "IN",
-            rhs: SQL.SQLQueryExpression("\(query.query)", as: Void.self)
+            rhs: SQL.Expression("\(query.query)", as: Void.self)
         )
     }
 
@@ -450,7 +450,7 @@ extension SQL.QueryExpression where QueryValue: SQL.QueryExpression {
         SQL.BinaryOperator(
             lhs: self,
             operator: "NOT IN",
-            rhs: SQL.SQLQueryExpression("\(query.query)", as: Void.self)
+            rhs: SQL.Expression("\(query.query)", as: Void.self)
         )
     }
 
@@ -458,13 +458,13 @@ extension SQL.QueryExpression where QueryValue: SQL.QueryExpression {
         _ lowerBound: some SQL.QueryExpression<QueryValue>,
         and upperBound: some SQL.QueryExpression<QueryValue>
     ) -> some SQL.QueryExpression<Bool> {
-        SQL.SQLQueryExpression("\(self) BETWEEN \(lowerBound) AND \(upperBound)")
+        SQL.Expression("\(self) BETWEEN \(lowerBound) AND \(upperBound)")
     }
 }
 
 extension SQL.PartialSelectStatement {
     public func exists() -> some SQL.QueryExpression<Bool> {
-        SQL.SQLQueryExpression("EXISTS \(self.queryFragment)")
+        SQL.Expression("EXISTS \(self.queryFragment)")
     }
 }
 

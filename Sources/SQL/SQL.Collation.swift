@@ -14,6 +14,6 @@ extension SQL.Collation {
 
 extension SQL.QueryExpression where QueryValue: _OptionalPromotable<String?> {
     public func collate(_ collation: some SQL.Collation) -> some SQL.QueryExpression<QueryValue> {
-        SQL.SQLQueryExpression("\(self) COLLATE \(collation)")
+        SQL.Expression("\(self) COLLATE \(collation)")
     }
 }

@@ -20,7 +20,7 @@ extension SQL.TableDraft {
     public static subscript(
         dynamicMember keyPath: KeyPath<SourceTable.Type, some SQL.Statement<SourceTable>>
     ) -> some SQL.Statement<Self> {
-        SQL.SQLQueryExpression("\(project(SourceTable.self, through: keyPath))")
+        SQL.Expression("\(project(SourceTable.self, through: keyPath))")
     }
 
     public static subscript(

@@ -45,8 +45,8 @@ where QueryValue: _OptionalPromotable, QueryValue._Optionalized.Wrapped: Numeric
     public func sum(
         distinct isDistinct: Bool = false,
         filter: (some SQL.QueryExpression<Bool>)? = Bool?.none
-    ) -> SQL.SQLQueryExpression<QueryValue._Optionalized> {
-        SQL.SQLQueryExpression(
+    ) -> SQL.Expression<QueryValue._Optionalized> {
+        SQL.Expression(
             SQL.AggregateFunctionExpression<QueryValue._Optionalized>(
                 "sum",
                 distinct: isDistinct,

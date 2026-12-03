@@ -10,7 +10,7 @@ extension SQL.QueryExpression where QueryValue: FloatingPoint {
     public func round(
         _ precision: (some SQL.QueryExpression<Int>)? = Int?.none
     ) -> some SQL.QueryExpression<QueryValue> {
-        SQL.SQLQueryExpression(
+        SQL.Expression(
             "\(ISO.`9075`.Keyword.roundOpen)round(\(ISO.`9075`.Keyword.roundOperandOpen)\(self)\(ISO.`9075`.Keyword.roundOperandClose)\(precision.map { precision -> ISO.`9075`.Fragment in ", \(ISO.`9075`.Keyword.roundPrecisionOpen)\(precision)\(ISO.`9075`.Keyword.roundPrecisionClose)" } ?? ""))\(ISO.`9075`.Keyword.roundClose)",
             as: QueryValue.self
         )
@@ -27,12 +27,12 @@ where QueryValue: _OptionalPromotable, QueryValue._Optionalized.Wrapped: Numeric
 extension SQL.QueryExpression where QueryValue: _OptionalPromotable {
     public func nullif<Other: SQL.QueryExpression>(
         _ other: Other
-    ) -> SQL.SQLQueryExpression<QueryValue._Optionalized>
+    ) -> SQL.Expression<QueryValue._Optionalized>
     where
         Other.QueryValue: _OptionalPromotable,
         Other.QueryValue._Optionalized == QueryValue._Optionalized
     {
-        SQL.SQLQueryExpression(SQL.QueryFunction("nullif", self, other))
+        SQL.Expression(SQL.QueryFunction("nullif", self, other))
     }
 }
 

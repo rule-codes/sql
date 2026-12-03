@@ -4,13 +4,13 @@ extension SQL {
     public struct Seed {
         let table: ObjectIdentifier
         let row: [ISO.`9075`.Fragment]
-        let insert: ([[ISO.`9075`.Fragment]]) -> SQL.SQLQueryExpression<Void>
+        let insert: ([[ISO.`9075`.Fragment]]) -> SQL.Expression<Void>
 
         init<T: SQL.Table>(_ row: T) {
             self.table = ObjectIdentifier(T.self)
             self.row = T.TableColumns.writableColumns.map { $0.render(row) }
             self.insert = { rows in
-                SQL.SQLQueryExpression(T._insert(columnNames: T.TableColumns.writableColumns.map(\.name), rows: rows))
+                SQL.Expression(T._insert(columnNames: T.TableColumns.writableColumns.map(\.name), rows: rows))
             }
         }
 
@@ -18,7 +18,7 @@ extension SQL {
             self.table = ObjectIdentifier(T.self)
             self.row = T.TableColumns.writableColumns.map { $0.rendering(row, primaryKeys: primaryKeys) }
             self.insert = { rows in
-                SQL.SQLQueryExpression(
+                SQL.Expression(
                     T.SourceTable._insert(columnNames: T.TableColumns.writableColumns.map(\.name), rows: rows)
                 )
             }

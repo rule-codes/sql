@@ -23,8 +23,8 @@ extension SQL.UpdatesGroup {
     @_disfavoredOverload
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<Values.TableColumns, SQL.TableColumn<Values.QueryOutput, Member>>
-    ) -> SQL.SQLQueryExpression<Member> {
-        get { SQL.SQLQueryExpression(group[dynamicMember: keyPath]) }
+    ) -> SQL.Expression<Member> {
+        get { SQL.Expression(group[dynamicMember: keyPath]) }
         set { updates.append((group[dynamicMember: keyPath].name, newValue.queryFragment)) }
     }
 

@@ -1,7 +1,7 @@
 public import ISO_9075_Foundation
 
 extension SQL {
-    public struct SQLQueryExpression<QueryValue>: Sendable, SQL.Statement {
+    public struct Expression<QueryValue>: Sendable, SQL.Statement {
         public let queryFragment: ISO.`9075`.Fragment
 
         public init(
@@ -26,7 +26,7 @@ extension SQL {
     }
 }
 
-extension SQL.SQLQueryExpression {
+extension SQL.Expression {
     public typealias From = Never
 
     public var query: ISO.`9075`.Fragment { queryFragment }

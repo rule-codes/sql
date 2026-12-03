@@ -33,8 +33,8 @@ extension SQL.Updates {
     @_disfavoredOverload
     public subscript<Value>(
         dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.TableColumn<Base, Value>>
-    ) -> SQL.SQLQueryExpression<Value> {
-        get { SQL.SQLQueryExpression(Base.columns[keyPath: keyPath]) }
+    ) -> SQL.Expression<Value> {
+        get { SQL.Expression(Base.columns[keyPath: keyPath]) }
         set { updates.append((Base.columns[keyPath: keyPath].name, newValue.queryFragment)) }
     }
 

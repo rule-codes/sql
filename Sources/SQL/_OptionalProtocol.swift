@@ -177,14 +177,14 @@ extension SQL.QueryExpression where QueryValue: _OptionalProtocol {
     ) -> some SQL.QueryExpression<T?>
     where QueryValue: SQL.QueryRepresentable & SQL.QueryExpression {
         SQL.Case(self.is(nil))
-            .when(SQL.SQLQueryExpression("1"), then: SQL.SQLQueryExpression("NULL"))
-            .else(SQL.SQLQueryExpression(transform(_UnwrapExpression(base: self)).queryFragment))
+            .when(SQL.Expression("1"), then: SQL.Expression("NULL"))
+            .else(SQL.Expression(transform(_UnwrapExpression(base: self)).queryFragment))
     }
 
     public func flatMap<T>(
         _ transform: (_UnwrapExpression<Self>) -> some SQL.QueryExpression<T?>
     ) -> some SQL.QueryExpression<T?> {
-        SQL.SQLQueryExpression(transform(_UnwrapExpression(base: self)).queryFragment)
+        SQL.Expression(transform(_UnwrapExpression(base: self)).queryFragment)
     }
 }
 

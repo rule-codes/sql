@@ -123,7 +123,7 @@ extension SQL.Where: SQL.SelectStatement {
     ) -> SQL.Select<(repeat each C), From, (F, repeat each J)> {
         asSelect()._join(
             other.asSelect(),
-            constraint: SQL.SQLQueryExpression<Bool>(
+            constraint: SQL.Expression<Bool>(
                 constraint((From.columns, F.columns, repeat (each J).columns)).queryFragment
             )
         )

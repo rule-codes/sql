@@ -146,15 +146,17 @@ extension SQL.TableAlias.TableColumns: SQL.PrimaryKeyedTableDefinition
 where Base.TableColumns: SQL.PrimaryKeyedTableDefinition {
     public typealias PrimaryKey = Base.PrimaryKey
 
-    public struct PrimaryColumn: _TableColumnExpression {
-    }
-
-    public var primaryKey: PrimaryColumn {
-        PrimaryColumn()
+    public var primaryKey: SQL.TableAlias<Base, Name>.PrimaryColumn {
+        SQL.TableAlias<Base, Name>.PrimaryColumn()
     }
 }
 
-extension SQL.TableAlias.TableColumns.PrimaryColumn {
+extension SQL.TableAlias where Base: SQL.Table, Base.TableColumns: SQL.PrimaryKeyedTableDefinition {
+    public struct PrimaryColumn: _TableColumnExpression {
+    }
+}
+
+extension SQL.TableAlias.PrimaryColumn {
     public typealias Root = SQL.TableAlias<Base, Name>
 
     public typealias Value = Base.PrimaryKey
@@ -178,14 +180,14 @@ extension SQL.TableAlias.TableColumns.PrimaryColumn {
     }
 }
 
-extension SQL.TableAlias.TableColumns.PrimaryColumn: SQL.TableColumnExpression
+extension SQL.TableAlias.PrimaryColumn: SQL.TableColumnExpression
 where Base.TableColumns.PrimaryColumn: SQL.TableColumnExpression {
     public var name: String {
         Base.columns.primaryKey.name
     }
 }
 
-extension SQL.TableAlias.TableColumns.PrimaryColumn: SQL.WritableTableColumnExpression
+extension SQL.TableAlias.PrimaryColumn: SQL.WritableTableColumnExpression
 where Base.TableColumns.PrimaryColumn: SQL.WritableTableColumnExpression {}
 
 extension SQL.TableAlias: SQL.QueryExpression where Base: SQL.QueryExpression {

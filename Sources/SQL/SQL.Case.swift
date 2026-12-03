@@ -79,7 +79,7 @@ extension SQL.Cases {
     ) -> some SQL.QueryExpression<QueryValue.Wrapped> {
         var cases = self
         cases.cases.append("ELSE \(expression)")
-        return SQL.SQLQueryExpression(cases.queryFragment)
+        return SQL.Expression(cases.queryFragment)
     }
 
     public var queryFragment: ISO.`9075`.Fragment {

@@ -27,7 +27,7 @@ extension _OrderingTerm {
     public typealias QueryValue = Never
 
     public var base: some SQL.QueryExpression<Value> & Sendable {
-        SQL.SQLQueryExpression(baseQueryFragment)
+        SQL.Expression(baseQueryFragment)
     }
 
     public var queryFragment: ISO.`9075`.Fragment {

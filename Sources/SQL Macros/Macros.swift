@@ -129,7 +129,7 @@ public macro bind<QueryValue: SQL.QueryBindable>(
 public macro sql<QueryValue>(
     _ queryFragment: ISO.`9075`.Fragment,
     as queryValueType: QueryValue.Type = QueryValue.self
-) -> SQL.SQLQueryExpression<QueryValue> =
+) -> SQL.Expression<QueryValue> =
     #externalMacro(module: "SQL_Macros_Implementation", type: "SQLMacro")
 
 @attached(accessor, names: named(get))

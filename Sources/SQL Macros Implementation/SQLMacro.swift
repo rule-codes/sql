@@ -142,13 +142,13 @@ extension SQLMacro {
                         ),
                         fixIt: .replace(
                             message: MacroExpansionFixItMessage(
-                                "Use 'SQL.SQLQueryExpression.init(_:)' to silence this warning"
+                                "Use 'SQL.Expression.init(_:)' to silence this warning"
                             ),
                             oldNode: node,
                             newNode: FunctionCallExprSyntax(
                                 calledExpression: MemberAccessExprSyntax(
                                     base: DeclReferenceExprSyntax(baseName: .identifier("SQL")),
-                                    declName: DeclReferenceExprSyntax(baseName: .identifier("SQLQueryExpression"))
+                                    declName: DeclReferenceExprSyntax(baseName: .identifier("Expression"))
                                 ),
                                 leftParen: .leftParenToken(),
                                 arguments: node.arguments,
@@ -179,13 +179,13 @@ extension SQLMacro {
                         ),
                         fixIt: .replace(
                             message: MacroExpansionFixItMessage(
-                                "Use 'SQL.SQLQueryExpression.init(_:)' to silence this warning"
+                                "Use 'SQL.Expression.init(_:)' to silence this warning"
                             ),
                             oldNode: node,
                             newNode: FunctionCallExprSyntax(
                                 calledExpression: MemberAccessExprSyntax(
                                     base: DeclReferenceExprSyntax(baseName: .identifier("SQL")),
-                                    declName: DeclReferenceExprSyntax(baseName: .identifier("SQLQueryExpression"))
+                                    declName: DeclReferenceExprSyntax(baseName: .identifier("Expression"))
                                 ),
                                 leftParen: .leftParenToken(),
                                 arguments: node.arguments,
@@ -196,6 +196,6 @@ extension SQLMacro {
                 )
             }
         }
-        return "\(moduleName)::SQL.SQLQueryExpression(\(argument))"
+        return "\(moduleName)::SQL.Expression(\(argument))"
     }
 }

@@ -191,7 +191,7 @@ extension SQL.Updates {
     public subscript<Payload>(
         dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.CaseColumn<Base, Payload>>
     ) -> any SQL.QueryExpression<Payload> {
-        get { SQL.SQLQueryExpression(Base.columns[keyPath: keyPath].queryFragment) }
+        get { SQL.Expression(Base.columns[keyPath: keyPath].queryFragment) }
         set {
             let column = Base.columns[keyPath: keyPath]
             updates.append((column.name, newValue.queryFragment))
@@ -219,7 +219,7 @@ extension SQL.Updates {
     public subscript<Payload>(
         dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.CaseColumnGroup<Base, Payload>>
     ) -> any SQL.QueryExpression<Payload> {
-        get { SQL.SQLQueryExpression(Base.columns[keyPath: keyPath].queryFragment) }
+        get { SQL.Expression(Base.columns[keyPath: keyPath].queryFragment) }
         set {
             let group = Base.columns[keyPath: keyPath]
             let writableNames = Set(group._writableColumns.map(\.name))
@@ -289,7 +289,7 @@ extension SQL.UpdatesGroup {
             Values.TableColumns, SQL.CaseColumn<Values.QueryOutput, Member>
         >
     ) -> any SQL.QueryExpression<Member> {
-        get { SQL.SQLQueryExpression(group[dynamicMember: keyPath].queryFragment) }
+        get { SQL.Expression(group[dynamicMember: keyPath].queryFragment) }
         set {
             let column = group[dynamicMember: keyPath]
             updates.append((column.name, newValue.queryFragment))
@@ -322,7 +322,7 @@ extension SQL.UpdatesGroup {
             Values.TableColumns, SQL.CaseColumnGroup<Values.QueryOutput, Member>
         >
     ) -> any SQL.QueryExpression<Member> {
-        get { SQL.SQLQueryExpression(group[dynamicMember: keyPath].queryFragment) }
+        get { SQL.Expression(group[dynamicMember: keyPath].queryFragment) }
         set {
             let caseGroup = group[dynamicMember: keyPath]
             let writableNames = Set(caseGroup._writableColumns.map(\.name))
