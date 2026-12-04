@@ -1,13 +1,13 @@
 public import ISO_9075_Foundation
 
 extension SQL.Table {
-    public typealias Excluded = SQL.TableAlias<Self, _ExcludedName>.TableColumns
+    public typealias Excluded = SQL.Aliased<Self, _ExcludedName>.TableColumns
 
     public static func insert(
         _ columns: (TableColumns) -> TableColumns = { $0 },
-        @SQL.InsertValuesBuilder<Self> values: () -> SQL.ValuesRows<Self>,
+        @SQL.Rows<Self>.Builder values: () -> SQL.Rows<Self>,
         onConflictDoUpdate updates: ((inout SQL.Updates<Self>, Excluded) -> Void)?,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns, Excluded) -> [ISO.`9075`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         _insert(
@@ -22,9 +22,9 @@ extension SQL.Table {
 
     public static func insert(
         _ columns: (TableColumns) -> TableColumns = { $0 },
-        @SQL.InsertValuesBuilder<Self> values: () -> SQL.ValuesRows<Self>,
+        @SQL.Rows<Self>.Builder values: () -> SQL.Rows<Self>,
         onConflictDoUpdate updates: ((inout SQL.Updates<Self>) -> Void)? = nil,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] }
     ) -> SQL.InsertOf<Self> {
         insert(
@@ -37,12 +37,12 @@ extension SQL.Table {
 
     public static func insert<T1: _TableColumnExpression, each T2: _TableColumnExpression>(
         _ columns: (TableColumns) -> TableColumns = { $0 },
-        @SQL.InsertValuesBuilder<Self> values: () -> SQL.ValuesRows<Self>,
+        @SQL.Rows<Self>.Builder values: () -> SQL.Rows<Self>,
         onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>, Excluded) -> Void = { _, _ in },
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns, Excluded) -> [ISO.`9075`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         withoutActuallyEscaping(updates) { updates in
@@ -59,12 +59,12 @@ extension SQL.Table {
 
     public static func insert<T1: _TableColumnExpression, each T2: _TableColumnExpression>(
         _ columns: (TableColumns) -> TableColumns = { $0 },
-        @SQL.InsertValuesBuilder<Self> values: () -> SQL.ValuesRows<Self>,
+        @SQL.Rows<Self>.Builder values: () -> SQL.Rows<Self>,
         onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>) -> Void,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] }
     ) -> SQL.InsertOf<Self> {
         insert(
@@ -79,10 +79,10 @@ extension SQL.Table {
 
     public static func insert<V1: _TableColumnExpression, each V2: _TableColumnExpression>(
         _ columns: (TableColumns) -> (V1, repeat each V2),
-        @SQL.InsertValuesBuilder<(V1.Value, repeat (each V2).Value)>
-        values: () -> SQL.ValuesRows<(V1.Value, repeat (each V2).Value)>,
+        @SQL.Rows<(V1.Value, repeat (each V2).Value)>.Builder
+        values: () -> SQL.Rows<(V1.Value, repeat (each V2).Value)>,
         onConflictDoUpdate updates: ((inout SQL.Updates<Self>, Excluded) -> Void)?,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns, Excluded) -> [ISO.`9075`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         _insert(
@@ -97,10 +97,10 @@ extension SQL.Table {
 
     public static func insert<V1: _TableColumnExpression, each V2: _TableColumnExpression>(
         _ columns: (TableColumns) -> (V1, repeat each V2),
-        @SQL.InsertValuesBuilder<(V1.Value, repeat (each V2).Value)>
-        values: () -> SQL.ValuesRows<(V1.Value, repeat (each V2).Value)>,
+        @SQL.Rows<(V1.Value, repeat (each V2).Value)>.Builder
+        values: () -> SQL.Rows<(V1.Value, repeat (each V2).Value)>,
         onConflictDoUpdate updates: ((inout SQL.Updates<Self>) -> Void)? = nil,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] }
     ) -> SQL.InsertOf<Self> {
         insert(
@@ -118,13 +118,13 @@ extension SQL.Table {
         each T2: _TableColumnExpression
     >(
         _ columns: (TableColumns) -> (V1, repeat each V2),
-        @SQL.InsertValuesBuilder<(V1.Value, repeat (each V2).Value)>
-        values: () -> SQL.ValuesRows<(V1.Value, repeat (each V2).Value)>,
+        @SQL.Rows<(V1.Value, repeat (each V2).Value)>.Builder
+        values: () -> SQL.Rows<(V1.Value, repeat (each V2).Value)>,
         onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>, Excluded) -> Void = { _, _ in },
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns, Excluded) -> [ISO.`9075`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         withoutActuallyEscaping(updates) { updates in
@@ -146,13 +146,13 @@ extension SQL.Table {
         each T2: _TableColumnExpression
     >(
         _ columns: (TableColumns) -> (V1, repeat each V2),
-        @SQL.InsertValuesBuilder<(V1.Value, repeat (each V2).Value)>
-        values: () -> SQL.ValuesRows<(V1.Value, repeat (each V2).Value)>,
+        @SQL.Rows<(V1.Value, repeat (each V2).Value)>.Builder
+        values: () -> SQL.Rows<(V1.Value, repeat (each V2).Value)>,
         onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>) -> Void,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] }
     ) -> SQL.InsertOf<Self> {
         insert(
@@ -170,13 +170,13 @@ extension SQL.Table {
         each ConflictTarget: _TableColumnExpression
     >(
         _ columns: (TableColumns) -> (repeat each Value),
-        @SQL.InsertValuesBuilder<(repeat (each Value).Value)>
-        values: () -> SQL.ValuesRows<(repeat (each Value).Value)>,
+        @SQL.Rows<(repeat (each Value).Value)>.Builder
+        values: () -> SQL.Rows<(repeat (each Value).Value)>,
         onConflict conflictTargets: (TableColumns) -> (repeat each ConflictTarget)?,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: ((inout SQL.Updates<Self>, Excluded) -> Void)?,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns, Excluded) -> [ISO.`9075`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         var columnNames: [String] = []
@@ -198,9 +198,9 @@ extension SQL.Table {
         each V2: _TableColumnExpression
     >(
         _ columns: (TableColumns) -> (V1, repeat each V2),
-        select selection: () -> some SQL.PartialSelectStatement<(V1.Value, repeat (each V2).Value)>,
+        select selection: () -> some SQL.Query.Partial<(V1.Value, repeat (each V2).Value)>,
         onConflictDoUpdate updates: ((inout SQL.Updates<Self>, Excluded) -> Void)? = nil,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns, Excluded) -> [ISO.`9075`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         _insert(
@@ -215,9 +215,9 @@ extension SQL.Table {
 
     public static func insert<V1: _TableColumnExpression>(
         _ columns: (TableColumns) -> V1,
-        select selection: () -> some SQL.PartialSelectStatement<V1.Value>,
+        select selection: () -> some SQL.Query.Partial<V1.Value>,
         onConflictDoUpdate updates: ((inout SQL.Updates<Self>, Excluded) -> Void)? = nil,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns, Excluded) -> [ISO.`9075`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         _insert(
@@ -235,9 +235,9 @@ extension SQL.Table {
         each V2: _TableColumnExpression
     >(
         _ columns: (TableColumns) -> (V1, repeat each V2),
-        select selection: () -> some SQL.PartialSelectStatement<(V1.Value, repeat (each V2).Value)>,
+        select selection: () -> some SQL.Query.Partial<(V1.Value, repeat (each V2).Value)>,
         onConflictDoUpdate updates: ((inout SQL.Updates<Self>) -> Void)?,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] }
     ) -> SQL.InsertOf<Self> {
         insert(
@@ -255,12 +255,12 @@ extension SQL.Table {
         each T2: _TableColumnExpression
     >(
         _ columns: (TableColumns) -> (V1, repeat each V2),
-        select selection: () -> some SQL.PartialSelectStatement<(V1.Value, repeat (each V2).Value)>,
+        select selection: () -> some SQL.Query.Partial<(V1.Value, repeat (each V2).Value)>,
         onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>, Excluded) -> Void = { _, _ in },
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns, Excluded) -> [ISO.`9075`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         withoutActuallyEscaping(updates) { updates in
@@ -281,12 +281,12 @@ extension SQL.Table {
         each T2: _TableColumnExpression
     >(
         _ columns: (TableColumns) -> V1,
-        select selection: () -> some SQL.PartialSelectStatement<V1.Value>,
+        select selection: () -> some SQL.Query.Partial<V1.Value>,
         onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>, Excluded) -> Void = { _, _ in },
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns, Excluded) -> [ISO.`9075`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         withoutActuallyEscaping(updates) { updates in
@@ -308,12 +308,12 @@ extension SQL.Table {
         each T2: _TableColumnExpression
     >(
         _ columns: (TableColumns) -> (V1, repeat each V2),
-        select selection: () -> some SQL.PartialSelectStatement<(V1.Value, repeat (each V2).Value)>,
+        select selection: () -> some SQL.Query.Partial<(V1.Value, repeat (each V2).Value)>,
         onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>) -> Void,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] }
     ) -> SQL.InsertOf<Self> {
         insert(
@@ -332,12 +332,12 @@ extension SQL.Table {
         each T2: _TableColumnExpression
     >(
         _ columns: (TableColumns) -> V1,
-        select selection: () -> some SQL.PartialSelectStatement<V1.Value>,
+        select selection: () -> some SQL.Query.Partial<V1.Value>,
         onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>) -> Void,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] }
     ) -> SQL.InsertOf<Self> {
         insert(
@@ -355,12 +355,12 @@ extension SQL.Table {
         each ConflictTarget: _TableColumnExpression
     >(
         _ columns: (TableColumns) -> (repeat each Value),
-        select selection: () -> some SQL.PartialSelectStatement<(repeat (each Value).Value)>,
+        select selection: () -> some SQL.Query.Partial<(repeat (each Value).Value)>,
         onConflict conflictTargets: (TableColumns) -> (repeat each ConflictTarget)?,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: ((inout SQL.Updates<Self>, Excluded) -> Void)?,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns, Excluded) -> [ISO.`9075`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         var columnNames: [String] = []
@@ -392,10 +392,10 @@ extension SQL.Table {
         columnNames: [String],
         values: InsertValues,
         onConflict conflictTargets: (TableColumns) -> (repeat each ConflictTarget)?,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: ((inout SQL.Updates<Self>, Excluded) -> Void)?,
-        @SQL.QueryFragmentBuilder<Bool>
+        @SQL.Query.Builder<Bool>
         where updateFilter: (TableColumns, Excluded) -> [ISO.`9075`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         var conflictTargetColumnNames: [String] = []
@@ -418,9 +418,9 @@ extension SQL.Table {
     }
 }
 
-extension SQL.PrimaryKeyedTable {
+extension SQL.Keyed.Table {
     public static func upsert(
-        @SQL.InsertValuesBuilder<Self> values: () -> SQL.ValuesRows<Self>
+        @SQL.Rows<Self>.Builder values: () -> SQL.Rows<Self>
     ) -> SQL.InsertOf<Self> {
         insert(
             values: values,
@@ -564,140 +564,140 @@ extension SQL {
     public typealias InsertOf<Into: SQL.Table> = SQL.Insert<Into, ()>
 }
 
-extension SQL {
+extension SQL.Rows {
     @resultBuilder
-    public enum InsertValuesBuilder<Value> {
-        public static func buildExpression(_ expression: [Value]) -> SQL.ValuesRows<Value>
+    public enum Builder {
+        public static func buildExpression(_ expression: [Value]) -> SQL.Rows<Value>
         where Value: SQL.Table {
-            SQL.ValuesRows(rows: _writableRows(expression), elements: [Value.writableValuesElement])
+            SQL.Rows(rows: _writableRows(expression), elements: [Value.writableValuesElement])
         }
 
         @_disfavoredOverload
-        public static func buildExpression(_ expression: [Value.Draft]) -> SQL.ValuesRows<Value>
-        where Value: SQL.Table, Value.Draft: SQL.TableDraft {
-            SQL.ValuesRows(rows: _writableRows(expression), elements: [Value.Draft.writableValuesElement])
+        public static func buildExpression(_ expression: [Value.Draft]) -> SQL.Rows<Value>
+        where Value: SQL.Table, Value.Draft: SQL.Draft {
+            SQL.Rows(rows: _writableRows(expression), elements: [Value.Draft.writableValuesElement])
         }
 
-        public static func buildExpression(_ expression: [Value.Draft]) -> SQL.ValuesRows<Value>
-        where Value: SQL.PrimaryKeyedTable, Value.Draft: SQL.TableDraft {
-            SQL.ValuesRows(
+        public static func buildExpression(_ expression: [Value.Draft]) -> SQL.Rows<Value>
+        where Value: SQL.Keyed.Table, Value.Draft: SQL.Draft {
+            SQL.Rows(
                 rows: _writableRows(expression, primaryKeys: Set(Value.columns.primaryKey._names)),
                 elements: [Value.Draft.writableValuesElement]
             )
         }
 
         @_disfavoredOverload
-        public static func buildExpression<V: SQL.QueryExpression>(
+        public static func buildExpression<V: SQL.Query.Expression>(
             _ expression: [V]
-        ) -> SQL.ValuesRows<Value>
+        ) -> SQL.Rows<Value>
         where
             Value == V.QueryValue,
-            V.QueryValue: SQL.QueryRepresentable & SQL.QueryBindable
+            V.QueryValue: SQL.Query.Representable & SQL.Query.Bindable
         {
-            SQL.ValuesRows(
+            SQL.Rows(
                 rows: expression.map { [$0.queryFragment] },
-                elements: SQL.ValuesElement.elements(for: Value.self)
+                elements: SQL.Layout.elements(for: Value.self)
             )
         }
 
         @_disfavoredOverload
         public static func buildExpression(
             _ expression: [Value.QueryOutput]
-        ) -> SQL.ValuesRows<Value>
-        where Value: SQL.QueryRepresentable & SQL.QueryBindable {
-            SQL.ValuesRows(
+        ) -> SQL.Rows<Value>
+        where Value: SQL.Query.Representable & SQL.Query.Bindable {
+            SQL.Rows(
                 rows: expression.map { [Value(queryOutput: $0).queryFragment] },
-                elements: SQL.ValuesElement.elements(for: Value.self)
+                elements: SQL.Layout.elements(for: Value.self)
             )
         }
 
-        public static func buildExpression(_ expression: Value) -> SQL.ValuesRows<Value>
+        public static func buildExpression(_ expression: Value) -> SQL.Rows<Value>
         where Value: SQL.Table {
             buildExpression([expression])
         }
 
-        public static func buildExpression(_ expression: Value.Draft) -> SQL.ValuesRows<Value>
-        where Value: SQL.Table, Value.Draft: SQL.TableDraft {
+        public static func buildExpression(_ expression: Value.Draft) -> SQL.Rows<Value>
+        where Value: SQL.Table, Value.Draft: SQL.Draft {
             buildExpression([expression])
         }
 
-        public static func buildExpression(_ expression: Value.Draft) -> SQL.ValuesRows<Value>
-        where Value: SQL.PrimaryKeyedTable, Value.Draft: SQL.TableDraft {
+        public static func buildExpression(_ expression: Value.Draft) -> SQL.Rows<Value>
+        where Value: SQL.Keyed.Table, Value.Draft: SQL.Draft {
             buildExpression([expression])
         }
 
         @_disfavoredOverload
-        public static func buildExpression<V: SQL.QueryExpression>(
+        public static func buildExpression<V: SQL.Query.Expression>(
             _ expression: V
-        ) -> SQL.ValuesRows<Value>
+        ) -> SQL.Rows<Value>
         where
             Value == V.QueryValue,
-            V.QueryValue: SQL.QueryRepresentable & SQL.QueryBindable
+            V.QueryValue: SQL.Query.Representable & SQL.Query.Bindable
         {
             buildExpression([expression])
         }
 
         public static func buildExpression(
             _ expression: Value.QueryOutput
-        ) -> SQL.ValuesRows<Value>
-        where Value: SQL.QueryRepresentable & SQL.QueryBindable {
+        ) -> SQL.Rows<Value>
+        where Value: SQL.Query.Representable & SQL.Query.Bindable {
             buildExpression([expression])
         }
 
         @_disfavoredOverload
-        public static func buildExpression<each V: SQL.QueryExpression>(
+        public static func buildExpression<each V: SQL.Query.Expression>(
             _ expression: (repeat each V)
-        ) -> SQL.ValuesRows<Value>
+        ) -> SQL.Rows<Value>
         where
             Value == (repeat (each V).QueryValue),
-            repeat (each V).QueryValue: SQL.QueryRepresentable
+            repeat (each V).QueryValue: SQL.Query.Representable
         {
             var valueFragment: [ISO.`9075`.Fragment] = []
             for column in repeat each expression {
                 valueFragment.append(column.queryFragment)
             }
-            return SQL.ValuesRows(
+            return SQL.Rows(
                 rows: [valueFragment],
-                elements: SQL.ValuesElement.elements(for: repeat ((each V).QueryValue).self)
+                elements: SQL.Layout.elements(for: repeat ((each V).QueryValue).self)
             )
         }
 
-        public static func buildExpression<each V: SQL.QueryRepresentable & SQL.QueryBindable>(
+        public static func buildExpression<each V: SQL.Query.Representable & SQL.Query.Bindable>(
             _ expression: (repeat (each V).QueryOutput)
-        ) -> SQL.ValuesRows<Value>
+        ) -> SQL.Rows<Value>
         where Value == (repeat each V) {
             var valueFragment: [ISO.`9075`.Fragment] = []
             for (columnType, column) in repeat ((each V).self, each expression) {
                 valueFragment.append(columnType.init(queryOutput: column).queryFragment)
             }
-            return SQL.ValuesRows(
+            return SQL.Rows(
                 rows: [valueFragment],
-                elements: SQL.ValuesElement.elements(for: repeat (each V).self)
+                elements: SQL.Layout.elements(for: repeat (each V).self)
             )
         }
 
         public static func buildExpression(
             _ expression: Value.Selection
-        ) -> SQL.ValuesRows<Value>
+        ) -> SQL.Rows<Value>
         where Value: SQL.Table {
-            SQL.ValuesRows(
+            SQL.Rows(
                 rows: [expression.allColumns],
                 elements: [Value.valuesElement]
             )
         }
 
         public static func buildExpression(
-            _ expression: some SQL.TableExpression<Value>
-        ) -> SQL.ValuesRows<Value>
+            _ expression: some SQL.Selection<Value>
+        ) -> SQL.Rows<Value>
         where Value: SQL.Table {
-            SQL.ValuesRows(
+            SQL.Rows(
                 rows: [expression.allColumns],
                 elements: [Value.valuesElement]
             )
         }
 
-        public static func buildArray(_ components: [SQL.ValuesRows<Value>]) -> SQL.ValuesRows<Value> {
-            var rows = SQL.ValuesRows<Value>(rows: [])
+        public static func buildArray(_ components: [SQL.Rows<Value>]) -> SQL.Rows<Value> {
+            var rows = SQL.Rows<Value>(rows: [])
             rows.rows.reserveCapacity(components.reduce(0) { $0 + $1.rows.count })
             for component in components {
                 rows.append(component)
@@ -705,34 +705,34 @@ extension SQL {
             return rows
         }
 
-        public static func buildBlock(_ components: SQL.ValuesRows<Value>) -> SQL.ValuesRows<Value> {
+        public static func buildBlock(_ components: SQL.Rows<Value>) -> SQL.Rows<Value> {
             components
         }
 
-        public static func buildEither(first component: SQL.ValuesRows<Value>) -> SQL.ValuesRows<Value> {
+        public static func buildEither(first component: SQL.Rows<Value>) -> SQL.Rows<Value> {
             component
         }
 
-        public static func buildEither(second component: SQL.ValuesRows<Value>) -> SQL.ValuesRows<Value> {
+        public static func buildEither(second component: SQL.Rows<Value>) -> SQL.Rows<Value> {
             component
         }
 
-        public static func buildLimitedAvailability(_ component: SQL.ValuesRows<Value>) -> SQL.ValuesRows<Value> {
+        public static func buildLimitedAvailability(_ component: SQL.Rows<Value>) -> SQL.Rows<Value> {
             component
         }
 
-        public static func buildOptional(_ component: SQL.ValuesRows<Value>?) -> SQL.ValuesRows<Value> {
-            component ?? SQL.ValuesRows(rows: [])
+        public static func buildOptional(_ component: SQL.Rows<Value>?) -> SQL.Rows<Value> {
+            component ?? SQL.Rows(rows: [])
         }
 
-        public static func buildPartialBlock(first: SQL.ValuesRows<Value>) -> SQL.ValuesRows<Value> {
+        public static func buildPartialBlock(first: SQL.Rows<Value>) -> SQL.Rows<Value> {
             first
         }
 
         public static func buildPartialBlock(
-            accumulated: SQL.ValuesRows<Value>,
-            next: SQL.ValuesRows<Value>
-        ) -> SQL.ValuesRows<Value> {
+            accumulated: SQL.Rows<Value>,
+            next: SQL.Rows<Value>
+        ) -> SQL.Rows<Value> {
             var rows = accumulated
             rows.append(next)
             return rows
@@ -744,7 +744,7 @@ private func _writableRows<T: SQL.Table>(_ values: [T], primaryKeys: Set<String>
     values.map { value in T.TableColumns.writableColumns.map { $0.rendering(value, primaryKeys: primaryKeys) } }
 }
 
-public struct _ExcludedName: SQL.AliasName {
+public struct _ExcludedName: SQL.Alias {
 }
 
 extension _ExcludedName {
@@ -775,7 +775,7 @@ extension SQL.Insert {
 }
 
 extension InsertValues {
-    static func select(_ statement: some SQL.PartialSelectStatement) -> Self {
+    static func select(_ statement: some SQL.Query.Partial) -> Self {
         .selection(statement.query, hasUpsertParsingAmbiguity: statement._hasUpsertParsingAmbiguity)
     }
 }
@@ -784,4 +784,9 @@ extension SQL.Table {
     public static func insertion(_ row: Self) -> SQL.InsertOf<Self> {
         insert { row }
     }
+}
+
+extension SQL {
+    @available(*, deprecated, renamed: "SQL.Rows.Builder")
+    public typealias InsertValuesBuilder<Value> = SQL.Rows<Value>.Builder
 }

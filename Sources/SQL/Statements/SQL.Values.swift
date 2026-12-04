@@ -3,11 +3,11 @@
 public import ISO_9075_Foundation
 
 extension SQL {
-    public struct Values<QueryValue>: SQL.PartialSelectStatement, _SelectSource {
+    public struct Values<QueryValue>: SQL.Query.Partial, _SelectSource {
         private let rows: [[ISO.`9075`.Fragment]]
-        package let _valuesElements: [SQL.ValuesElement]
+        package let _valuesElements: [SQL.Layout]
 
-        public init(@SQL.InsertValuesBuilder<QueryValue> _ values: () -> SQL.ValuesRows<QueryValue>) {
+        public init(@SQL.Rows<QueryValue>.Builder _ values: () -> SQL.Rows<QueryValue>) {
             let built = values()
             rows = built.rows
             _valuesElements = built.elements
@@ -59,13 +59,13 @@ extension SQL.Select where Joins == () {
     public func `where`<Predicate: _OptionalPromotable<Bool?>>(
         _ keyPath: KeyPath<Columns, Predicate>
     ) -> Self
-    where From == SQL.Values<Columns>, Predicate: SQL.QueryRepresentable & SQL.QueryBindable {
+    where From == SQL.Values<Columns>, Predicate: SQL.Query.Representable & SQL.Query.Bindable {
         _where(_valuesNamedColumns()[dynamicMember: keyPath].queryFragment)
     }
 
     public func `where`(
-        @SQL.QueryFragmentBuilder<Bool>
-        _ predicate: (SQL.ValuesColumns<Columns>) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<Bool>
+        _ predicate: (SQL.Columns.Values<Columns>) -> [ISO.`9075`.Fragment]
     ) -> Self
     where From == SQL.Values<Columns> {
         var select = self
@@ -75,20 +75,20 @@ extension SQL.Select where Joins == () {
         return select
     }
 
-    public func `where`<each C: SQL.QueryExpression>(
-        @SQL.QueryFragmentBuilder<Bool>
-        _ predicate: (repeat SQL.ValuesColumns<each C>) -> [ISO.`9075`.Fragment]
+    public func `where`<each C: SQL.Query.Expression>(
+        @SQL.Query.Builder<Bool>
+        _ predicate: (repeat SQL.Columns.Values<each C>) -> [ISO.`9075`.Fragment]
     ) -> Self
     where From == SQL.Values<(repeat each C)> {
         var select = self
-        let columns: (repeat SQL.ValuesColumns<each C>) = _valuesColumnNames()
+        let columns: (repeat SQL.Columns.Values<each C>) = _valuesColumnNames()
         for fragment in predicate(repeat each columns) {
             select = select._where(fragment)
         }
         return select
     }
 
-    public func order<Member: SQL.QueryRepresentable & SQL.QueryBindable>(
+    public func order<Member: SQL.Query.Representable & SQL.Query.Bindable>(
         by ordering: KeyPath<Columns, Member>
     ) -> Self
     where From == SQL.Values<Columns> {
@@ -96,8 +96,8 @@ extension SQL.Select where Joins == () {
     }
 
     public func order(
-        @SQL.QueryFragmentBuilder<()>
-        by ordering: (SQL.ValuesColumns<Columns>) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<()>
+        by ordering: (SQL.Columns.Values<Columns>) -> [ISO.`9075`.Fragment]
     ) -> Self
     where From == SQL.Values<Columns> {
         var select = self
@@ -107,21 +107,21 @@ extension SQL.Select where Joins == () {
         return select
     }
 
-    public func order<each C: SQL.QueryExpression>(
-        @SQL.QueryFragmentBuilder<()>
-        by ordering: (repeat SQL.ValuesColumns<each C>) -> [ISO.`9075`.Fragment]
+    public func order<each C: SQL.Query.Expression>(
+        @SQL.Query.Builder<()>
+        by ordering: (repeat SQL.Columns.Values<each C>) -> [ISO.`9075`.Fragment]
     ) -> Self
     where From == SQL.Values<(repeat each C)> {
         var select = self
-        let columns: (repeat SQL.ValuesColumns<each C>) = _valuesColumnNames()
+        let columns: (repeat SQL.Columns.Values<each C>) = _valuesColumnNames()
         for fragment in ordering(repeat each columns) {
             select = select._order(fragment)
         }
         return select
     }
 
-    private func _valuesColumnNames<each C: SQL.QueryExpression>()
-        -> (repeat SQL.ValuesColumns<each C>)
+    private func _valuesColumnNames<each C: SQL.Query.Expression>()
+        -> (repeat SQL.Columns.Values<each C>)
     where From == SQL.Values<(repeat each C)> {
         let names = _valuesElements.flatMap { $0.columns.map(\.name) }
         return _valuesColumns { range in
@@ -132,10 +132,10 @@ extension SQL.Select where Joins == () {
         }
     }
 
-    private func _valuesNamedColumns() -> SQL.ValuesColumns<Columns>
+    private func _valuesNamedColumns() -> SQL.Columns.Values<Columns>
     where From == SQL.Values<Columns> {
         let names = _valuesElements.flatMap { $0.columns.map(\.name) }
-        return SQL.ValuesColumns(
+        return SQL.Columns.Values(
             columns: names.indices.map { "\(quote: names[$0] ?? "column\($0 + 1)")" },
             elements: _valuesElements
         )

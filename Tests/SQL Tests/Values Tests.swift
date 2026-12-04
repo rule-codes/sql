@@ -401,6 +401,6 @@ private struct Tag {
     var title = ""
 }
 
-private func rows<each V: SQL.QueryRepresentable, S: SQL.Statement<(repeat each V)>>(_ statement: S) -> S {
+private func rows<each V: SQL.Query.Representable, S: SQL.Statement<(repeat each V)>>(_ statement: S) -> S {
     statement
 }

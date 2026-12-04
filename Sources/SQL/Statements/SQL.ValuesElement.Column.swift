@@ -1,6 +1,6 @@
 public import ISO_9075_Foundation
 
-extension SQL.ValuesElement {
+extension SQL.Layout {
     public struct Column: Sendable {
         package let name: String?
         package let decoding: @Sendable (ISO.`9075`.Fragment) -> ISO.`9075`.Fragment

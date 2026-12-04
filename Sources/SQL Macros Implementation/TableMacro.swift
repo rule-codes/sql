@@ -5,7 +5,7 @@ public import SwiftSyntax
 import SwiftSyntaxBuilder
 public import SwiftSyntaxMacros
 
-public enum TableMacro {}
+package enum TableMacro {}
 
 extension TableMacro: ExtensionMacro {
     public static func expansion<
@@ -368,7 +368,7 @@ extension TableMacro: ExtensionMacro {
                     binding.initializer?.value.rewritten(selfRewriter)
                     ?? (columnQueryValueType?.isOptionalType == true
                         ? ExprSyntax(NilLiteralExprSyntax()) : nil)
-                let tableColumnType = isGenerated ? "SQL.GeneratedColumn" : "_TableColumn"
+                let tableColumnType = isGenerated ? "SQL.Columns.Generated" : "_TableColumn"
                 let tableColumnInitializer = isGenerated ? "" : ".for"
                 let defaultParameter =
                     defaultValue.map { ", default: \($0.trimmedDescription)" } ?? ""
@@ -417,7 +417,7 @@ extension TableMacro: ExtensionMacro {
                     decodingUnwrappings.append(
                         """
                         guard let \(identifier) else {
-                        throw \(moduleName)::SQL.QueryDecodingError.missingRequiredColumn
+                        throw \(moduleName)::SQL.Query.Decoding.Error.missingRequiredColumn
                         }
                         """
                     )
@@ -431,7 +431,7 @@ extension TableMacro: ExtensionMacro {
             initDecoder = """
 
                 \(raw: initAccess)\(nonisolated)\
-                init(decoder: inout some \(moduleName)::SQL.QueryDecoder & ~Escapable) throws(\(moduleName)::SQL.QueryDecodingError) {
+                init(decoder: inout some \(moduleName)::SQL.Query.Decoder & ~Escapable) throws(\(moduleName)::SQL.Query.Decoding.Error) {
                 \(raw: (decodings + decodingUnwrappings + decodingAssignments).joined(separator: "\n"))
                 }
                 """
@@ -619,10 +619,10 @@ extension TableMacro: ExtensionMacro {
             }
             initDecoder = """
 
-                public \(nonisolated)init(decoder: inout some \(moduleName)::SQL.QueryDecoder & ~Escapable) throws(\(moduleName)::SQL.QueryDecodingError) {
+                public \(nonisolated)init(decoder: inout some \(moduleName)::SQL.Query.Decoder & ~Escapable) throws(\(moduleName)::SQL.Query.Decoding.Error) {
                 \(raw: decodings.joined(separator: "\n"))
                 \(raw: decodingAssignments.joined(separator: " else ")) else {
-                throw \(moduleName)::SQL.QueryDecodingError.missingRequiredColumn
+                throw \(moduleName)::SQL.Query.Decoding.Error.missingRequiredColumn
                 }
                 }
                 """
@@ -643,7 +643,7 @@ extension TableMacro: ExtensionMacro {
             draftTableType != nil
             ? []
             : primaryKey != nil
-                ? ["SQL.Table", "SQL.PrimaryKeyedTable"]
+                ? ["SQL.Table", "SQL.Keyed.Table"]
                 : ["SQL.Table"]
         if node.attributeName.identifier == "Selection" {
             protocolNames.append("_Selection")
@@ -684,7 +684,7 @@ extension TableMacro: ExtensionMacro {
         }
 
         if draftTableType == nil {
-            conformances.append("\(moduleName)::SQL.PartialSelectStatement")
+            conformances.append("\(moduleName)::SQL.Query.Partial")
             conformances.append("\(moduleName)::_SelectSource")
         }
 
@@ -921,7 +921,7 @@ extension TableMacro: MemberMacro {
                     binding.initializer?.value.rewritten(selfRewriter)
                     ?? (columnQueryValueType?.isOptionalType == true
                         ? ExprSyntax(NilLiteralExprSyntax()) : nil)
-                let tableColumnType = isGenerated ? "SQL.GeneratedColumn" : "_TableColumn"
+                let tableColumnType = isGenerated ? "SQL.Columns.Generated" : "_TableColumn"
                 let tableColumnInitializer = isGenerated ? "" : ".for"
                 let defaultParameter =
                     defaultValue.map { ", default: \($0.trimmedDescription)" } ?? ""
@@ -1121,7 +1121,7 @@ extension TableMacro: MemberMacro {
             let selectionInitArguments =
                 allColumns
                 .map { name, _, type, `default` in
-                    var query = "\(name): some \(moduleName)::SQL.QueryExpression"
+                    var query = "\(name): some \(moduleName)::SQL.Query.Expression"
                     if let type {
                         query.append("<\(type)>")
                         if let `default` {
@@ -1294,7 +1294,7 @@ extension TableMacro: MemberMacro {
             }
             for (identifier, firstName, valueType, defaultValue) in allColumns {
                 var argument = """
-                    \(firstName) \(identifier): some \(moduleName)::SQL.QueryExpression<\(type)>
+                    \(firstName) \(identifier): some \(moduleName)::SQL.Query.Expression<\(type)>
                     """
                 if let defaultValue {
                     argument.append(" = \(type)(queryOutput: \(defaultValue))")
@@ -1310,7 +1310,7 @@ extension TableMacro: MemberMacro {
                 selectionInitializers.append(
                     """
                     public static func \(identifier)(
-                    \(firstName) \(identifier): some \(moduleName)::SQL.QueryExpression<\(valueType)>
+                    \(firstName) \(identifier): some \(moduleName)::SQL.Query.Expression<\(valueType)>
                     ) -> Self {
                     var allColumns: [ISO.`9075`.Fragment] = []
                     \(raw: staticInitialization)return Self(allColumns: allColumns)
@@ -1357,7 +1357,7 @@ extension TableMacro: MemberMacro {
 
                 @_Draft(\(type).self)
                 \(raw: draftAccess)struct Draft: \
-                \(moduleName)::SQL.TableDraft, \(moduleName)::SQL.PartialSelectStatement {
+                \(moduleName)::SQL.Draft, \(moduleName)::SQL.Query.Partial {
                 public typealias SourceTable = \(type)
                 \(draftMembers, separator: "\n")
                 }
@@ -1367,12 +1367,12 @@ extension TableMacro: MemberMacro {
         var conformances: [TypeSyntax] = []
         let protocolNames: [TokenSyntax] =
             primaryKey != nil
-            ? ["SQL.Table", "SQL.PrimaryKeyedTable"]
+            ? ["SQL.Table", "SQL.Keyed.Table"]
             : ["SQL.Table"]
         let schemaConformances: [ExprSyntax] =
             primaryKey != nil
-            ? ["\(moduleName)::SQL.TableDefinition", "\(moduleName)::SQL.PrimaryKeyedTableDefinition"]
-            : ["\(moduleName)::SQL.TableDefinition"]
+            ? ["\(moduleName)::SQL.Definition", "\(moduleName)::SQL.Keyed.Definition"]
+            : ["\(moduleName)::SQL.Definition"]
         if let inheritanceClause = declaration.inheritanceClause {
             for type in protocolNames {
                 if !inheritanceClause.inheritedTypes.contains(where: {
@@ -1394,7 +1394,7 @@ extension TableMacro: MemberMacro {
         }
 
         var typeAliases: [DeclSyntax] = []
-        conformances.append("\(moduleName)::SQL.PartialSelectStatement")
+        conformances.append("\(moduleName)::SQL.Query.Partial")
         typeAliases.append(contentsOf: [
             """
 
@@ -1467,7 +1467,7 @@ extension TableMacro: MemberMacro {
                 }
                 """,
                 """
-                public \(nonisolated)struct Selection: \(moduleName)::SQL.TableExpression {
+                public \(nonisolated)struct Selection: \(moduleName)::SQL.Selection {
                 public typealias QueryValue = \(type.trimmed)
                 public let allColumns: [ISO.`9075`.Fragment]
                 \(selectionInitializers, separator: "\n")

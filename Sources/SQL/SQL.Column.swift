@@ -28,7 +28,7 @@ extension SQL {
             self.keyPath = keyPath
         }
 
-        package init<Value: SQL.QueryRepresentable & SQL.QueryBindable>(
+        package init<Value: SQL.Query.Representable & SQL.Query.Bindable>(
             name: String,
             isWritable: Bool,
             keyPath: KeyPath<Root, Value.QueryOutput>,
@@ -61,15 +61,15 @@ extension SQL.Column {
         keyPath.flatMap { MemoryLayout<Root>.offset(of: $0) }
     }
 
-    public func aliased<Name: SQL.AliasName>(_: Name.Type) -> SQL.Column<SQL.TableAlias<Root, Name>> {
-        SQL.Column<SQL.TableAlias<Root, Name>>(
+    public func aliased<Name: SQL.Alias>(_: Name.Type) -> SQL.Column<SQL.Aliased<Root, Name>> {
+        SQL.Column<SQL.Aliased<Root, Name>>(
             name: name,
             isWritable: isWritable,
             render: { [render] alias in render(alias.base) },
             isNull: { [isNull] alias in isNull(alias.base) },
             decoding: decoding,
             jsonEncoding: jsonEncoding,
-            keyPath: keyPath.flatMap { (\SQL.TableAlias<Root, Name>.base as PartialKeyPath).appending(path: $0) }
+            keyPath: keyPath.flatMap { (\SQL.Aliased<Root, Name>.base as PartialKeyPath).appending(path: $0) }
         )
     }
 

@@ -14,7 +14,7 @@ extension SQL {
             }
         }
 
-        init<T: SQL.TableDraft>(draft row: T, primaryKeys: Set<String> = []) {
+        init<T: SQL.Draft>(draft row: T, primaryKeys: Set<String> = []) {
             self.table = ObjectIdentifier(T.self)
             self.row = T.TableColumns.writableColumns.map { $0.rendering(row, primaryKeys: primaryKeys) }
             self.insert = { rows in

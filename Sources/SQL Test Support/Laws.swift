@@ -99,7 +99,7 @@ public enum Laws {
             + Self.revisions(guarding: database)
     }
 
-    struct Refusal: SQL.TransactionError, Equatable {
+    struct Refusal: SQL.Failure, Equatable {
         var statement: ISO.`9075`.Error?
 
         init(statement: ISO.`9075`.Error?) {
@@ -279,11 +279,11 @@ extension Laws {
 }
 
 extension Laws {
-    public static func lock(of migrator: SQL.Migrator<TestDatabase>) async throws(ISO.`9075`.Error) -> String {
+    public static func lock(of migrator: SQL.Migrator<SQL.Recording>) async throws(ISO.`9075`.Error) -> String {
         var lines: [String] = []
         for migration in migrator.migrations {
-            let database = TestDatabase()
-            try await database.write { (connection: borrowing TestDatabase.Connection) throws(ISO.`9075`.Error) in
+            let database = SQL.Recording()
+            try await database.write { (connection: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in
                 try migration.up(connection)
             }
             let text = database.executed.map { "\($0.sql)\n\($0.values)" }.joined(separator: "\n")
@@ -292,7 +292,7 @@ extension Laws {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    public static func violations(of migrator: SQL.Migrator<TestDatabase>, locked: String) async throws(ISO.`9075`.Error) -> [Violation] {
+    public static func violations(of migrator: SQL.Migrator<SQL.Recording>, locked: String) async throws(ISO.`9075`.Error) -> [Violation] {
         let collector = Collector()
         let now = try await lock(of: migrator).split(separator: "\n").map(String.init)
         let before = locked.split(separator: "\n").map(String.init)

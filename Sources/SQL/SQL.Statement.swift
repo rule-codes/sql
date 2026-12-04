@@ -1,7 +1,7 @@
 public import ISO_9075_Foundation
 
 extension SQL {
-    public protocol Statement<QueryValue>: SQL.QueryExpression {
+    public protocol Statement<QueryValue>: SQL.Query.Expression {
         associatedtype From
 
         associatedtype Joins = ()

@@ -2,18 +2,18 @@ public import ISO_9075_Foundation
 
 extension SQL {
     @dynamicMemberLookup
-    public protocol Table: SQL.QueryRepresentable, SQL.PartialSelectStatement, _SelectSource {
+    public protocol Table: SQL.Query.Representable, SQL.Query.Partial, _SelectSource {
         associatedtype QueryValue = Self
 
         associatedtype From = Never
 
         associatedtype Draft = Never
 
-        associatedtype TableColumns: SQL.TableDefinition<Self>
+        associatedtype TableColumns: SQL.Definition<Self>
 
-        associatedtype Selection: SQL.TableExpression<Self>
+        associatedtype Selection: SQL.Selection<Self>
 
-        associatedtype DefaultScope: SQL.SelectStatement<(), Self, ()>
+        associatedtype DefaultScope: SQL.Query.Select<(), Self, ()>
 
         static var columns: TableColumns { get }
 

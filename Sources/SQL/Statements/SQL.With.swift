@@ -5,13 +5,13 @@ extension SQL {
         public typealias QueryValue = Base.QueryValue
         public typealias From = Never
 
-        var ctes: [SQL.CommonTableExpressionClause]
+        var ctes: [SQL.CTE]
         var statement: ISO.`9075`.Fragment
         var hasUpsertParsingAmbiguity: Bool
 
         @_disfavoredOverload
         public init(
-            @SQL.CommonTableExpressionBuilder _ ctes: () -> [SQL.CommonTableExpressionClause],
+            @SQL.CTE.Builder _ ctes: () -> [SQL.CTE],
             query statement: () -> Base
         ) {
             self.ctes = ctes()
@@ -20,8 +20,8 @@ extension SQL {
             hasUpsertParsingAmbiguity = statement._hasUpsertParsingAmbiguity
         }
 
-        public init<S: SQL.SelectStatement, each J: SQL.Table>(
-            @SQL.CommonTableExpressionBuilder _ ctes: () -> [SQL.CommonTableExpressionClause],
+        public init<S: SQL.Query.Select, each J: SQL.Table>(
+            @SQL.CTE.Builder _ ctes: () -> [SQL.CTE],
             query statement: () -> S
         )
         where
@@ -36,8 +36,8 @@ extension SQL {
         }
 
         @_disfavoredOverload
-        public init<S: SQL.SelectStatement>(
-            @SQL.CommonTableExpressionBuilder _ ctes: () -> [SQL.CommonTableExpressionClause],
+        public init<S: SQL.Query.Select>(
+            @SQL.CTE.Builder _ ctes: () -> [SQL.CTE],
             query statement: () -> S
         )
         where
@@ -66,14 +66,14 @@ extension SQL {
     }
 }
 
-extension SQL.With: SQL.PartialSelectStatement where Base: SQL.PartialSelectStatement {}
+extension SQL.With: SQL.Query.Partial where Base: SQL.Query.Partial {}
 
 extension ISO.`9075`.Fragment {
     fileprivate var presence: Self? { isEmpty ? nil : self }
 }
 
 extension SQL {
-    public struct CommonTableExpressionClause: SQL.QueryExpression, Sendable {
+    public struct CTE: SQL.Query.Expression, Sendable {
         public typealias QueryValue = ()
         let tableName: ISO.`9075`.Fragment
         let select: ISO.`9075`.Fragment
@@ -92,7 +92,7 @@ extension SQL {
     }
 }
 
-extension SQL.CommonTableExpressionClause {
+extension SQL.CTE {
     public enum Materialization: Hashable, Sendable {
         case materialized
         case notMaterialized
@@ -106,44 +106,52 @@ extension SQL.CommonTableExpressionClause {
     }
 }
 
-extension SQL.PartialSelectStatement where QueryValue: SQL.Table {
-    public func materialized(_ materialization: SQL.CommonTableExpressionClause.Materialization = .materialized) -> SQL.CommonTableExpressionClause {
-        SQL.CommonTableExpressionClause(tableName: "\(QueryValue.self)", select: query, materialization: materialization)
+extension SQL.Query.Partial where QueryValue: SQL.Table {
+    public func materialized(_ materialization: SQL.CTE.Materialization = .materialized) -> SQL.CTE {
+        SQL.CTE(tableName: "\(QueryValue.self)", select: query, materialization: materialization)
     }
 }
 
-extension SQL {
+extension SQL.CTE {
     @resultBuilder
-    public enum CommonTableExpressionBuilder {
+    public enum Builder {
         public static func buildExpression<CTETable: SQL.Table>(
-            _ expression: some SQL.PartialSelectStatement<CTETable>
-        ) -> SQL.CommonTableExpressionClause {
-            SQL.CommonTableExpressionClause(tableName: "\(CTETable.self)", select: expression.query)
+            _ expression: some SQL.Query.Partial<CTETable>
+        ) -> SQL.CTE {
+            SQL.CTE(tableName: "\(CTETable.self)", select: expression.query)
         }
 
         public static func buildExpression(
-            _ expression: SQL.CommonTableExpressionClause
-        ) -> SQL.CommonTableExpressionClause {
+            _ expression: SQL.CTE
+        ) -> SQL.CTE {
             expression
         }
 
         public static func buildBlock(
-            _ component: SQL.CommonTableExpressionClause
-        ) -> [SQL.CommonTableExpressionClause] {
+            _ component: SQL.CTE
+        ) -> [SQL.CTE] {
             [component]
         }
 
         public static func buildPartialBlock(
-            first: SQL.CommonTableExpressionClause
-        ) -> [SQL.CommonTableExpressionClause] {
+            first: SQL.CTE
+        ) -> [SQL.CTE] {
             [first]
         }
 
         public static func buildPartialBlock(
-            accumulated: [SQL.CommonTableExpressionClause],
-            next: SQL.CommonTableExpressionClause
-        ) -> [SQL.CommonTableExpressionClause] {
+            accumulated: [SQL.CTE],
+            next: SQL.CTE
+        ) -> [SQL.CTE] {
             accumulated + [next]
         }
     }
+}
+
+extension SQL {
+    @available(*, deprecated, renamed: "SQL.CTE")
+    public typealias CommonTableExpressionClause = SQL.CTE
+
+    @available(*, deprecated, renamed: "SQL.CTE.Builder")
+    public typealias CommonTableExpressionBuilder = SQL.CTE.Builder
 }

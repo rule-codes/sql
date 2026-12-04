@@ -23,7 +23,7 @@ extension SQL.Revision.Memo {
         for key: Key,
         in database: Reader,
         pinned pin: SQL.Revision.Pin? = nil
-    ) async throws(T.Failure) -> T.Value where T.Failure: SQL.TransactionError {
+    ) async throws(T.Failure) -> T.Value where T.Failure: SQL.Failure {
         let number = try await current(in: database, pinned: pin, failing: T.Failure.self)
         if let value = kept.withLock({ $0.value(for: key, at: number) }) as? T.Value { return value }
         let read = try await database.read(SQL.Revision.Read(transaction, at: revision))
@@ -31,7 +31,7 @@ extension SQL.Revision.Memo {
         return read.value
     }
 
-    private func current<Reader: ISO.`9075`.Reader, Failure: SQL.TransactionError>(
+    private func current<Reader: ISO.`9075`.Reader, Failure: SQL.Failure>(
         in database: Reader,
         pinned pin: SQL.Revision.Pin?,
         failing: Failure.Type

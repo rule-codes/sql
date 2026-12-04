@@ -1,8 +1,8 @@
 extension SQL.Select where From: SQL.Table {
     public subscript<
-        each C: SQL.QueryRepresentable,
+        each C: SQL.Query.Representable,
         each J: SQL.Table,
-        S: SQL.SelectStatement<(), From, ()>
+        S: SQL.Query.Select<(), From, ()>
     >(
         dynamicMember keyPath: KeyPath<From.Type, S>
     ) -> SQL.Select<Columns, From, Joins>
@@ -11,8 +11,8 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
         each J: SQL.Table
     >(
         dynamicMember keyPath: KeyPath<From.Type, SQL.Select<C2, From, ()>>
@@ -22,9 +22,9 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
         each J: SQL.Table
     >(
         dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(C2, C3), From, ()>>
@@ -34,10 +34,10 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
+        C4: SQL.Query.Representable,
         each J: SQL.Table
     >(
         dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(C2, C3, C4), From, ()>>
@@ -47,11 +47,11 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        C5: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
+        C4: SQL.Query.Representable,
+        C5: SQL.Query.Representable,
         each J: SQL.Table
     >(
         dynamicMember keyPath: KeyPath<From.Type, SQL.Select<(C2, C3, C4, C5), From, ()>>
@@ -61,8 +61,8 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table
     >(
@@ -73,9 +73,9 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table
     >(
@@ -86,10 +86,10 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
+        C4: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table
     >(
@@ -100,11 +100,11 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        C5: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
+        C4: SQL.Query.Representable,
+        C5: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table
     >(
@@ -115,7 +115,7 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C: SQL.QueryRepresentable,
+        each C: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table,
         J3: SQL.Table
@@ -127,8 +127,8 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table,
         J3: SQL.Table
@@ -140,9 +140,9 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table,
         J3: SQL.Table
@@ -154,10 +154,10 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
+        C4: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table,
         J3: SQL.Table
@@ -169,11 +169,11 @@ extension SQL.Select where From: SQL.Table {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        C5: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
+        C4: SQL.Query.Representable,
+        C5: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table,
         J3: SQL.Table
@@ -185,11 +185,11 @@ extension SQL.Select where From: SQL.Table {
     }
 }
 
-extension SQL.Select where From: SQL.TableDraft {
+extension SQL.Select where From: SQL.Draft {
     public subscript<
-        each C: SQL.QueryRepresentable,
+        each C: SQL.Query.Representable,
         each J: SQL.Table,
-        S: SQL.SelectStatement<(), From.SourceTable, ()>
+        S: SQL.Query.Select<(), From.SourceTable, ()>
     >(
         dynamicMember keyPath: KeyPath<From.SourceTable.Type, S>
     ) -> SQL.Select<Columns, From, Joins>
@@ -199,8 +199,8 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
         each J: SQL.Table
     >(
         dynamicMember keyPath: KeyPath<From.SourceTable.Type, SQL.Select<C2, From.SourceTable, ()>>
@@ -211,9 +211,9 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
         each J: SQL.Table
     >(
         dynamicMember keyPath: KeyPath<
@@ -226,10 +226,10 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
+        C4: SQL.Query.Representable,
         each J: SQL.Table
     >(
         dynamicMember keyPath: KeyPath<
@@ -242,11 +242,11 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        C5: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
+        C4: SQL.Query.Representable,
+        C5: SQL.Query.Representable,
         each J: SQL.Table
     >(
         dynamicMember keyPath: KeyPath<
@@ -259,8 +259,8 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table
     >(
@@ -272,9 +272,9 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table
     >(
@@ -288,10 +288,10 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
+        C4: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table
     >(
@@ -305,11 +305,11 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        C5: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
+        C4: SQL.Query.Representable,
+        C5: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table
     >(
@@ -323,7 +323,7 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C: SQL.QueryRepresentable,
+        each C: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table,
         J3: SQL.Table
@@ -338,8 +338,8 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table,
         J3: SQL.Table
@@ -354,9 +354,9 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table,
         J3: SQL.Table
@@ -371,10 +371,10 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
+        C4: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table,
         J3: SQL.Table
@@ -389,11 +389,11 @@ extension SQL.Select where From: SQL.TableDraft {
     }
 
     public subscript<
-        each C1: SQL.QueryRepresentable,
-        C2: SQL.QueryRepresentable,
-        C3: SQL.QueryRepresentable,
-        C4: SQL.QueryRepresentable,
-        C5: SQL.QueryRepresentable,
+        each C1: SQL.Query.Representable,
+        C2: SQL.Query.Representable,
+        C3: SQL.Query.Representable,
+        C4: SQL.Query.Representable,
+        C5: SQL.Query.Representable,
         each J1: SQL.Table,
         J2: SQL.Table,
         J3: SQL.Table

@@ -17,8 +17,8 @@ import Testing
 
 extension `Fetching Tests`.Unit {
     @Test func `a table's count is the cardinal its engine reports`() async throws {
-        let database = TestDatabase()
-        database.script([TestDatabase.Row(["count": .int(3)])])
+        let database = SQL.Recording()
+        database.script([SQL.Recording.Row(["count": .int(3)])])
         let count = try await database.read { connection throws(ISO.`9075`.Error) in
             try `Fetching Tests`.Sample.fetch.count(connection)
         }
@@ -28,8 +28,8 @@ extension `Fetching Tests`.Unit {
 
 extension `Fetching Tests`.`Edge Case` {
     @Test func `a negative count is the statement's decoding error, not a cardinal`() async {
-        let database = TestDatabase()
-        database.script([TestDatabase.Row(["count": .int(-1)])])
+        let database = SQL.Recording()
+        database.script([SQL.Recording.Row(["count": .int(-1)])])
         let error = await #expect(throws: ISO.`9075`.Error.self) {
             try await database.read { connection throws(ISO.`9075`.Error) in
                 try `Fetching Tests`.Sample.fetch.count(connection)

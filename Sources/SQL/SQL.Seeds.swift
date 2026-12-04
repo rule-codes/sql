@@ -4,7 +4,7 @@ extension SQL {
     public struct Seeds: Swift.Sequence {
         let seeds: [SQL.Seed]
 
-        public init(@SQL.SeedsBuilder _ build: () -> [SQL.Seed]) {
+        public init(@SQL.Seeds.Builder _ build: () -> [SQL.Seed]) {
             self.seeds = build()
         }
 

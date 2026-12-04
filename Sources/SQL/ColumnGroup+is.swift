@@ -1,29 +1,29 @@
-extension SQL.ColumnGroup where QueryValue: SQL.Table {
+extension SQL.Columns.Group where QueryValue: SQL.Table {
     public func `is`<V>(
-        _ keyPath: KeyPath<Values.TableColumns, SQL.CaseColumn<Values.QueryOutput, V>>
-    ) -> some SQL.QueryExpression<Bool> {
+        _ keyPath: KeyPath<Values.TableColumns, SQL.Columns.Case<Values.QueryOutput, V>>
+    ) -> some SQL.Query.Expression<Bool> {
         self[dynamicMember: keyPath].isNot(nil)
     }
 
     public func `is`<V>(
-        _ keyPath: KeyPath<Values.TableColumns, SQL.CaseColumnGroup<Values.QueryOutput, V>>
-    ) -> some SQL.QueryExpression<Bool> {
+        _ keyPath: KeyPath<Values.TableColumns, SQL.Columns.Variant<Values.QueryOutput, V>>
+    ) -> some SQL.Query.Expression<Bool> {
         self[dynamicMember: keyPath].isNot(nil)
     }
 }
 
-extension SQL.OptionalColumnGroup {
+extension SQL.Columns.Nullable {
     public func `is`<V>(
-        _ keyPath: KeyPath<Values.QueryOutput.TableColumns, SQL.CaseColumn<Values.QueryOutput, V>>
-    ) -> some SQL.QueryExpression<Bool> {
+        _ keyPath: KeyPath<Values.QueryOutput.TableColumns, SQL.Columns.Case<Values.QueryOutput, V>>
+    ) -> some SQL.Query.Expression<Bool> {
         self[dynamicMember: keyPath].isNot(nil)
     }
 
     public func `is`<V>(
         _ keyPath: KeyPath<
-            Values.QueryOutput.TableColumns, SQL.CaseColumnGroup<Values.QueryOutput, V>
+            Values.QueryOutput.TableColumns, SQL.Columns.Variant<Values.QueryOutput, V>
         >
-    ) -> some SQL.QueryExpression<Bool> {
+    ) -> some SQL.Query.Expression<Bool> {
         self[dynamicMember: keyPath].isNot(nil)
     }
 }

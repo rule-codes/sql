@@ -2,7 +2,7 @@ public import ISO_9075_Call_Level_Interface
 public import SQL
 
 extension SQL.Revision {
-    public struct Read<Inner: SQL.Transaction>: SQL.Transaction where Inner.Failure: SQL.TransactionError {
+    public struct Read<Inner: SQL.Transaction>: SQL.Transaction where Inner.Failure: SQL.Failure {
         public let inner: Inner
         public let revision: SQL.Revision
 

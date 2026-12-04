@@ -3,7 +3,7 @@ public import SwiftSyntax
 import SwiftSyntaxBuilder
 public import SwiftSyntaxMacros
 
-public enum PrimaryKeyDefaultMacro {}
+package enum PrimaryKeyDefaultMacro {}
 
 extension PrimaryKeyDefaultMacro: AccessorMacro {
     public static func expansion(

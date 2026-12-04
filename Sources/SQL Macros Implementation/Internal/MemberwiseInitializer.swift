@@ -1,7 +1,7 @@
 import SwiftSyntax
 import SwiftSyntaxBuilder
 
-struct MemberwiseInitializer {
+package struct MemberwiseInitializer {
     var access: Keyword
     var parameters: [String] = []
     var assignments: [String] = []

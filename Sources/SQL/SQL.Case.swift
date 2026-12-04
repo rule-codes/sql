@@ -5,7 +5,7 @@ extension SQL {
         var base: ISO.`9075`.Fragment?
 
         public init(
-            _ base: some SQL.QueryExpression<Base>
+            _ base: some SQL.Query.Expression<Base>
         ) {
             self.base = base.queryFragment
         }
@@ -16,8 +16,8 @@ extension SQL {
 
 extension SQL.Case {
     public func when(
-        _ condition: some SQL.QueryExpression<Base>,
-        then expression: some SQL.QueryExpression<QueryValue>
+        _ condition: some SQL.Query.Expression<Base>,
+        then expression: some SQL.Query.Expression<QueryValue>
     ) -> SQL.Cases<Base, QueryValue?> {
         SQL.Cases(
             base: base,
@@ -29,8 +29,8 @@ extension SQL.Case {
     }
 
     public func when(
-        _ condition: some SQL.QueryExpression<Base>,
-        then expression: some SQL.QueryExpression<QueryValue._Optionalized>
+        _ condition: some SQL.Query.Expression<Base>,
+        then expression: some SQL.Query.Expression<QueryValue._Optionalized>
     ) -> SQL.Cases<Base, QueryValue._Optionalized> {
         SQL.Cases(
             base: base,
@@ -43,7 +43,7 @@ extension SQL.Case {
 }
 
 extension SQL {
-    public struct Cases<Base, QueryValue: _OptionalProtocol>: SQL.QueryExpression {
+    public struct Cases<Base, QueryValue: _OptionalProtocol>: SQL.Query.Expression {
         var base: ISO.`9075`.Fragment?
         var cases: [ISO.`9075`.Fragment]
     }
@@ -51,8 +51,8 @@ extension SQL {
 
 extension SQL.Cases {
     public func when(
-        _ condition: some SQL.QueryExpression<Base>,
-        then expression: some SQL.QueryExpression<QueryValue>
+        _ condition: some SQL.Query.Expression<Base>,
+        then expression: some SQL.Query.Expression<QueryValue>
     ) -> Self {
         var cases = self
         cases.cases.append(
@@ -63,8 +63,8 @@ extension SQL.Cases {
     }
 
     public func when(
-        _ condition: some SQL.QueryExpression<Base>,
-        then expression: some SQL.QueryExpression<QueryValue.Wrapped>
+        _ condition: some SQL.Query.Expression<Base>,
+        then expression: some SQL.Query.Expression<QueryValue.Wrapped>
     ) -> Self {
         var cases = self
         cases.cases.append(
@@ -75,8 +75,8 @@ extension SQL.Cases {
     }
 
     public func `else`(
-        _ expression: some SQL.QueryExpression<QueryValue.Wrapped>
-    ) -> some SQL.QueryExpression<QueryValue.Wrapped> {
+        _ expression: some SQL.Query.Expression<QueryValue.Wrapped>
+    ) -> some SQL.Query.Expression<QueryValue.Wrapped> {
         var cases = self
         cases.cases.append("ELSE \(expression)")
         return SQL.Expression(cases.queryFragment)
@@ -92,7 +92,7 @@ extension SQL.Cases {
     }
 }
 
-private struct When: SQL.QueryExpression {
+private struct When: SQL.Query.Expression {
     let predicate: ISO.`9075`.Fragment
     let expression: ISO.`9075`.Fragment
 }

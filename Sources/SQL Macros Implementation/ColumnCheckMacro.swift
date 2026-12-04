@@ -161,7 +161,7 @@ private func diagnoseUnrepresentableColumn(
         .replace(
             message: MacroExpansionFixItMessage("Apply '@Column(as:)' to specify a representation"),
             oldNode: declaration,
-            newNode: declaration.applyingColumnFixIt("@Column(as: <#QueryRepresentable.Type#>)")
+            newNode: declaration.applyingColumnFixIt("@Column(as: <#SQL.Query.Representable.Type#>)")
         )
     ]
 
@@ -189,7 +189,7 @@ private func diagnoseUnrepresentableColumn(
                     suggestion == .rawRepresentation
                         ? """
                         \(defaultValue.map { "'\($0)'" } ?? "Type") is not representable as a column; conform \
-                        it to 'QueryBindable' to store it as its raw value
+                        it to 'SQL.Query.Bindable' to store it as its raw value
                         """
                         : """
                         \(defaultValue.map { "'\($0)'" } ?? "Type") is not a '@Selection' or representable as \
@@ -210,7 +210,7 @@ private func diagnoseUnrepresentableColumn(
 
     case .rawRepresentation:
         message = """
-            '\(type)' is not representable as a column; conform it to 'QueryBindable' to store it as its \
+            '\(type)' is not representable as a column; conform it to 'SQL.Query.Bindable' to store it as its \
             raw value
             """
         fixIts.insert(

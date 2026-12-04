@@ -11,14 +11,14 @@ enum Attachment: Equatable {
     case note(String)
 }
 
-private struct RenderedValues: SQL.QueryDecoder {
+private struct RenderedValues: SQL.Query.Decoder {
     var values: [ISO.`9075`.Value]
 
     mutating func next() -> ISO.`9075`.Value {
         values.isEmpty ? .null : values.removeFirst()
     }
 
-    mutating func decode(_ columnType: [Byte].Type) throws(SQL.QueryDecodingError) -> [Byte]? {
+    mutating func decode(_ columnType: [Byte].Type) throws(SQL.Query.Decoding.Error) -> [Byte]? {
         switch next() {
         case .null: nil
         case .blob(let bytes): bytes
@@ -26,7 +26,7 @@ private struct RenderedValues: SQL.QueryDecoder {
         }
     }
 
-    mutating func decode(_ columnType: Double.Type) throws(SQL.QueryDecodingError) -> Double? {
+    mutating func decode(_ columnType: Double.Type) throws(SQL.Query.Decoding.Error) -> Double? {
         switch next() {
         case .null: nil
         case .double(let double): double
@@ -34,7 +34,7 @@ private struct RenderedValues: SQL.QueryDecoder {
         }
     }
 
-    mutating func decode(_ columnType: Int64.Type) throws(SQL.QueryDecodingError) -> Int64? {
+    mutating func decode(_ columnType: Int64.Type) throws(SQL.Query.Decoding.Error) -> Int64? {
         switch next() {
         case .null: nil
         case .int(let int): int
@@ -42,11 +42,11 @@ private struct RenderedValues: SQL.QueryDecoder {
         }
     }
 
-    mutating func decode(_ columnType: UInt64.Type) throws(SQL.QueryDecodingError) -> UInt64? {
+    mutating func decode(_ columnType: UInt64.Type) throws(SQL.Query.Decoding.Error) -> UInt64? {
         try decode(Int64.self).map(UInt64.init)
     }
 
-    mutating func decode(_ columnType: String.Type) throws(SQL.QueryDecodingError) -> String? {
+    mutating func decode(_ columnType: String.Type) throws(SQL.Query.Decoding.Error) -> String? {
         switch next() {
         case .null: nil
         case .text(let text): text
@@ -54,7 +54,7 @@ private struct RenderedValues: SQL.QueryDecoder {
         }
     }
 
-    mutating func decode(_ columnType: Bool.Type) throws(SQL.QueryDecodingError) -> Bool? {
+    mutating func decode(_ columnType: Bool.Type) throws(SQL.Query.Decoding.Error) -> Bool? {
         switch next() {
         case .null: nil
         case .bool(let bool): bool
@@ -62,7 +62,7 @@ private struct RenderedValues: SQL.QueryDecoder {
         }
     }
 
-    mutating func decode(_ columnType: Time.Instant.Type) throws(SQL.QueryDecodingError) -> Time.Instant? {
+    mutating func decode(_ columnType: Time.Instant.Type) throws(SQL.Query.Decoding.Error) -> Time.Instant? {
         switch next() {
         case .null: nil
         case .timestamp(let instant): instant
@@ -70,7 +70,7 @@ private struct RenderedValues: SQL.QueryDecoder {
         }
     }
 
-    mutating func decode(_ columnType: IETF.RFC.`4122`.UUID.Type) throws(SQL.QueryDecodingError) -> IETF.RFC.`4122`.UUID? {
+    mutating func decode(_ columnType: IETF.RFC.`4122`.UUID.Type) throws(SQL.Query.Decoding.Error) -> IETF.RFC.`4122`.UUID? {
         switch next() {
         case .null: nil
         case .uuid(let uuid): uuid

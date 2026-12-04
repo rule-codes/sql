@@ -5,23 +5,23 @@ import SQL_Test_Support
 import Testing
 import Time
 
-@Suite struct `QueryRowDecoder Tests` {
+@Suite struct `SQL.Query.Decoding.Row Tests` {
     @Suite struct `Edge Case` {}
 }
 
-extension `QueryRowDecoder Tests`.`Edge Case` {
+extension `SQL.Query.Decoding.Row Tests`.`Edge Case` {
     @Test func `a text column that is no instant is corrupted data, not a type mismatch`() {
-        var decoder = SQL.QueryRowDecoder(row: TestDatabase.Row(["at": .text("not an instant")]))
-        #expect(Self.corrupted { () throws(SQL.QueryDecodingError) in _ = try decoder.decode(Time.Instant.self) })
+        var decoder = SQL.Query.Decoding.Row(row: SQL.Recording.Row(["at": .text("not an instant")]))
+        #expect(Self.corrupted { () throws(SQL.Query.Decoding.Error) in _ = try decoder.decode(Time.Instant.self) })
     }
 
     @Test func `a text column that is no UUID is corrupted data, not a type mismatch`() {
-        var decoder = SQL.QueryRowDecoder(row: TestDatabase.Row(["reference": .text("not a UUID")]))
-        #expect(Self.corrupted { () throws(SQL.QueryDecodingError) in _ = try decoder.decode(IETF.RFC.`4122`.UUID.self) })
+        var decoder = SQL.Query.Decoding.Row(row: SQL.Recording.Row(["reference": .text("not a UUID")]))
+        #expect(Self.corrupted { () throws(SQL.Query.Decoding.Error) in _ = try decoder.decode(IETF.RFC.`4122`.UUID.self) })
     }
 
-    static func corrupted(_ body: () throws(SQL.QueryDecodingError) -> Void) -> Bool {
-        do throws(SQL.QueryDecodingError) {
+    static func corrupted(_ body: () throws(SQL.Query.Decoding.Error) -> Void) -> Bool {
+        do throws(SQL.Query.Decoding.Error) {
             try body()
             return false
         } catch {

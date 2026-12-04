@@ -10,7 +10,7 @@ extension SQL.Table {
     }
 }
 
-extension SQL.PrimaryKeyedTable {
+extension SQL.Keyed.Table {
     public static func update(
         _ row: Self
     ) -> SQL.UpdateOf<Self> {
@@ -62,7 +62,7 @@ extension SQL.Update {
     }
 
     public func `where`(
-        _ keyPath: KeyPath<From.TableColumns, some SQL.QueryExpression<some _OptionalPromotable<Bool?>>>
+        _ keyPath: KeyPath<From.TableColumns, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
     ) -> Self {
         var update = self
         update.where.append(From.columns[keyPath: keyPath].queryFragment)
@@ -71,7 +71,7 @@ extension SQL.Update {
 
     @_disfavoredOverload
     public func `where`(
-        _ predicate: (From.TableColumns) -> some SQL.QueryExpression<some _OptionalPromotable<Bool?>>
+        _ predicate: (From.TableColumns) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> Self {
         var update = self
         update.where.append(predicate(From.columns).queryFragment)
@@ -79,7 +79,7 @@ extension SQL.Update {
     }
 
     public func `where`(
-        @SQL.QueryFragmentBuilder<Bool> _ predicate: (From.TableColumns) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<Bool> _ predicate: (From.TableColumns) -> [ISO.`9075`.Fragment]
     ) -> Self {
         var update = self
         update.where.append(contentsOf: predicate(From.columns))

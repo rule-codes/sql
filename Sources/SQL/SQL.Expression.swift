@@ -16,7 +16,7 @@ extension SQL {
         }
 
         @_disfavoredOverload
-        public init(_ expression: some SQL.QueryExpression<QueryValue>) {
+        public init(_ expression: some SQL.Query.Expression<QueryValue>) {
             self.queryFragment = expression.queryFragment
         }
 

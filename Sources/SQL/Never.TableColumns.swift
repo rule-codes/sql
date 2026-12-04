@@ -3,7 +3,7 @@ public import ISO_9075_Foundation
 extension Never: SQL.Table {
     public typealias QueryValue = Never
 
-    public struct TableColumns: SQL.TableDefinition {
+    public struct TableColumns: SQL.Definition {
     }
 
     public static var columns: TableColumns {
@@ -12,7 +12,7 @@ extension Never: SQL.Table {
 
     public static let tableName = "nevers"
 
-    public init(decoder: inout some SQL.QueryDecoder & ~Escapable) throws(SQL.QueryDecodingError) {
+    public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
         throw .typeMismatch(expected: "Never")
     }
 }
