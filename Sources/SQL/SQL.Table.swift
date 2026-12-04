@@ -1,3 +1,5 @@
+import Cardinal
+public import ISO_9075_Call_Level_Interface
 public import ISO_9075_Foundation
 
 extension SQL {
@@ -86,4 +88,9 @@ extension SQL.Table where DefaultScope == SQL.Where<Self> {
     public static var all: DefaultScope {
         SQL.Where()
     }
+}
+
+extension SQL.Table {
+    @inlinable
+    public static var fetch: SQL.Fetching<DefaultScope> { all.fetch }
 }

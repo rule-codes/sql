@@ -89,3 +89,19 @@ extension SQL {
     @available(*, deprecated, renamed: "SQL.Columns.Nullable")
     public typealias OptionalColumnGroup<Root: SQL.Table, Values: SQL.Table> = SQL.Columns.Nullable<Root, Values> where Values.QueryOutput: SQL.Table
 }
+
+extension SQL.Columns.Nullable {
+    public func `is`<V>(
+        _ keyPath: KeyPath<Values.QueryOutput.TableColumns, SQL.Columns.Case<Values.QueryOutput, V>>
+    ) -> some SQL.Query.Expression<Bool> {
+        self[dynamicMember: keyPath].isNot(nil)
+    }
+
+    public func `is`<V>(
+        _ keyPath: KeyPath<
+            Values.QueryOutput.TableColumns, SQL.Columns.Variant<Values.QueryOutput, V>
+        >
+    ) -> some SQL.Query.Expression<Bool> {
+        self[dynamicMember: keyPath].isNot(nil)
+    }
+}

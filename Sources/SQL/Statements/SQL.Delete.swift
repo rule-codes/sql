@@ -83,3 +83,27 @@ extension SQL.Delete: SQL.Statement {
         return query
     }
 }
+
+extension SQL.Delete {
+    public func returning<QueryValue: SQL.Query.Representable>(
+        _ selection: (From.TableColumns) -> SQL.Columns.Stored<From, QueryValue>
+    ) -> SQL.Delete<From, QueryValue> {
+        returning(fragments: [selection(From.columns).returning])
+    }
+
+    @_disfavoredOverload
+    public func returning<each QueryValue: SQL.Query.Representable>(
+        _ selection: (From.TableColumns) -> (repeat SQL.Columns.Stored<From, each QueryValue>)
+    ) -> SQL.Delete<From, (repeat each QueryValue)> {
+        let columns = selection(From.columns)
+        var fragments: [ISO.`9075`.Fragment] = []
+        for column in repeat each columns {
+            fragments.append(column.returning)
+        }
+        return returning(fragments: fragments)
+    }
+
+    public func returning(_ selection: (From.TableColumns) -> From.TableColumns) -> SQL.Delete<From, From> {
+        returning(fragments: From.TableColumns.all.map(\.returning))
+    }
+}

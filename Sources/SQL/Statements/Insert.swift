@@ -607,3 +607,27 @@ extension SQL {
     @available(*, deprecated, renamed: "SQL.Rows.Builder")
     public typealias InsertValuesBuilder<Value> = SQL.Rows<Value>.Builder
 }
+
+extension SQL.Insert {
+    public func returning<QueryValue: SQL.Query.Representable>(
+        _ selection: (Into.TableColumns) -> SQL.Columns.Stored<Into, QueryValue>
+    ) -> SQL.Insert<Into, QueryValue> {
+        returning(fragments: [selection(Into.columns).returning])
+    }
+
+    @_disfavoredOverload
+    public func returning<each QueryValue: SQL.Query.Representable>(
+        _ selection: (Into.TableColumns) -> (repeat SQL.Columns.Stored<Into, each QueryValue>)
+    ) -> SQL.Insert<Into, (repeat each QueryValue)> {
+        let columns = selection(Into.columns)
+        var fragments: [ISO.`9075`.Fragment] = []
+        for column in repeat each columns {
+            fragments.append(column.returning)
+        }
+        return returning(fragments: fragments)
+    }
+
+    public func returning(_ selection: (Into.TableColumns) -> Into.TableColumns) -> SQL.Insert<Into, Into> {
+        returning(fragments: Into.TableColumns.all.map(\.returning))
+    }
+}

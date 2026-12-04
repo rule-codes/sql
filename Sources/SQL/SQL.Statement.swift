@@ -1,3 +1,5 @@
+import Cardinal
+public import ISO_9075_Call_Level_Interface
 public import ISO_9075_Foundation
 
 extension SQL {
@@ -18,4 +20,14 @@ extension SQL.Statement {
     public var queryFragment: ISO.`9075`.Fragment {
         "(\(.newline)\(query.indented())\(.newline))"
     }
+}
+
+extension SQL.Statement {
+    @inlinable
+    public func execute(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) where QueryValue == () {
+        _ = try connection.execute(query)
+    }
+
+    @inlinable
+    public var fetch: SQL.Fetching<Self> { SQL.Fetching(self) }
 }
