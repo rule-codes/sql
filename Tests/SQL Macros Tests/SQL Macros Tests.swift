@@ -60,16 +60,16 @@ extension `SQL Macros Tests` {
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_PrimaryKeyDefault public var primaryKey = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @_optimize(none)
-                    public static var allColumns: [SQL::SQL.Column<QueryValue>] {
-                      var allColumns: [SQL::SQL.Column<QueryValue>] = []
-                      allColumns.append(contentsOf: QueryValue.columns.id._columns)
-                      return allColumns
+                    public static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.id._columns)
+                      return all
                     }
                     @_optimize(none)
-                    public static var writableColumns: [SQL::SQL.Column<QueryValue>] {
-                      var writableColumns: [SQL::SQL.Column<QueryValue>] = []
-                      writableColumns.append(contentsOf: QueryValue.columns.id._writableColumns)
-                      return writableColumns
+                    public static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                      return writable
                     }
                     public var queryFragment: ISO.`9075`.Fragment {
                       "\(self.id)"
@@ -78,13 +78,13 @@ extension `SQL Macros Tests` {
 
                   public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let allColumns: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.Fragment]
                     public init(
                       id: some SQL::SQL.Query.Expression<Int>
                     ) {
-                      var allColumns: [ISO.`9075`.Fragment] = []
-                      allColumns.append(contentsOf: id._allFragments)
-                      self.allColumns = allColumns
+                      var all: [ISO.`9075`.Fragment] = []
+                      all.append(contentsOf: id._allFragments)
+                      self.all = all
                     }
                   }
 
@@ -170,26 +170,26 @@ extension `SQL Macros Tests` {
                     @SQL_Macros::_ColumnDefinition public var priority = SQL::_TableColumn<QueryValue, Optional<Int>>.for("priority", keyPath: \QueryValue.priority, default: nil)
                     @SQL_Macros::_ColumnDefinition public var isCompleted = SQL::_TableColumn<QueryValue, Swift.Bool>.for("isCompleted", keyPath: \QueryValue.isCompleted, default: false)
                     @_optimize(none)
-                    public static var allColumns: [SQL::SQL.Column<QueryValue>] {
-                      var allColumns: [SQL::SQL.Column<QueryValue>] = []
-                      allColumns.append(contentsOf: QueryValue.columns.id._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.listID._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.title._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.notes._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.priority._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.isCompleted._columns)
-                      return allColumns
+                    public static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.id._columns)
+                      all.append(contentsOf: QueryValue.columns.listID._columns)
+                      all.append(contentsOf: QueryValue.columns.title._columns)
+                      all.append(contentsOf: QueryValue.columns.notes._columns)
+                      all.append(contentsOf: QueryValue.columns.priority._columns)
+                      all.append(contentsOf: QueryValue.columns.isCompleted._columns)
+                      return all
                     }
                     @_optimize(none)
-                    public static var writableColumns: [SQL::SQL.Column<QueryValue>] {
-                      var writableColumns: [SQL::SQL.Column<QueryValue>] = []
-                      writableColumns.append(contentsOf: QueryValue.columns.id._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.listID._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.title._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.notes._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.priority._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.isCompleted._writableColumns)
-                      return writableColumns
+                    public static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.listID._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.title._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.notes._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.priority._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.isCompleted._writableColumns)
+                      return writable
                     }
                     public var queryFragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.listID), \(self.title), \(self.notes), \(self.priority), \(self.isCompleted)"
@@ -198,7 +198,7 @@ extension `SQL Macros Tests` {
 
                   public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let allColumns: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.Fragment]
                     public init(
                       id: some SQL::SQL.Query.Expression<Int>,
                       listID: some SQL::SQL.Query.Expression<Int>,
@@ -207,14 +207,14 @@ extension `SQL Macros Tests` {
                       priority: some SQL::SQL.Query.Expression<Optional<Int>> = Optional<Int>(queryOutput: nil),
                       isCompleted: some SQL::SQL.Query.Expression<Swift.Bool> = Swift.Bool(queryOutput: false)
                     ) {
-                      var allColumns: [ISO.`9075`.Fragment] = []
-                      allColumns.append(contentsOf: id._allFragments)
-                      allColumns.append(contentsOf: listID._allFragments)
-                      allColumns.append(contentsOf: title._allFragments)
-                      allColumns.append(contentsOf: notes._allFragments)
-                      allColumns.append(contentsOf: priority._allFragments)
-                      allColumns.append(contentsOf: isCompleted._allFragments)
-                      self.allColumns = allColumns
+                      var all: [ISO.`9075`.Fragment] = []
+                      all.append(contentsOf: id._allFragments)
+                      all.append(contentsOf: listID._allFragments)
+                      all.append(contentsOf: title._allFragments)
+                      all.append(contentsOf: notes._allFragments)
+                      all.append(contentsOf: priority._allFragments)
+                      all.append(contentsOf: isCompleted._allFragments)
+                      self.all = all
                     }
                   }
 
@@ -326,20 +326,20 @@ extension `SQL Macros Tests` {
                     @SQL_Macros::_ColumnDefinition public var title = SQL::_TableColumn<QueryValue, Swift.String>.for("title", keyPath: \QueryValue.title, default: "")
                     @SQL_Macros::_ColumnDefinition public var notes = SQL::_TableColumn<QueryValue, String?>.for("notes", keyPath: \QueryValue.notes, default: nil)
                     @_optimize(none)
-                    public static var allColumns: [SQL::SQL.Column<QueryValue>] {
-                      var allColumns: [SQL::SQL.Column<QueryValue>] = []
-                      allColumns.append(contentsOf: QueryValue.columns.id._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.title._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.notes._columns)
-                      return allColumns
+                    public static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.id._columns)
+                      all.append(contentsOf: QueryValue.columns.title._columns)
+                      all.append(contentsOf: QueryValue.columns.notes._columns)
+                      return all
                     }
                     @_optimize(none)
-                    public static var writableColumns: [SQL::SQL.Column<QueryValue>] {
-                      var writableColumns: [SQL::SQL.Column<QueryValue>] = []
-                      writableColumns.append(contentsOf: QueryValue.columns.id._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.title._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.notes._writableColumns)
-                      return writableColumns
+                    public static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.title._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.notes._writableColumns)
+                      return writable
                     }
                     public var queryFragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.title), \(self.notes)"
@@ -348,17 +348,17 @@ extension `SQL Macros Tests` {
 
                   public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let allColumns: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.Fragment]
                     public init(
                       id: some SQL::SQL.Query.Expression<Int>,
                       title: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(queryOutput: ""),
                       notes: some SQL::SQL.Query.Expression<String?> = Optional<String>(queryOutput: nil)
                     ) {
-                      var allColumns: [ISO.`9075`.Fragment] = []
-                      allColumns.append(contentsOf: id._allFragments)
-                      allColumns.append(contentsOf: title._allFragments)
-                      allColumns.append(contentsOf: notes._allFragments)
-                      self.allColumns = allColumns
+                      var all: [ISO.`9075`.Fragment] = []
+                      all.append(contentsOf: id._allFragments)
+                      all.append(contentsOf: title._allFragments)
+                      all.append(contentsOf: notes._allFragments)
+                      self.all = all
                     }
                   }
 
@@ -442,22 +442,22 @@ extension `SQL Macros Tests` {
                     @SQL_Macros::_ColumnDefinition public var ratio = SQL::_TableColumn<QueryValue, Swift.Double>.for("ratio", keyPath: \QueryValue.ratio, default: 0.5)
                     @SQL_Macros::_ColumnDefinition public var isActive = SQL::_TableColumn<QueryValue, Swift.Bool>.for("isActive", keyPath: \QueryValue.isActive, default: true)
                     @_optimize(none)
-                    public static var allColumns: [SQL::SQL.Column<QueryValue>] {
-                      var allColumns: [SQL::SQL.Column<QueryValue>] = []
-                      allColumns.append(contentsOf: QueryValue.columns.id._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.label._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.ratio._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.isActive._columns)
-                      return allColumns
+                    public static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.id._columns)
+                      all.append(contentsOf: QueryValue.columns.label._columns)
+                      all.append(contentsOf: QueryValue.columns.ratio._columns)
+                      all.append(contentsOf: QueryValue.columns.isActive._columns)
+                      return all
                     }
                     @_optimize(none)
-                    public static var writableColumns: [SQL::SQL.Column<QueryValue>] {
-                      var writableColumns: [SQL::SQL.Column<QueryValue>] = []
-                      writableColumns.append(contentsOf: QueryValue.columns.id._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.label._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.ratio._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.isActive._writableColumns)
-                      return writableColumns
+                    public static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.label._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.ratio._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.isActive._writableColumns)
+                      return writable
                     }
                     public var queryFragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.label), \(self.ratio), \(self.isActive)"
@@ -466,19 +466,19 @@ extension `SQL Macros Tests` {
 
                   public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Counter
-                    public let allColumns: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.Fragment]
                     public init(
                       id: some SQL::SQL.Query.Expression<Swift.Int> = Swift.Int(queryOutput: 1),
                       label: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(queryOutput: "count"),
                       ratio: some SQL::SQL.Query.Expression<Swift.Double> = Swift.Double(queryOutput: 0.5),
                       isActive: some SQL::SQL.Query.Expression<Swift.Bool> = Swift.Bool(queryOutput: true)
                     ) {
-                      var allColumns: [ISO.`9075`.Fragment] = []
-                      allColumns.append(contentsOf: id._allFragments)
-                      allColumns.append(contentsOf: label._allFragments)
-                      allColumns.append(contentsOf: ratio._allFragments)
-                      allColumns.append(contentsOf: isActive._allFragments)
-                      self.allColumns = allColumns
+                      var all: [ISO.`9075`.Fragment] = []
+                      all.append(contentsOf: id._allFragments)
+                      all.append(contentsOf: label._allFragments)
+                      all.append(contentsOf: ratio._allFragments)
+                      all.append(contentsOf: isActive._allFragments)
+                      self.all = all
                     }
                   }
 
@@ -588,18 +588,18 @@ extension `SQL Macros Tests` {
                     @SQL_Macros::_PrimaryKeyDefault public var primaryKey = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_ColumnDefinition public var title = SQL::_TableColumn<QueryValue, _>.for("title", keyPath: \QueryValue.title, default: String(repeating: "a", count: 2))
                     @_optimize(none)
-                    public static var allColumns: [SQL::SQL.Column<QueryValue>] {
-                      var allColumns: [SQL::SQL.Column<QueryValue>] = []
-                      allColumns.append(contentsOf: QueryValue.columns.id._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.title._columns)
-                      return allColumns
+                    public static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.id._columns)
+                      all.append(contentsOf: QueryValue.columns.title._columns)
+                      return all
                     }
                     @_optimize(none)
-                    public static var writableColumns: [SQL::SQL.Column<QueryValue>] {
-                      var writableColumns: [SQL::SQL.Column<QueryValue>] = []
-                      writableColumns.append(contentsOf: QueryValue.columns.id._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.title._writableColumns)
-                      return writableColumns
+                    public static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.title._writableColumns)
+                      return writable
                     }
                     public var queryFragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.title)"
@@ -608,15 +608,15 @@ extension `SQL Macros Tests` {
 
                   public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let allColumns: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.Fragment]
                     public init(
                       id: some SQL::SQL.Query.Expression<Int>,
                       title: some SQL::SQL.Query.Expression<_$ColumnWitness.title> = _$ColumnWitness.title(queryOutput: String(repeating: "a", count: 2))
                     ) {
-                      var allColumns: [ISO.`9075`.Fragment] = []
-                      allColumns.append(contentsOf: id._allFragments)
-                      allColumns.append(contentsOf: title._allFragments)
-                      self.allColumns = allColumns
+                      var all: [ISO.`9075`.Fragment] = []
+                      all.append(contentsOf: id._allFragments)
+                      all.append(contentsOf: title._allFragments)
+                      self.all = all
                     }
                   }
 
@@ -689,18 +689,18 @@ extension `SQL Macros Tests` {
                     @SQL_Macros::_PrimaryKeyDefault public var primaryKey = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_ColumnDefinition public var title = SQL::_TableColumn<QueryValue, Swift.String>.for("title", keyPath: \QueryValue.title, default: "")
                     @_optimize(none)
-                    public static var allColumns: [SQL::SQL.Column<QueryValue>] {
-                      var allColumns: [SQL::SQL.Column<QueryValue>] = []
-                      allColumns.append(contentsOf: QueryValue.columns.id._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.title._columns)
-                      return allColumns
+                    public static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.id._columns)
+                      all.append(contentsOf: QueryValue.columns.title._columns)
+                      return all
                     }
                     @_optimize(none)
-                    public static var writableColumns: [SQL::SQL.Column<QueryValue>] {
-                      var writableColumns: [SQL::SQL.Column<QueryValue>] = []
-                      writableColumns.append(contentsOf: QueryValue.columns.id._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.title._writableColumns)
-                      return writableColumns
+                    public static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.title._writableColumns)
+                      return writable
                     }
                     public var queryFragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.title)"
@@ -709,15 +709,15 @@ extension `SQL Macros Tests` {
 
                   public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let allColumns: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.Fragment]
                     public init(
                       id: some SQL::SQL.Query.Expression<Int>,
                       title: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(queryOutput: "")
                     ) {
-                      var allColumns: [ISO.`9075`.Fragment] = []
-                      allColumns.append(contentsOf: id._allFragments)
-                      allColumns.append(contentsOf: title._allFragments)
-                      self.allColumns = allColumns
+                      var all: [ISO.`9075`.Fragment] = []
+                      all.append(contentsOf: id._allFragments)
+                      all.append(contentsOf: title._allFragments)
+                      self.all = all
                     }
                   }
 

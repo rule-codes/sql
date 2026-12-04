@@ -75,10 +75,10 @@ extension SQL.Delete: SQL.Statement {
         }
         if !`where`.isEmpty {
             let `where`: ISO.`9075`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
-            query.append("\(.newlineOrSpace)WHERE \(`where`)")
+            query.append("\(.newline)WHERE \(`where`)")
         }
         if !returning.isEmpty {
-            query.append("\(.newlineOrSpace)RETURNING \(returning.joined(separator: ", "))")
+            query.append("\(.newline)RETURNING \(returning.joined(separator: ", "))")
         }
         return query
     }

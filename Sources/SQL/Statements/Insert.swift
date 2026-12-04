@@ -11,7 +11,7 @@ extension SQL.Table {
         where updateFilter: (TableColumns, Excluded) -> [ISO.`9075`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         _insert(
-            columnNames: TableColumns.writableColumns.map(\.name),
+            columnNames: TableColumns.writable.map(\.name),
             values: .values(values().rows),
             onConflict: { _ -> ()? in nil },
             where: { _ in return [] },
@@ -47,7 +47,7 @@ extension SQL.Table {
     ) -> SQL.InsertOf<Self> {
         withoutActuallyEscaping(updates) { updates in
             _insert(
-                columnNames: TableColumns.writableColumns.map { $0.name },
+                columnNames: TableColumns.writable.map { $0.name },
                 values: .values(values().rows),
                 onConflict: conflictTargets,
                 where: targetFilter,
@@ -427,8 +427,8 @@ extension SQL.Keyed.Table {
             onConflict: { $0.primaryKey },
             doUpdate: { updates, _ in
                 for (column, excluded) in zip(
-                    Draft.TableColumns.writableColumns,
-                    Excluded.writableColumns
+                    Draft.TableColumns.writable,
+                    Excluded.writable
                 )
                 where !columns.primaryKey._names.contains(column.name) {
                     updates.updates.append((column.name, excluded.queryFragment))
@@ -491,23 +491,23 @@ extension SQL.Insert: SQL.Statement {
         }
         if !columnNames.isEmpty {
             query.append(
-                "\(.newlineOrSpace)(\(columnNames.map { "\(quote: $0)" }.joined(separator: ", ")))"
+                "\(.newline)(\(columnNames.map { "\(quote: $0)" }.joined(separator: ", ")))"
             )
         }
         switch values {
         case .default:
-            query.append("\(.newlineOrSpace)DEFAULT VALUES")
+            query.append("\(.newline)DEFAULT VALUES")
 
         case .selection(let select, let hasUpsertParsingAmbiguity):
             guard !select.isEmpty else { return "" }
-            query.append("\(.newlineOrSpace)\(select)")
+            query.append("\(.newline)\(select)")
             if updates != nil, hasUpsertParsingAmbiguity {
-                query.append("\(.newlineOrSpace)WHERE TRUE")
+                query.append("\(.newline)WHERE TRUE")
             }
 
         case .values(let values):
             guard !values.isEmpty else { return "" }
-            query.append("\(.newlineOrSpace)VALUES\(.newlineOrSpace)")
+            query.append("\(.newline)VALUES\(.newline)")
             let values: [ISO.`9075`.Fragment] = values.map {
                 var value: ISO.`9075`.Fragment = "("
                 value.append($0.joined(separator: ", "))
@@ -519,16 +519,16 @@ extension SQL.Insert: SQL.Statement {
 
         var hasInvalidWhere = false
         if let updates {
-            query.append("\(.newlineOrSpace)ON CONFLICT ")
+            query.append("\(.newline)ON CONFLICT ")
             if !conflictTargetColumnNames.isEmpty {
                 query.append("(")
                 query.append(
                     conflictTargetColumnNames.map { "\(quote: $0)" }.joined(separator: ", ")
                 )
-                query.append(")\(.newlineOrSpace)")
+                query.append(")\(.newline)")
                 if !conflictTargetFilter.isEmpty {
                     query.append(
-                        "WHERE \(conflictTargetFilter.joined(separator: " AND "))\(.newlineOrSpace)"
+                        "WHERE \(conflictTargetFilter.joined(separator: " AND "))\(.newline)"
                     )
                 }
             }
@@ -540,7 +540,7 @@ extension SQL.Insert: SQL.Statement {
                 query.append("UPDATE \(bind: updates)")
                 if !updateFilter.isEmpty {
                     query.append(
-                        "\(.newlineOrSpace)WHERE \(updateFilter.joined(separator: " AND "))"
+                        "\(.newline)WHERE \(updateFilter.joined(separator: " AND "))"
                     )
                 }
             }
@@ -548,7 +548,7 @@ extension SQL.Insert: SQL.Statement {
             hasInvalidWhere = !updateFilter.isEmpty
         }
         if !returning.isEmpty {
-            query.append("\(.newlineOrSpace)RETURNING \(returning.joined(separator: ", "))")
+            query.append("\(.newline)RETURNING \(returning.joined(separator: ", "))")
         }
         if hasInvalidWhere {
             let failure = ISO.`9075`.Value.Failure(
@@ -681,7 +681,7 @@ extension SQL.Rows {
         ) -> SQL.Rows<Value>
         where Value: SQL.Table {
             SQL.Rows(
-                rows: [expression.allColumns],
+                rows: [expression.all],
                 elements: [Value.valuesElement]
             )
         }
@@ -691,7 +691,7 @@ extension SQL.Rows {
         ) -> SQL.Rows<Value>
         where Value: SQL.Table {
             SQL.Rows(
-                rows: [expression.allColumns],
+                rows: [expression.all],
                 elements: [Value.valuesElement]
             )
         }
@@ -741,14 +741,14 @@ extension SQL.Rows {
 }
 
 private func _writableRows<T: SQL.Table>(_ values: [T], primaryKeys: Set<String> = []) -> [[ISO.`9075`.Fragment]] {
-    values.map { value in T.TableColumns.writableColumns.map { $0.rendering(value, primaryKeys: primaryKeys) } }
+    values.map { value in T.TableColumns.writable.map { $0.rendering(value, primaryKeys: primaryKeys) } }
 }
 
 public struct _ExcludedName: SQL.Alias {
 }
 
 extension _ExcludedName {
-    public static var aliasName: String { "excluded" }
+    public static var name: String { "excluded" }
 }
 
 extension SQL.Table {

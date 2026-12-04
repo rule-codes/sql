@@ -48,7 +48,7 @@ extension CompoundSelect {
     var query: ISO.`9075`.Fragment {
         guard !lhs.isEmpty else { return rhs }
         guard !rhs.isEmpty else { return lhs }
-        return "\(lhs)\(.newlineOrSpace)\(`operator`.indented())\(.newlineOrSpace)\(rhs)"
+        return "\(lhs)\(.newline)\(`operator`.indented())\(.newline)\(rhs)"
     }
 }
 

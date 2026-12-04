@@ -7,6 +7,8 @@ extension SQL.Query {
     public protocol Bindable: SQL.Query.Representable, SQL.Query.Expression where QueryValue: SQL.Query.Bindable {
         associatedtype QueryValue = Self
 
+        // swift-linter:disable:next compound identifier
+        // REASON: one family with `queryFragment`, which keeps its `query` word (see SQL.Query.Expression); a bare `binding` would split the family.
         var queryBinding: ISO.`9075`.Value { get }
     }
 }
@@ -82,10 +84,14 @@ extension IETF.RFC.`4122`.UUID: SQL.Query.Bindable {
 }
 
 extension SQL.Query.Bindable where Self: LosslessStringConvertible {
+    // swift-linter:disable:next compound identifier
+    // REASON: one family with `queryFragment`, which keeps its `query` word (see SQL.Query.Expression); a bare `binding` would split the family.
     public var queryBinding: ISO.`9075`.Value { description.queryBinding }
 }
 
 extension SQL.Query.Bindable where Self: RawRepresentable, RawValue: SQL.Query.Bindable {
+    // swift-linter:disable:next compound identifier
+    // REASON: one family with `queryFragment`, which keeps its `query` word (see SQL.Query.Expression); a bare `binding` would split the family.
     public var queryBinding: ISO.`9075`.Value { rawValue.queryBinding }
 }
 

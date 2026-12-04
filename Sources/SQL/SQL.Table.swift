@@ -17,12 +17,20 @@ extension SQL {
 
         static var columns: TableColumns { get }
 
+        // swift-linter:disable:next compound identifier
+        // REASON: a table's static members share its dynamic member lookup with the column names; the `table` and `schema` words keep `Table.name`, `Table.alias` and `Table.fragment` free for columns of those names.
         static var tableName: String { get }
 
+        // swift-linter:disable:next compound identifier
+        // REASON: a table's static members share its dynamic member lookup with the column names; the `table` and `schema` words keep `Table.name`, `Table.alias` and `Table.fragment` free for columns of those names.
         static var tableAlias: String? { get }
 
+        // swift-linter:disable:next compound identifier
+        // REASON: a table's static members share its dynamic member lookup with the column names; the `table` and `schema` words keep `Table.name`, `Table.alias` and `Table.fragment` free for columns of those names.
         static var schemaName: String? { get }
 
+        // swift-linter:disable:next compound identifier
+        // REASON: a table's static members share its dynamic member lookup with the column names; the `table` and `schema` words keep `Table.name`, `Table.alias` and `Table.fragment` free for columns of those names.
         static var tableFragment: ISO.`9075`.Fragment { get }
 
         static var all: DefaultScope { get }
@@ -62,7 +70,7 @@ extension SQL.Table {
     }
 
     public var query: ISO.`9075`.Fragment {
-        "SELECT \(TableColumns.allColumns.map { "\($0.render(self)) AS \(quote: $0.name)" }.joined(separator: ", "))"
+        "SELECT \(TableColumns.all.map { "\($0.render(self)) AS \(quote: $0.name)" }.joined(separator: ", "))"
     }
 
     public var queryFragment: ISO.`9075`.Fragment {
@@ -70,7 +78,7 @@ extension SQL.Table {
     }
 
     public var _allFragments: [ISO.`9075`.Fragment] {
-        TableColumns.allColumns.map { $0.render(self) }
+        TableColumns.all.map { $0.render(self) }
     }
 }
 

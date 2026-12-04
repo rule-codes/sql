@@ -2,16 +2,16 @@ public import ISO_9075_Foundation
 public import Order
 
 extension SQL.Query.Expression where QueryValue: SQL.Query.Bindable {
-    public func asc(nulls nullOrdering: SQL.Nulls? = nil) -> _OrderingTerm<QueryValue> {
-        _OrderingTerm(base: self, direction: .ascending, nullOrdering: nullOrdering)
+    public func asc(nulls: SQL.Nulls? = nil) -> _OrderingTerm<QueryValue> {
+        _OrderingTerm(base: self, direction: .ascending, nulls: nulls)
     }
 
-    public func desc(nulls nullOrdering: SQL.Nulls? = nil) -> _OrderingTerm<QueryValue> {
-        _OrderingTerm(base: self, direction: .descending, nullOrdering: nullOrdering)
+    public func desc(nulls: SQL.Nulls? = nil) -> _OrderingTerm<QueryValue> {
+        _OrderingTerm(base: self, direction: .descending, nulls: nulls)
     }
 
-    public func ordered(_ direction: Order.Direction, nulls nullOrdering: SQL.Nulls? = nil) -> _OrderingTerm<QueryValue> {
-        _OrderingTerm(base: self, direction: direction, nullOrdering: nullOrdering)
+    public func ordered(_ direction: Order.Direction, nulls: SQL.Nulls? = nil) -> _OrderingTerm<QueryValue> {
+        _OrderingTerm(base: self, direction: direction, nulls: nulls)
     }
 }
 
@@ -27,7 +27,7 @@ extension _OrderingTerm {
     public typealias QueryValue = Never
 
     public var base: some SQL.Query.Expression<Value> & Sendable {
-        SQL.Expression(baseQueryFragment)
+        SQL.Expression(operand)
     }
 
     public var queryFragment: ISO.`9075`.Fragment {
@@ -37,12 +37,12 @@ extension _OrderingTerm {
             case .descending: "DESC"
             }
         let nulls: ISO.`9075`.Fragment =
-            switch nullOrdering {
+            switch nulls {
             case .first: " NULLS FIRST"
             case .last: " NULLS LAST"
             case nil: ""
             }
-        return "\(baseQueryFragment) \(direction)\(nulls)"
+        return "\(operand) \(direction)\(nulls)"
     }
 }
 

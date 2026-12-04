@@ -40,10 +40,17 @@ extension SQL.Query.Decoder where Self: ~Escapable {
 
     @inlinable
     @inline(__always)
+    public mutating func decode<each T: SQL.Query.Representable>(
+        columns columnTypes: (repeat each T).Type
+    ) throws(SQL.Query.Decoding.Error) -> (repeat (each T).QueryOutput) {
+        try (repeat (each T)(decoder: &self).queryOutput)
+    }
+
+    @available(*, deprecated, renamed: "decode(columns:)")
     public mutating func decodeColumns<each T: SQL.Query.Representable>(
         _ columnTypes: (repeat each T).Type
     ) throws(SQL.Query.Decoding.Error) -> (repeat (each T).QueryOutput) {
-        try (repeat (each T)(decoder: &self).queryOutput)
+        try decode(columns: columnTypes)
     }
 
     @inlinable

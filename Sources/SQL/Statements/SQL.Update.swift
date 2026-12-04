@@ -15,7 +15,7 @@ extension SQL.Keyed.Table {
         _ row: Self
     ) -> SQL.UpdateOf<Self> {
         update { updates in
-            for column in TableColumns.writableColumns
+            for column in TableColumns.writable
             where !columns.primaryKey._names.contains(column.name) {
                 updates.set(column, column.render(row))
             }
@@ -109,13 +109,13 @@ extension SQL.Update: SQL.Statement {
         if let tableAlias = From.tableAlias {
             query.append(" AS \(quote: tableAlias)")
         }
-        query.append("\(.newlineOrSpace)\(updates)")
+        query.append("\(.newline)\(updates)")
         if !`where`.isEmpty {
             let `where`: ISO.`9075`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
-            query.append("\(.newlineOrSpace)WHERE \(`where`)")
+            query.append("\(.newline)WHERE \(`where`)")
         }
         if !returning.isEmpty {
-            query.append("\(.newlineOrSpace)RETURNING \(returning.joined(separator: ", "))")
+            query.append("\(.newline)RETURNING \(returning.joined(separator: ", "))")
         }
         return query
     }

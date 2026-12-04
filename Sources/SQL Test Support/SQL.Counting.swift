@@ -1,6 +1,6 @@
 public import ISO_9075_Call_Level_Interface
-public import SQL
 public import Lock
+public import SQL
 
 extension SQL {
     public struct Counting<Base: ISO.`9075`.Database>: ISO.`9075`.Database {

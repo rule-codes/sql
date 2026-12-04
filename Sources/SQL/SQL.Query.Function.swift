@@ -66,8 +66,13 @@ extension SQL.Query.Expression where QueryValue == String {
         return SQL.Query.Function("ltrim", self, characters)
     }
 
-    public func octetLength() -> some SQL.Query.Expression<Int> {
+    public func octets() -> some SQL.Query.Expression<Int> {
         SQL.Query.Function("octet_length", self)
+    }
+
+    @available(*, deprecated, renamed: "octets()")
+    public func octetLength() -> some SQL.Query.Expression<Int> {
+        octets()
     }
 }
 

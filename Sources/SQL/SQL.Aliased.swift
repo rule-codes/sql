@@ -3,18 +3,23 @@ import Standard_Library_Extensions
 
 extension SQL {
     public protocol Alias {
-        static var aliasName: String { get }
+        static var name: String { get }
     }
 }
 
 extension SQL.Alias {
-    public static var aliasName: String {
+    public static var name: String {
         _typeName(Self.self, qualified: false).lowercasingLeadingUppercase
+    }
+
+    @available(*, deprecated, renamed: "name")
+    public static var aliasName: String {
+        name
     }
 }
 
 extension SQL.Table {
-    public static func `as`<Name: SQL.Alias>(_ aliasName: Name.Type) -> SQL.Aliased<Self, Name>.Type {
+    public static func `as`<Name: SQL.Alias>(_ name: Name.Type) -> SQL.Aliased<Self, Name>.Type {
         SQL.Aliased.self
     }
 }
@@ -49,7 +54,7 @@ extension SQL.Aliased: SQL.Table, SQL.Query.Partial, SQL.Statement where Base: S
     }
 
     public static var tableAlias: String? {
-        Name.aliasName
+        Name.name
     }
 
     public static var all: SQL.SelectOf<Self> {
@@ -72,12 +77,12 @@ extension SQL.Aliased: SQL.Table, SQL.Query.Partial, SQL.Statement where Base: S
 extension SQL.Aliased.TableColumns {
     public typealias QueryValue = SQL.Aliased<Base, Name>
 
-    public static var allColumns: [SQL.Column<SQL.Aliased<Base, Name>>] {
-        Base.TableColumns.allColumns.map { $0.aliased(Name.self) }
+    public static var all: [SQL.Column<SQL.Aliased<Base, Name>>] {
+        Base.TableColumns.all.map { $0.aliased(Name.self) }
     }
 
-    public static var writableColumns: [SQL.Column<SQL.Aliased<Base, Name>>] {
-        Base.TableColumns.writableColumns.map { $0.aliased(Name.self) }
+    public static var writable: [SQL.Column<SQL.Aliased<Base, Name>>] {
+        Base.TableColumns.writable.map { $0.aliased(Name.self) }
     }
 
     public subscript<Member>(
@@ -126,8 +131,8 @@ extension SQL.Aliased.TableColumns {
 extension SQL.Aliased.Selection {
     public typealias QueryValue = SQL.Aliased<Base, Name>
 
-    public var allColumns: [ISO.`9075`.Fragment] {
-        base.allColumns
+    public var all: [ISO.`9075`.Fragment] {
+        base.all
     }
 }
 
@@ -270,7 +275,7 @@ extension ISO.`9075`.Fragment {
                 identifier.key == key
             else { continue }
             query.segments[index] = .identifier(
-                ISO.`9075`.Identifier(Name.aliasName, key: ObjectIdentifier(SQL.Aliased<T, Name>.self))
+                ISO.`9075`.Identifier(Name.name, key: ObjectIdentifier(SQL.Aliased<T, Name>.self))
             )
         }
         return query

@@ -53,8 +53,13 @@ extension SQL.Column {
         return _isSelecting ? decoding(column) : column
     }
 
-    public var returningFragment: ISO.`9075`.Fragment {
+    public var returning: ISO.`9075`.Fragment {
         decoding("\(quote: name)")
+    }
+
+    @available(*, deprecated, renamed: "returning")
+    public var returningFragment: ISO.`9075`.Fragment {
+        returning
     }
 
     var fieldOffset: Int? {

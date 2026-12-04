@@ -1,4 +1,4 @@
-public import SwiftSyntax
+import SwiftSyntax
 public import SwiftSyntaxMacros
 
 package enum ColumnMacro: PeerMacro {

@@ -69,7 +69,7 @@ extension SQL.Where {
 extension SQL.Where: SQL.Query.Select {
     public typealias QueryValue = ()
 
-    public func asSelect() -> SQL.SelectOf<From> {
+    public func select() -> SQL.SelectOf<From> {
         let select: SQL.SelectOf<From>
         switch scope {
         case .default:
@@ -92,14 +92,14 @@ extension SQL.Where: SQL.Query.Select {
         _ selection: KeyPath<From.TableColumns, C>
     ) -> SQL.Select<C.QueryValue, From, ()>
     where C.QueryValue: SQL.Query.Representable {
-        asSelect().select(selection)
+        select().select(selection)
     }
 
     public func select<C: SQL.Query.Expression>(
         _ selection: (From.TableColumns) -> C
     ) -> SQL.Select<C.QueryValue, From, ()>
     where C.QueryValue: SQL.Query.Representable {
-        asSelect().select(selection)
+        select().select(selection)
     }
 
     public func select<C1: SQL.Query.Expression, C2: SQL.Query.Expression, each C3: SQL.Query.Expression>(
@@ -110,11 +110,11 @@ extension SQL.Where: SQL.Query.Select {
         C2.QueryValue: SQL.Query.Representable,
         repeat (each C3).QueryValue: SQL.Query.Representable
     {
-        asSelect().select(selection)
+        select().select(selection)
     }
 
     public func distinct(_ isDistinct: Bool = true) -> SQL.SelectOf<From> {
-        asSelect().distinct(isDistinct)
+        select().distinct(isDistinct)
     }
 
     public func join<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
@@ -123,8 +123,8 @@ extension SQL.Where: SQL.Query.Select {
             (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
         ) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From, (F, repeat each J)> {
-        asSelect()._join(
-            other.asSelect(),
+        select()._join(
+            other.select(),
             constraint: SQL.Expression<Bool>(
                 constraint((From.columns, F.columns, repeat (each J).columns)).queryFragment
             )
@@ -136,9 +136,26 @@ extension SQL.Where: SQL.Query.Select {
         _ other: some SQL.Query.Select<(repeat each C), F, ()>,
         on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From, F> {
-        asSelect().join(other.asSelect(), on: constraint)
+        select().join(other.select(), on: constraint)
     }
 
+    public func join<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
+        left other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
+        on constraint: (
+            (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
+        ) -> some SQL.Query.Expression<Bool>
+    )
+        -> SQL.Select<
+            (repeat (each C)._Optionalized),
+            From,
+            (F._Optionalized, repeat (each J)._Optionalized)
+        >
+    {
+        let joined = select().join(left: other.select(), on: constraint)
+        return joined
+    }
+
+    @available(*, deprecated, renamed: "join(left:on:)")
     public func leftJoin<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
         _ other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
         on constraint: (
@@ -151,40 +168,80 @@ extension SQL.Where: SQL.Query.Select {
             (F._Optionalized, repeat (each J)._Optionalized)
         >
     {
-        // swift-linter:disable:next intermediate binding then return
-        // REASON: the binding lets the type checker pick the overload with the joined pack; a direct return picks the one without joins and does not compile.
-        let joined = asSelect().leftJoin(other.asSelect(), on: constraint)
-        return joined
+        join(left: other, on: constraint)
     }
 
     @_documentation(visibility: private)
+    public func join<each C: SQL.Query.Representable, F: SQL.Table>(
+        left other: some SQL.Query.Select<(repeat each C), F, ()>,
+        on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
+    ) -> SQL.Select<(repeat (each C)._Optionalized), From, F._Optionalized> {
+        select().join(left: other.select(), on: constraint)
+    }
+
+    @_documentation(visibility: private)
+    @available(*, deprecated, renamed: "join(left:on:)")
     public func leftJoin<each C: SQL.Query.Representable, F: SQL.Table>(
         _ other: some SQL.Query.Select<(repeat each C), F, ()>,
         on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat (each C)._Optionalized), From, F._Optionalized> {
-        asSelect().leftJoin(other.asSelect(), on: constraint)
+        join(left: other, on: constraint)
     }
 
+    public func join<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
+        right other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
+        on constraint: (
+            (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
+        ) -> some SQL.Query.Expression<Bool>
+    ) -> SQL.Select<(repeat each C), From._Optionalized, (F, repeat each J)> {
+        let joined: SQL.Select<(repeat each C), From._Optionalized, (F, repeat each J)> = select().join(right: other.select(), on: constraint)
+        return joined
+    }
+
+    @available(*, deprecated, renamed: "join(right:on:)")
     public func rightJoin<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
         _ other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
         on constraint: (
             (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
         ) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From._Optionalized, (F, repeat each J)> {
-        // swift-linter:disable:next intermediate binding then return
-        // REASON: the binding lets the type checker pick the overload with the joined pack; a direct return picks the one without joins and does not compile.
-        let joined = asSelect().rightJoin(other.asSelect(), on: constraint)
-        return joined
+        join(right: other, on: constraint)
     }
 
     @_documentation(visibility: private)
+    public func join<each C: SQL.Query.Representable, F: SQL.Table>(
+        right other: some SQL.Query.Select<(repeat each C), F, ()>,
+        on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
+    ) -> SQL.Select<(repeat each C), From._Optionalized, F> {
+        select().join(right: other.select(), on: constraint)
+    }
+
+    @_documentation(visibility: private)
+    @available(*, deprecated, renamed: "join(right:on:)")
     public func rightJoin<each C: SQL.Query.Representable, F: SQL.Table>(
         _ other: some SQL.Query.Select<(repeat each C), F, ()>,
         on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From._Optionalized, F> {
-        asSelect().rightJoin(other.asSelect(), on: constraint)
+        join(right: other, on: constraint)
     }
 
+    public func join<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
+        full other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
+        on constraint: (
+            (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
+        ) -> some SQL.Query.Expression<Bool>
+    )
+        -> SQL.Select<
+            (repeat (each C)._Optionalized),
+            From._Optionalized,
+            (F._Optionalized, repeat (each J)._Optionalized)
+        >
+    {
+        let joined = select().join(full: other.select(), on: constraint)
+        return joined
+    }
+
+    @available(*, deprecated, renamed: "join(full:on:)")
     public func fullJoin<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
         _ other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
         on constraint: (
@@ -197,18 +254,24 @@ extension SQL.Where: SQL.Query.Select {
             (F._Optionalized, repeat (each J)._Optionalized)
         >
     {
-        // swift-linter:disable:next intermediate binding then return
-        // REASON: the binding lets the type checker pick the overload with the joined pack; a direct return picks the one without joins and does not compile.
-        let joined = asSelect().fullJoin(other.asSelect(), on: constraint)
-        return joined
+        join(full: other, on: constraint)
     }
 
     @_documentation(visibility: private)
+    public func join<each C: SQL.Query.Representable, F: SQL.Table>(
+        full other: some SQL.Query.Select<(repeat each C), F, ()>,
+        on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
+    ) -> SQL.Select<(repeat (each C)._Optionalized), From._Optionalized, F._Optionalized> {
+        select().join(full: other.select(), on: constraint)
+    }
+
+    @_documentation(visibility: private)
+    @available(*, deprecated, renamed: "join(full:on:)")
     public func fullJoin<each C: SQL.Query.Representable, F: SQL.Table>(
         _ other: some SQL.Query.Select<(repeat each C), F, ()>,
         on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat (each C)._Optionalized), From._Optionalized, F._Optionalized> {
-        asSelect().fullJoin(other.asSelect(), on: constraint)
+        join(full: other, on: constraint)
     }
 
     public func `where`(
@@ -287,64 +350,64 @@ extension SQL.Where: SQL.Query.Select {
     public func group<C: SQL.Query.Expression>(
         by grouping: (From.TableColumns) -> C
     ) -> SQL.Select<(), From, ()> {
-        asSelect().group(by: grouping)
+        select().group(by: grouping)
     }
 
     public func group<C1: SQL.Query.Expression, C2: SQL.Query.Expression, each C3: SQL.Query.Expression>(
         by grouping: (From.TableColumns) -> (C1, C2, repeat each C3)
     ) -> SQL.SelectOf<From> {
-        asSelect().group(by: grouping)
+        select().group(by: grouping)
     }
 
     public func having(
         _ predicate: (From.TableColumns) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> SQL.SelectOf<From> {
-        asSelect().having(predicate)
+        select().having(predicate)
     }
 
     public func order(
         by ordering: KeyPath<From.TableColumns, some SQL.Query.Expression>
     ) -> SQL.SelectOf<From> {
-        asSelect().order(by: ordering)
+        select().order(by: ordering)
     }
 
     public func order(
         @SQL.Query.Builder<()>
         by ordering: (From.TableColumns) -> [ISO.`9075`.Fragment]
     ) -> SQL.SelectOf<From> {
-        asSelect().order(by: ordering)
+        select().order(by: ordering)
     }
 
     public func limit(_ maxLength: (some SQL.Query.Expression<Int>)?) -> SQL.SelectOf<From> {
-        asSelect().limit(maxLength)
+        select().limit(maxLength)
     }
 
     public func limit(
         @SQL.Query.Builder<Int>
         _ maxLength: (From.TableColumns) -> [ISO.`9075`.Fragment]
     ) -> SQL.SelectOf<From> {
-        asSelect().limit(maxLength)
+        select().limit(maxLength)
     }
 
     public func offset(_ offset: (some SQL.Query.Expression<Int>)?) -> SQL.SelectOf<From> {
-        asSelect().offset(offset)
+        select().offset(offset)
     }
 
     public func offset(
         @SQL.Query.Builder<Int>
         _ offset: (From.TableColumns) -> [ISO.`9075`.Fragment]
     ) -> SQL.SelectOf<From> {
-        asSelect().offset(offset)
+        select().offset(offset)
     }
 
     public func count() -> SQL.Select<Int, From, ()> {
-        asSelect().count()
+        select().count()
     }
 
     public func count<Filter: SQL.Query.Expression<Bool>>(
         filter: (From.TableColumns) -> Filter
     ) -> SQL.Select<Int, From, ()> {
-        asSelect().count(filter: filter)
+        select().count(filter: filter)
     }
 
     public func delete() -> SQL.DeleteOf<From> {
@@ -363,6 +426,6 @@ extension SQL.Where: SQL.Query.Select {
     }
 
     public var query: ISO.`9075`.Fragment {
-        asSelect().query
+        select().query
     }
 }

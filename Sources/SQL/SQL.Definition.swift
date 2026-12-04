@@ -3,15 +3,25 @@ public import ISO_9075_Foundation
 extension SQL {
     @dynamicMemberLookup
     public protocol Definition<QueryValue>: SQL.Query.Expression where QueryValue: SQL.Table {
-        static var allColumns: [SQL.Column<QueryValue>] { get }
+        static var all: [SQL.Column<QueryValue>] { get }
 
-        static var writableColumns: [SQL.Column<QueryValue>] { get }
+        static var writable: [SQL.Column<QueryValue>] { get }
     }
 }
 
 extension SQL.Definition {
+    @available(*, deprecated, renamed: "all")
+    public static var allColumns: [SQL.Column<QueryValue>] {
+        all
+    }
+
+    @available(*, deprecated, renamed: "writable")
+    public static var writableColumns: [SQL.Column<QueryValue>] {
+        writable
+    }
+
     public var queryFragment: ISO.`9075`.Fragment {
-        Self.allColumns.map(\.queryFragment).joined(separator: ", ")
+        Self.all.map(\.queryFragment).joined(separator: ", ")
     }
 
     @_disfavoredOverload
@@ -26,7 +36,7 @@ extension SQL.Definition {
     }
 
     public var _allFragments: [ISO.`9075`.Fragment] {
-        Self.allColumns.map(\.queryFragment)
+        Self.all.map(\.queryFragment)
     }
 }
 

@@ -1,26 +1,37 @@
 extension SQL.Query {
     public protocol Select<QueryValue, From, Joins>: SQL.Query.Partial
     where From: SQL.Table {
-        func asSelect() -> SQL.Select<QueryValue, From, Joins>
+        func select() -> SQL.Select<QueryValue, From, Joins>
 
         var _selectClauses: _SelectClauses { get }
     }
 }
 
 extension SQL.Query.Select {
-    public func asSelect() -> SQL.Select<QueryValue, From, Joins> {
+    public func select() -> SQL.Select<QueryValue, From, Joins> {
         SQL.Select(clauses: _selectClauses)
     }
 
     public var _selectClauses: _SelectClauses {
-        asSelect().clauses
+        select().clauses
     }
 
+    public func star<each J: SQL.Table>() -> SQL.Select<(From, repeat each J), From, Joins>
+    where Joins == (repeat each J) {
+        var result = SQL.Select<(From, repeat each J), From, Joins>()
+        result.clauses = select().clauses
+        return result
+    }
+
+    @available(*, deprecated, renamed: "select()")
+    public func asSelect() -> SQL.Select<QueryValue, From, Joins> {
+        select()
+    }
+
+    @available(*, deprecated, renamed: "star()")
     public func selectStar<each J: SQL.Table>() -> SQL.Select<(From, repeat each J), From, Joins>
     where Joins == (repeat each J) {
-        var select = SQL.Select<(From, repeat each J), From, Joins>()
-        select.clauses = asSelect().clauses
-        return select
+        star()
     }
 }
 

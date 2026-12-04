@@ -59,7 +59,7 @@ extension SQL {
             guard !cteFragments.isEmpty else { return "" }
             var query: ISO.`9075`.Fragment = "WITH "
             query.append(
-                "\(cteFragments.joined(separator: ", "))\(.newlineOrSpace)\(statement)"
+                "\(cteFragments.joined(separator: ", "))\(.newline)\(statement)"
             )
             return query
         }

@@ -8,18 +8,18 @@ extension SQL {
 
         init<T: SQL.Table>(_ row: T) {
             self.table = ObjectIdentifier(T.self)
-            self.row = T.TableColumns.writableColumns.map { $0.render(row) }
+            self.row = T.TableColumns.writable.map { $0.render(row) }
             self.insert = { rows in
-                SQL.Expression(T._insert(columnNames: T.TableColumns.writableColumns.map(\.name), rows: rows))
+                SQL.Expression(T._insert(columnNames: T.TableColumns.writable.map(\.name), rows: rows))
             }
         }
 
         init<T: SQL.Draft>(draft row: T, primaryKeys: Set<String> = []) {
             self.table = ObjectIdentifier(T.self)
-            self.row = T.TableColumns.writableColumns.map { $0.rendering(row, primaryKeys: primaryKeys) }
+            self.row = T.TableColumns.writable.map { $0.rendering(row, primaryKeys: primaryKeys) }
             self.insert = { rows in
                 SQL.Expression(
-                    T.SourceTable._insert(columnNames: T.TableColumns.writableColumns.map(\.name), rows: rows)
+                    T.SourceTable._insert(columnNames: T.TableColumns.writable.map(\.name), rows: rows)
                 )
             }
         }

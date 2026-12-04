@@ -26,11 +26,11 @@ extension SQL.Draft {
     public static subscript(
         dynamicMember keyPath: KeyPath<SourceTable.Type, some SQL.SelectStatementOf<SourceTable>>
     ) -> SQL.SelectOf<Self> {
-        SQL.SelectOf<Self>(clauses: project(SourceTable.self, through: keyPath).asSelect().clauses)
+        SQL.SelectOf<Self>(clauses: project(SourceTable.self, through: keyPath).select().clauses)
     }
 
     public static var all: SQL.SelectOf<Self> {
-        SQL.SelectOf<Self>(clauses: SourceTable.all.asSelect().clauses)
+        SQL.SelectOf<Self>(clauses: SourceTable.all.select().clauses)
     }
 
     public static var schemaName: String? { SourceTable.schemaName }

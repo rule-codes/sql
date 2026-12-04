@@ -2,14 +2,19 @@ public import ISO_9075_Foundation
 
 extension SQL {
     public protocol Selection<QueryValue>: SQL.Query.Expression where QueryValue: SQL.Table {
-        var allColumns: [ISO.`9075`.Fragment] { get }
+        var all: [ISO.`9075`.Fragment] { get }
     }
 }
 
 extension SQL.Selection {
+    @available(*, deprecated, renamed: "all")
+    public var allColumns: [ISO.`9075`.Fragment] {
+        all
+    }
+
     public var queryFragment: ISO.`9075`.Fragment {
-        guard _isSelecting else { return allColumns.joined(separator: ", ") }
-        return zip(allColumns, QueryValue.TableColumns.allColumns)
+        guard _isSelecting else { return all.joined(separator: ", ") }
+        return zip(all, QueryValue.TableColumns.all)
             .map { "\($0) AS \(quote: $1.name)" }
             .joined(separator: ", ")
     }
@@ -19,7 +24,7 @@ extension SQL.Selection {
     }
 
     public var _allFragments: [ISO.`9075`.Fragment] {
-        allColumns
+        all
     }
 }
 

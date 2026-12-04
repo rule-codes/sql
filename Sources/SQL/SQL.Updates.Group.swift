@@ -74,7 +74,7 @@ extension SQL.Updates.Group {
         set {
             let row = Member(queryOutput: newValue)
             updates.append(
-                contentsOf: Member.TableColumns.writableColumns.map { ($0.name, $0.render(row)) }
+                contentsOf: Member.TableColumns.writable.map { ($0.name, $0.render(row)) }
             )
         }
     }

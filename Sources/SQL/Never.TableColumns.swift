@@ -20,15 +20,15 @@ extension Never: SQL.Table {
 extension Never.TableColumns {
     public typealias QueryValue = Never
 
-    public static var allColumns: [SQL.Column<Never>] { [] }
+    public static var all: [SQL.Column<Never>] { [] }
 
-    public static var writableColumns: [SQL.Column<Never>] { [] }
+    public static var writable: [SQL.Column<Never>] { [] }
 }
 
 extension Never.Selection {
     public typealias QueryValue = Never
 
-    public var allColumns: [ISO.`9075`.Fragment] { [] }
+    public var all: [ISO.`9075`.Fragment] { [] }
 }
 
 extension Never: _Selection {}

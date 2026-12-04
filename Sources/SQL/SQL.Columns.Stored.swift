@@ -14,8 +14,13 @@ public protocol _TableColumnExpression<Root, Value>: SQL.Query.Expression where 
 extension SQL.Columns.Expression {
     public var _names: [String] { [name] }
 
-    public var returningFragment: ISO.`9075`.Fragment {
+    public var returning: ISO.`9075`.Fragment {
         Value.queryFragment(decoding: "\(quote: name)")
+    }
+
+    @available(*, deprecated, renamed: "returning")
+    public var returningFragment: ISO.`9075`.Fragment {
+        returning
     }
 }
 

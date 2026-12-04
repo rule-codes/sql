@@ -165,9 +165,9 @@ extension Optional.TableColumns.PrimaryColumn: SQL.Columns.Writable
 where Wrapped.TableColumns.PrimaryColumn: SQL.Columns.Writable {}
 
 extension Optional: SQL.Selection where Wrapped: SQL.Selection {
-    public var allColumns: [ISO.`9075`.Fragment] {
-        self?.allColumns
-            ?? Wrapped.QueryValue.TableColumns.allColumns.map { "NULL AS \(quote: $0.name)" }
+    public var all: [ISO.`9075`.Fragment] {
+        self?.all
+            ?? Wrapped.QueryValue.TableColumns.all.map { "NULL AS \(quote: $0.name)" }
     }
 }
 

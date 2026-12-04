@@ -25,7 +25,7 @@ extension SQL.Fetching where Base: SQL.Statement {
         _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.Error) -> [(repeat (each Value).QueryOutput)] where Base.QueryValue == (repeat each Value) {
         try connection.fetchAll(base.query) { decoder throws(SQL.Query.Decoding.Error) in
-            try decoder.decodeColumns((repeat each Value).self)
+            try decoder.decode(columns: (repeat each Value).self)
         }
     }
 
@@ -40,7 +40,7 @@ extension SQL.Fetching where Base: SQL.Statement {
 extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == (), Base.Joins == () {
     @inlinable
     public func count(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Cardinal {
-        let rows = try base.asSelect().count().fetch.one(connection) ?? 0
+        let rows = try base.select().count().fetch.one(connection) ?? 0
         do throws(Cardinal.Error) {
             return try Cardinal(rows)
         } catch {
@@ -57,7 +57,7 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == (), Base
 
     @inlinable
     public func one(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Base.From.QueryOutput? {
-        try connection.fetchAll(base.asSelect().limit(1).query) { decoder throws(SQL.Query.Decoding.Error) in
+        try connection.fetchAll(base.select().limit(1).query) { decoder throws(SQL.Query.Decoding.Error) in
             try Base.From(decoder: &decoder).queryOutput
         }
         .first
@@ -71,7 +71,7 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == () {
     ) throws(ISO.`9075`.Error) -> [(Base.From.QueryOutput, repeat (each Join).QueryOutput)]
     where Base.Joins == (repeat each Join) {
         try connection.fetchAll(base.query) { decoder throws(SQL.Query.Decoding.Error) in
-            try decoder.decodeColumns((Base.From, repeat each Join).self)
+            try decoder.decode(columns: (Base.From, repeat each Join).self)
         }
     }
 
@@ -80,8 +80,8 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == () {
         _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.Error) -> (Base.From.QueryOutput, repeat (each Join).QueryOutput)?
     where Base.Joins == (repeat each Join) {
-        try connection.fetchAll(base.asSelect().limit(1).query) { decoder throws(SQL.Query.Decoding.Error) in
-            try decoder.decodeColumns((Base.From, repeat each Join).self)
+        try connection.fetchAll(base.select().limit(1).query) { decoder throws(SQL.Query.Decoding.Error) in
+            try decoder.decode(columns: (Base.From, repeat each Join).self)
         }
         .first
     }

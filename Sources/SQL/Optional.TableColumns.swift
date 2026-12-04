@@ -6,12 +6,12 @@ extension Optional where Wrapped: SQL.Table {
     public struct TableColumns: SQL.Definition {
         public typealias QueryValue = Optional
 
-        public static var allColumns: [SQL.Column<Optional>] {
-            Wrapped.TableColumns.allColumns.map(\.optional)
+        public static var all: [SQL.Column<Optional>] {
+            Wrapped.TableColumns.all.map(\.optional)
         }
 
-        public static var writableColumns: [SQL.Column<Optional>] {
-            Wrapped.TableColumns.writableColumns.map(\.optional)
+        public static var writable: [SQL.Column<Optional>] {
+            Wrapped.TableColumns.writable.map(\.optional)
         }
 
         public subscript<Member>(

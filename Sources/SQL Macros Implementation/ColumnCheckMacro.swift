@@ -1,7 +1,7 @@
 import SwiftDiagnostics
-package import SwiftSyntax
+import SwiftSyntax
 import SwiftSyntaxBuilder
-package import SwiftSyntaxMacros
+public import SwiftSyntaxMacros
 
 package enum ColumnCheckPassMacro: PeerMacro {
     package static func expansion(

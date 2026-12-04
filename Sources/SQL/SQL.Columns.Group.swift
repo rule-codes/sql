@@ -4,6 +4,8 @@ extension SQL.Columns {
     @dynamicMemberLookup
     public struct Group<Root: SQL.Table, Values: SQL.Table>: _TableColumnExpression
     where Values.QueryOutput: SQL.Table {
+        // swift-linter:disable:next compound identifier
+        // REASON: a column group looks up its nested columns by dynamic member; a bare `name` would hide a nested column named `name`.
         public let groupName: String
 
         private let _defaultValue: () -> Values.QueryOutput?
@@ -25,7 +27,7 @@ extension SQL.Columns {
 extension SQL.Columns.Group {
     public typealias Value = Values
 
-    public var _names: [String] { Values.TableColumns.allColumns.map(\.name) }
+    public var _names: [String] { Values.TableColumns.all.map(\.name) }
 
     public typealias QueryValue = Values
 
@@ -87,11 +89,11 @@ extension SQL.Columns.Group {
     }
 
     public var _columns: [SQL.Column<Root>] {
-        Values.QueryOutput.TableColumns.allColumns.map { $0.rooted(at: keyPath) }
+        Values.QueryOutput.TableColumns.all.map { $0.rooted(at: keyPath) }
     }
 
     public var _writableColumns: [SQL.Column<Root>] {
-        Values.QueryOutput.TableColumns.writableColumns.map { $0.rooted(at: keyPath) }
+        Values.QueryOutput.TableColumns.writable.map { $0.rooted(at: keyPath) }
     }
 }
 

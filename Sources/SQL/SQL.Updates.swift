@@ -82,7 +82,7 @@ extension SQL.Updates {
         set {
             let row = Value?(queryOutput: newValue)
             updates.append(
-                contentsOf: Value?.TableColumns.writableColumns.map { ($0.name, $0.render(row)) }
+                contentsOf: Value?.TableColumns.writable.map { ($0.name, $0.render(row)) }
             )
         }
     }
@@ -102,7 +102,7 @@ extension SQL.Updates {
         set {
             let row = Value(queryOutput: newValue)
             updates.append(
-                contentsOf: Value.TableColumns.writableColumns.map { ($0.name, $0.render(row)) }
+                contentsOf: Value.TableColumns.writable.map { ($0.name, $0.render(row)) }
             )
         }
     }

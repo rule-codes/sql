@@ -9,8 +9,12 @@ extension SQL.Query {
 
         init(queryOutput: QueryOutput)
 
+        // swift-linter:disable:next compound identifier
+        // REASON: every table, table-columns and selection type has this member beside the members @Table makes from the column names; the `query` word keeps it apart from a column named `fragment` or `output`.
         var queryOutput: QueryOutput { get }
 
+        // swift-linter:disable:next compound identifier
+        // REASON: every table, table-columns and selection type has this member beside the members @Table makes from the column names; the `query` word keeps it apart from a column named `fragment` or `output`.
         static func queryFragment(decoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
 
         static func _queryFragment(jsonEncoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
@@ -37,6 +41,8 @@ extension SQL.Query.Representable {
 
     @inlinable
     @inline(__always)
+    // swift-linter:disable:next compound identifier
+    // REASON: every table, table-columns and selection type has this member beside the members @Table makes from the column names; the `query` word keeps it apart from a column named `fragment` or `output`.
     public static func queryFragment(decoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
         queryFragment
     }
@@ -52,6 +58,8 @@ extension SQL.Query.Representable where Self: SQL.Query.Decodable, Self == Query
 
     @inlinable
     @inline(__always)
+    // swift-linter:disable:next compound identifier
+    // REASON: every table, table-columns and selection type has this member beside the members @Table makes from the column names; the `query` word keeps it apart from a column named `fragment` or `output`.
     public var queryOutput: QueryOutput {
         self
     }

@@ -195,7 +195,7 @@ extension SQL.Updates {
         set {
             let column = Base.columns[keyPath: keyPath]
             updates.append((column.name, newValue.queryFragment))
-            for other in Base.TableColumns.allColumns where other.name != column.name {
+            for other in Base.TableColumns.all where other.name != column.name {
                 updates.append((other.name, "NULL"))
             }
         }
@@ -227,7 +227,7 @@ extension SQL.Updates {
             where writableNames.contains(column.name) {
                 updates.append((column.name, value))
             }
-            for other in Base.TableColumns.allColumns where !group._names.contains(other.name) {
+            for other in Base.TableColumns.all where !group._names.contains(other.name) {
                 updates.append((other.name, "NULL"))
             }
         }
@@ -293,7 +293,7 @@ extension SQL.Updates.Group {
         set {
             let column = group[dynamicMember: keyPath]
             updates.append((column.name, newValue.queryFragment))
-            for other in Values.QueryOutput.TableColumns.allColumns
+            for other in Values.QueryOutput.TableColumns.all
             where other.name != column.name {
                 updates.append((other.name, "NULL"))
             }
@@ -330,7 +330,7 @@ extension SQL.Updates.Group {
             where writableNames.contains(column.name) {
                 updates.append((column.name, value))
             }
-            for other in Values.QueryOutput.TableColumns.allColumns
+            for other in Values.QueryOutput.TableColumns.all
             where !caseGroup._names.contains(other.name) {
                 updates.append((other.name, "NULL"))
             }

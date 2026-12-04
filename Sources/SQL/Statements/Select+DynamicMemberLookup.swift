@@ -195,7 +195,7 @@ extension SQL.Select where From: SQL.Draft {
     ) -> SQL.Select<Columns, From, Joins>
     where Columns == (repeat each C), Joins == (repeat each J) {
         self
-            + SQL.Select<(), From, ()>(clauses: project(From.SourceTable.self, through: keyPath).asSelect().clauses)
+            + SQL.Select<(), From, ()>(clauses: project(From.SourceTable.self, through: keyPath).select().clauses)
     }
 
     public subscript<
