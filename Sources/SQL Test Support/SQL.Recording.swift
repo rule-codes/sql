@@ -11,30 +11,6 @@ extension SQL {
 }
 
 extension SQL.Recording {
-    public enum Scope: Hashable, Sendable {
-        case read
-        case write
-        case rollback
-    }
-
-    struct State {
-        var executed: [ISO.`9075`.Rendering] = []
-        var scopes: [Scope] = []
-        var results: [[Row]] = []
-    }
-
-    public struct Dialect: ISO.`9075`.Dialect {
-    }
-
-    public struct Row: ISO.`9075`.Row, Sendable {
-        public let columns: [String]
-        public let values: [ISO.`9075`.Value]
-
-        public init(_ pairs: KeyValuePairs<String, ISO.`9075`.Value>) {
-            self.columns = pairs.map(\.key)
-            self.values = pairs.map(\.value)
-        }
-    }
 
     public func script(_ rows: [Row]) {
         state.withLock { $0.results.append(rows) }
@@ -73,49 +49,11 @@ extension SQL.Recording {
         }
     }
 
-    fileprivate func record(_ statement: ISO.`9075`.Rendering) -> [Row] {
+    func record(_ statement: ISO.`9075`.Rendering) -> [Row] {
         state.withLock { state in
             state.executed.append(statement)
             return state.results.isEmpty ? [] : state.results.removeFirst()
         }
-    }
-}
-
-extension SQL.Recording.Dialect {
-    public func placeholder(_ offset: Int) -> String { "$\(offset)" }
-}
-
-extension SQL.Recording.Row {
-    public func value(at index: Int) throws(ISO.`9075`.Error) -> ISO.`9075`.Value {
-        guard values.indices.contains(index) else { throw .decoding("no column at \(index)") }
-        return values[index]
-    }
-}
-
-extension SQL.Recording {
-    /// A view of the database that cannot outlive the scope it is lent to.
-    public struct Connection: ISO.`9075`.Connection, ~Copyable, ~Escapable {
-        let database: SQL.Recording
-
-        @_lifetime(borrow database)
-        init(database: borrowing SQL.Recording) {
-            self.database = copy database
-        }
-    }
-}
-
-extension SQL.Recording.Connection {
-    public var dialect: SQL.Recording.Dialect { SQL.Recording.Dialect() }
-
-    public func execute(_ statement: ISO.`9075`.Rendering) throws(ISO.`9075`.Error) -> Int {
-        database.record(statement).count
-    }
-
-    public func fetchAll<Value>(
-        _ statement: ISO.`9075`.Rendering,
-        decode: (SQL.Recording.Row) throws(ISO.`9075`.Error) -> Value
-    ) throws(ISO.`9075`.Error) -> [Value] {
-        try database.record(statement).map { row throws(ISO.`9075`.Error) in try decode(row) }
     }
 }
 

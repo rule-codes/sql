@@ -32,49 +32,6 @@ extension SQL.Follow.Database {
     }
 }
 
-extension SQL.Follow {
-    /// The answers a followed read gives over time, whatever the engine: one listener's sequence.
-    ///
-    /// Not Sendable: it stays with the actor that asked for it.
-    public struct Read<Value: Sendable>: AsyncSequence {
-        public typealias Element = Value
-        public typealias Failure = ISO.`9075`.Error
-
-        /// The engine's own `next`, on the listener's isolation.
-        public typealias Next = (isolated (any Actor)?) async throws(ISO.`9075`.Error) -> Value?
-
-        let source: Source
-
-        /// A sequence whose iterators call `next`. An engine wraps its own sequence's iterator in it.
-        public init(next: @escaping Next) {
-            self.source = Source(next: next)
-        }
-
-        public func makeAsyncIterator() -> Iterator { Iterator(source: source) }
-
-        public struct Iterator: AsyncIteratorProtocol {
-            let source: Source
-
-            public mutating func next() async throws(ISO.`9075`.Error) -> Value? {
-                try await source.next(#isolation)
-            }
-
-            public mutating func next(isolation actor: isolated (any Actor)?) async throws(ISO.`9075`.Error) -> Value? {
-                try await source.next(actor)
-            }
-        }
-
-        /// Holds the engine's `next`. A class that is not Sendable keeps the sequence with its actor.
-        final class Source {
-            let next: Next
-
-            init(next: @escaping Next) {
-                self.next = next
-            }
-        }
-    }
-}
-
 extension SQL.Follow.Database {
     /// The answer `body` reads now, and again after each commit that changes it, for a caller on no actor.
     ///

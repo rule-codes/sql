@@ -8,25 +8,9 @@ import SQL_Macros
 public import SQL_Migrations
 import Time
 
-public enum Laws {
-    @Table("sql_execution_laws_samples")
-    struct Sample: Equatable, Sendable {
-        let id: Int
-        var name: String
-        var ratio: Double
-        var flag: Bool
-        var note: String?
-        var bytes: [Byte]
-        var at: Time.Instant
-        var reference: IETF.RFC.`4122`.UUID
-    }
+public enum Laws {}
 
-    @Table("sql_execution_laws_tags")
-    struct Tag: Equatable, Sendable {
-        let id: Int
-        var sample: Int
-        var label: String
-    }
+extension Laws {
 
     static let schema: [ISO.`9075`.Fragment] = [
         #"CREATE TABLE "sql_execution_laws_samples" ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "ratio" DOUBLE PRECISION NOT NULL, "flag" BOOLEAN NOT NULL, "note" TEXT, "bytes" \#(ISO.9075.Keyword.binaryLargeObject) NOT NULL, "at" TIMESTAMP WITH TIME ZONE NOT NULL, "reference" UUID NOT NULL)"#,
@@ -70,12 +54,6 @@ public enum Laws {
         }
     }
 
-    @Table("sql_execution_laws_texts")
-    struct Text: Equatable, Sendable {
-        let id: Int
-        var body: String
-    }
-
     static let texts = [
         Text(id: 1, body: "50% off"),
         Text(id: 2, body: "5000 off"),
@@ -97,30 +75,6 @@ public enum Laws {
         try await database.withRollback { connection throws(ISO.`9075`.Error) in try Self.violations(on: connection) }
             + Self.rollbacks(of: database)
             + Self.revisions(guarding: database)
-    }
-
-    struct Refusal: SQL.Failure, Equatable {
-        var statement: ISO.`9075`.Error?
-
-        init(statement: ISO.`9075`.Error?) {
-            self.statement = statement
-        }
-
-        init(_ error: ISO.`9075`.Error) {
-            self.statement = error
-        }
-    }
-
-    struct Inserting: SQL.Transaction {
-        let failing: Bool
-
-        func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Refusal) {
-            try Refusal.database { () throws(ISO.`9075`.Error) in
-                _ = try connection.execute(#"INSERT INTO "sql_execution_laws_rollbacks" ("id") VALUES (1)"#)
-                if failing { _ = try connection.execute(#"SELECT "missing" FROM "sql_execution_laws_rollbacks""#) }
-            }
-            throw Refusal(statement: nil)
-        }
     }
 
     static func rollbacks(of database: some ISO.`9075`.Database) async throws(ISO.`9075`.Error) -> [Violation] {
@@ -245,37 +199,6 @@ public enum Laws {
         return violations
     }
 
-    struct Pair: Equatable {
-        let name: String
-        let note: String?
-    }
-
-    struct Typed: Equatable {
-        let bytes: [Byte]
-        let at: Time.Instant
-        let reference: IETF.RFC.`4122`.UUID
-    }
-
-    struct Joined: Equatable {
-        let sample: Int
-        let tag: String
-    }
-}
-
-extension Laws {
-    public struct Violation: Hashable, Sendable, CustomStringConvertible {
-        public let law: String
-        public let expected: String
-        public let actual: String
-
-        public init(law: String, expected: String, actual: String) {
-            self.law = law
-            self.expected = expected
-            self.actual = actual
-        }
-
-        public var description: String { "\(law): expected \(expected), found \(actual)" }
-    }
 }
 
 extension Laws {

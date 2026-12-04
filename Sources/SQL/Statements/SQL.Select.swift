@@ -295,21 +295,6 @@ extension SQL.Table {
     }
 }
 
-public struct _SelectClauses: Sendable {
-    var isEmpty = false
-    var distinct = false
-    var columns: [ISO.`9075`.Fragment] = []
-    var from: ISO.`9075`.Fragment?
-    var joins: [_JoinClause] = []
-    var `where`: [ISO.`9075`.Fragment] = []
-    var group: [ISO.`9075`.Fragment] = []
-    var having: [ISO.`9075`.Fragment] = []
-    var window: [ISO.`9075`.Fragment] = []
-    var order: [ISO.`9075`.Fragment] = []
-    var limit: _LimitClause?
-    var valuesElements: [SQL.Layout] = []
-}
-
 extension SQL {
     @dynamicMemberLookup
     public struct Select<Columns, From: _SelectSource, Joins>: Sendable {
@@ -344,31 +329,6 @@ extension SQL {
         init(clauses: _SelectClauses) {
             self.clauses = clauses
         }
-    }
-}
-
-extension SQL.Columns {
-    @dynamicMemberLookup
-    public struct Values<Value>: SQL.Query.Expression, _SelectSource, Sendable {
-        let columns: [ISO.`9075`.Fragment]
-        let elements: [SQL.Layout]?
-
-        package init(columns: [ISO.`9075`.Fragment], elements: [SQL.Layout]? = nil) {
-            self.columns = columns
-            self.elements = elements
-        }
-    }
-}
-
-extension SQL.Columns.Values where Value: SQL.Query.Representable {
-    public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Value, Member>
-    ) -> SQL.Expression<Member> {
-        column(
-            at: Value._valuesColumnIndex(of: keyPath)
-                ?? (elements ?? SQL.Layout.elements(for: Value.self)).columnIndex(of: keyPath),
-            as: Member.self
-        )
     }
 }
 
@@ -2102,24 +2062,6 @@ extension SQL.Query.Select {
     }
 }
 
-extension _SelectClauses {
-    fileprivate func aliasing<T: SQL.Table, Name: SQL.Alias>(
-        _ table: T.Type,
-        as alias: Name.Type
-    ) -> Self {
-        var clauses = self
-        clauses.columns = columns.map { $0.aliasing(table, as: alias) }
-        clauses.from = from.map { $0.aliasing(table, as: alias) }
-        clauses.joins = joins.map { $0.aliasing(table, as: alias) }
-        clauses.where = `where`.map { $0.aliasing(table, as: alias) }
-        clauses.group = group.map { $0.aliasing(table, as: alias) }
-        clauses.having = having.map { $0.aliasing(table, as: alias) }
-        clauses.order = order.map { $0.aliasing(table, as: alias) }
-        clauses.limit = limit.map { $0.aliasing(table, as: alias) }
-        return clauses
-    }
-}
-
 @TaskLocal public var _isSelecting = false
 
 extension SQL.Select: SQL.Query.Select where From: SQL.Table {
@@ -2191,81 +2133,6 @@ extension SQL {
         SQL.Select<(), From, (repeat each Join)>
 }
 
-public struct _JoinClause: SQL.Query.Expression, Sendable {
-    struct Operator {
-        static let full = Self(queryFragment: "FULL")
-        static let inner = Self(queryFragment: "INNER")
-        static let left = Self(queryFragment: "LEFT")
-        static let right = Self(queryFragment: "RIGHT")
-        let queryFragment: ISO.`9075`.Fragment
-    }
-
-    let constraint: ISO.`9075`.Fragment
-    let `operator`: ISO.`9075`.Fragment?
-    let tableAlias: String?
-    let tableColumns: ISO.`9075`.Fragment
-    let tableReference: ISO.`9075`.Fragment
-
-    init<T: SQL.Table>(
-        operator: Operator?,
-        tableReference: ISO.`9075`.Fragment? = nil,
-        table: T.Type,
-        constraint: some SQL.Query.Expression<Bool>
-    ) {
-        self.constraint = constraint.queryFragment
-        self.operator = `operator`?.queryFragment
-        tableAlias = table.tableAlias
-        tableColumns = $_isSelecting.withValue(true) { table.columns.queryFragment }
-        self.tableReference = tableReference ?? table.tableFragment
-    }
-
-    private init(
-        constraint: ISO.`9075`.Fragment,
-        operator: ISO.`9075`.Fragment?,
-        tableAlias: String?,
-        tableColumns: ISO.`9075`.Fragment,
-        tableReference: ISO.`9075`.Fragment
-    ) {
-        self.constraint = constraint
-        self.operator = `operator`
-        self.tableAlias = tableAlias
-        self.tableColumns = tableColumns
-        self.tableReference = tableReference
-    }
-}
-
-public struct _LimitClause: SQL.Query.Expression, Sendable {
-    let maxLength: ISO.`9075`.Fragment?
-    let offset: ISO.`9075`.Fragment?
-}
-
-@propertyWrapper
-private struct CopyOnWrite<Value> {
-    var storage: Storage
-    init(wrappedValue: Value) {
-        self.storage = Storage(value: wrappedValue)
-    }
-
-    /// A property wrapper's `wrappedValue` has to be declared in its body.
-    var wrappedValue: Value {
-        get { storage.value }
-        set {
-            if isKnownUniquelyReferenced(&storage) {
-                storage.value = newValue
-            } else {
-                storage = Storage(value: newValue)
-            }
-        }
-    }
-}
-
-extension CopyOnWrite: Sendable where Value: Sendable {}
-
-// swift-linter:disable:next unchecked sendable without reason
-// REASON: copy on write: the storage is written only after isKnownUniquelyReferenced, so a shared
-// instance is only read.
-extension CopyOnWrite.Storage: @unchecked Sendable where Value: Sendable {}
-
 extension SQL.Select {
     fileprivate var isEmpty: Bool {
         get { clauses.isEmpty }
@@ -2326,88 +2193,6 @@ extension SQL.Select {
     public var tableReference: ISO.`9075`.Fragment? {
         get { clauses.from }
         set { clauses.from = newValue }
-    }
-}
-
-extension SQL.Columns.Values {
-    public typealias QueryValue = Value
-
-    public var queryFragment: ISO.`9075`.Fragment {
-        columns.joined(separator: ", ")
-    }
-
-    public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Value, Member>
-    ) -> SQL.Expression<Member> {
-        column(at: (elements ?? []).columnIndex(of: keyPath), as: Member.self)
-    }
-
-    private func column<Member>(at index: Int?, as _: Member.Type) -> SQL.Expression<Member> {
-        guard let index, columns.indices.contains(index) else {
-            preconditionFailure("Could not determine the column for the given key path")
-        }
-        return SQL.Expression(columns[index], as: Member.self)
-    }
-}
-
-extension _JoinClause {
-    public typealias QueryValue = Never
-
-    public var queryFragment: ISO.`9075`.Fragment {
-        var query: ISO.`9075`.Fragment = ""
-        if let `operator` {
-            query.append("\(`operator`) ")
-        }
-        query.append("JOIN \(tableReference) ")
-        if let tableAlias {
-            query.append("AS \(quote: tableAlias) ")
-        }
-        query.append("ON \(constraint)")
-        return query
-    }
-
-    fileprivate func aliasing<T: SQL.Table, Name: SQL.Alias>(
-        _ table: T.Type,
-        as alias: Name.Type
-    ) -> Self {
-        Self(
-            constraint: constraint.aliasing(table, as: alias),
-            operator: `operator`,
-            tableAlias: tableAlias,
-            tableColumns: tableColumns.aliasing(table, as: alias),
-            tableReference: tableReference.aliasing(table, as: alias)
-        )
-    }
-}
-
-extension _LimitClause {
-    public typealias QueryValue = Never
-
-    public var queryFragment: ISO.`9075`.Fragment {
-        var query: ISO.`9075`.Fragment = "LIMIT \(maxLength ?? "\(ISO.`9075`.Keyword.unboundedLimit)")"
-        if let offset {
-            query.append(" OFFSET \(offset)")
-        }
-        return query
-    }
-
-    fileprivate func aliasing<T: SQL.Table, Name: SQL.Alias>(
-        _ table: T.Type,
-        as alias: Name.Type
-    ) -> Self {
-        Self(
-            maxLength: maxLength.map { $0.aliasing(table, as: alias) },
-            offset: offset.map { $0.aliasing(table, as: alias) }
-        )
-    }
-}
-
-extension CopyOnWrite {
-    final class Storage {
-        var value: Value
-        init(value: Value) {
-            self.value = value
-        }
     }
 }
 

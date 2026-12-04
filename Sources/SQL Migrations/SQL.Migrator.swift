@@ -16,15 +16,6 @@ extension SQL {
 }
 
 extension SQL.Migrator {
-    public enum Error: Swift.Error, Hashable, Sendable {
-        case database(ISO.`9075`.Error)
-        case migration(name: String, ISO.`9075`.Error)
-        case duplicate(name: String)
-        case missing(name: String)
-    }
-}
-
-extension SQL.Migrator {
     public static var defaultTable: ISO.`9075`.Identifier { ISO.`9075`.Identifier("_sql_migrations") }
 
     public var names: [String] { migrations.map(\.name) }

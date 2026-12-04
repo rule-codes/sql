@@ -7,25 +7,6 @@ extension Laws {
 
     static let counter: ISO.`9075`.Identifier = ISO.`9075`.Identifier("sql_revision_laws_counter")
 
-    struct Increment: SQL.Transaction {
-        func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
-            let value = try Laws.count(counter, in: connection)
-            _ = try connection.execute("UPDATE \(counter) SET \(quote: "value") = \(ISO.`9075`.Value.int(Int64(value + 1)))")
-        }
-    }
-
-    struct Counted: SQL.Transaction {
-        func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Int {
-            try Laws.count(counter, in: connection)
-        }
-    }
-
-    struct Failing: SQL.Transaction {
-        func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Refusal) {
-            throw Refusal(statement: nil)
-        }
-    }
-
     static func count(
         _ table: ISO.`9075`.Identifier,
         in connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable

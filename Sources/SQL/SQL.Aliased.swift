@@ -1,23 +1,6 @@
 public import ISO_9075_Foundation
 import Standard_Library_Extensions
 
-extension SQL {
-    public protocol Alias {
-        static var name: String { get }
-    }
-}
-
-extension SQL.Alias {
-    public static var name: String {
-        _typeName(Self.self, qualified: false).lowercasingLeadingUppercase
-    }
-
-    @available(*, deprecated, renamed: "name")
-    public static var aliasName: String {
-        name
-    }
-}
-
 extension SQL.Table {
     public static func `as`<Name: SQL.Alias>(_ name: Name.Type) -> SQL.Aliased<Self, Name>.Type {
         SQL.Aliased.self
@@ -61,79 +44,6 @@ extension SQL.Aliased: SQL.Table, SQL.Query.Partial, SQL.Statement where Base: S
         Base.all.as(Name.self)
     }
 
-    @dynamicMemberLookup
-    public struct TableColumns: Sendable, SQL.Definition {
-    }
-
-    public struct Selection: SQL.Selection {
-        fileprivate var base: Base.Selection
-
-        public init(_ base: Base.Selection) {
-            self.base = base
-        }
-    }
-}
-
-extension SQL.Aliased.TableColumns {
-    public typealias QueryValue = SQL.Aliased<Base, Name>
-
-    public static var all: [SQL.Column<SQL.Aliased<Base, Name>>] {
-        Base.TableColumns.all.map { $0.aliased(Name.self) }
-    }
-
-    public static var writable: [SQL.Column<SQL.Aliased<Base, Name>>] {
-        Base.TableColumns.writable.map { $0.aliased(Name.self) }
-    }
-
-    public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Stored<Base, Member>>
-    ) -> SQL.Columns.Stored<SQL.Aliased<Base, Name>, Member> {
-        let column = Base.columns[keyPath: keyPath]
-        return SQL.Columns.Stored<SQL.Aliased<Base, Name>, Member>(
-            column.name,
-            keyPath: \.[member: \Member.self, column: column.keyPath]
-        )
-    }
-
-    public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Generated<Base, Member>>
-    ) -> SQL.Columns.Generated<SQL.Aliased<Base, Name>, Member> {
-        let column = Base.columns[keyPath: keyPath]
-        return SQL.Columns.Generated<SQL.Aliased<Base, Name>, Member>(
-            column.name,
-            keyPath: \.[member: \Member.self, column: column.keyPath]
-        )
-    }
-
-    public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Group<Base, Member>>
-    ) -> SQL.Columns.Group<SQL.Aliased<Base, Name>, Member> {
-        let column = Base.columns[keyPath: keyPath]
-        return SQL.Columns.Group<SQL.Aliased<Base, Name>, Member>(
-            column.groupName,
-            keyPath: \.[member: \Member.self, column: column.keyPath]
-        )
-    }
-
-    public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Nullable<Base, Member>>
-    ) -> SQL.Columns.Nullable<SQL.Aliased<Base, Name>, Member> {
-        let column = Base.columns[keyPath: keyPath]
-        return SQL.Columns.Nullable(
-            base: SQL.Columns.Group<SQL.Aliased<Base, Name>, Member?>(
-                column.groupName,
-                keyPath: \.[member: \Member?.self, column: column.keyPath]
-            )
-        )
-    }
-}
-
-extension SQL.Aliased.Selection {
-    public typealias QueryValue = SQL.Aliased<Base, Name>
-
-    public var all: [ISO.`9075`.Fragment] {
-        base.all
-    }
 }
 
 extension SQL.Aliased: _Selection where Base: _Selection {}
@@ -146,54 +56,6 @@ extension SQL.Aliased: SQL.Draft where Base: SQL.Draft {
         self.init(base: Base(primaryTable.base))
     }
 }
-
-extension SQL.Aliased.TableColumns: SQL.Keyed.Definition
-where Base.TableColumns: SQL.Keyed.Definition {
-    public typealias PrimaryKey = Base.PrimaryKey
-
-    public var primaryKey: SQL.Aliased<Base, Name>.PrimaryColumn {
-        SQL.Aliased<Base, Name>.PrimaryColumn()
-    }
-}
-
-extension SQL.Aliased where Base: SQL.Table, Base.TableColumns: SQL.Keyed.Definition {
-    public struct PrimaryColumn: _TableColumnExpression {
-    }
-}
-
-extension SQL.Aliased.PrimaryColumn {
-    public typealias Root = SQL.Aliased<Base, Name>
-
-    public typealias Value = Base.PrimaryKey
-
-    public var _names: [String] {
-        Base.columns.primaryKey._names
-    }
-
-    public var defaultValue: Base.PrimaryKey.QueryOutput? {
-        Base.columns.primaryKey.defaultValue
-    }
-
-    public var keyPath: KeyPath<SQL.Aliased<Base, Name>, Base.PrimaryKey.QueryOutput> {
-        \.[member: \Base.PrimaryKey.self, column: Base.columns.primaryKey.keyPath]
-    }
-
-    public var queryFragment: ISO.`9075`.Fragment {
-        Base.columns.primaryKey._names
-            .map { "\(SQL.Aliased<Base, Name>.self).\(quote: $0)" }
-            .joined(separator: ", ")
-    }
-}
-
-extension SQL.Aliased.PrimaryColumn: SQL.Columns.Expression
-where Base.TableColumns.PrimaryColumn: SQL.Columns.Expression {
-    public var name: String {
-        Base.columns.primaryKey.name
-    }
-}
-
-extension SQL.Aliased.PrimaryColumn: SQL.Columns.Writable
-where Base.TableColumns.PrimaryColumn: SQL.Columns.Writable {}
 
 extension SQL.Aliased: SQL.Query.Expression where Base: SQL.Query.Expression {
     public typealias QueryValue = Self

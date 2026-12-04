@@ -4,8 +4,6 @@ public import SQL
 
 extension SQL {
     public struct Counting<Base: ISO.`9075`.Database>: ISO.`9075`.Database {
-        public typealias Connection = Base.Connection
-
         public let base: Base
 
         let counted: Lock<Int>
@@ -15,6 +13,10 @@ extension SQL {
             self.counted = Lock(0)
         }
     }
+}
+
+extension SQL.Counting {
+    public typealias Connection = Base.Connection
 }
 
 extension SQL.Counting {

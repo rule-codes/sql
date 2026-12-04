@@ -10,13 +10,15 @@ extension SQL.Revision {
             self.inner = inner
             self.revision = revision
         }
+    }
+}
 
-        public func run(
-            _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
-        ) throws(Inner.Failure) -> (value: Inner.Value, revision: Int) {
-            let value = try inner.run(connection)
-            let number = try Inner.Failure.database { () throws(ISO.`9075`.Error) in try revision.number(in: connection) }
-            return (value, number)
-        }
+extension SQL.Revision.Read {
+    public func run(
+        _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
+    ) throws(Inner.Failure) -> (value: Inner.Value, revision: Int) {
+        let value = try inner.run(connection)
+        let number = try Inner.Failure.database { () throws(ISO.`9075`.Error) in try revision.number(in: connection) }
+        return (value, number)
     }
 }

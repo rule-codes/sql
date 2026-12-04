@@ -30,52 +30,6 @@ extension SQL.Columns.Case {
     public var _writableColumns: [SQL.Column<Root>] { base._writableColumns }
 }
 
-extension SQL.Columns {
-    @dynamicMemberLookup
-    public struct Variant<Root: SQL.Table, Payload: SQL.Table>: _TableColumnExpression
-    where Payload.QueryOutput: SQL.Table {
-        package let base: SQL.Columns.Group<Root, Payload?>
-
-        package init(base: SQL.Columns.Group<Root, Payload?>) {
-            self.base = base
-        }
-    }
-}
-
-extension SQL.Columns.Variant {
-    public typealias QueryValue = Payload?
-
-    public typealias Value = Payload?
-
-    public var groupName: String { base.groupName }
-
-    public var _names: [String] { base._names }
-
-    public var defaultValue: Payload.QueryOutput?? { base.defaultValue }
-
-    public var keyPath: KeyPath<Root, Payload.QueryOutput?> { base.keyPath }
-
-    public var queryFragment: ISO.`9075`.Fragment { base.queryFragment }
-
-    public var _columns: [SQL.Column<Root>] { base._columns }
-
-    public var _writableColumns: [SQL.Column<Root>] { base._writableColumns }
-
-    public subscript<Member>(
-        dynamicMember keyPath: KeyPath<
-            Payload.QueryOutput.TableColumns, SQL.Columns.Stored<Payload.QueryOutput, Member>
-        >
-    ) -> SQL.Columns.Stored<Root, Member?> {
-        let column = Payload.QueryOutput.columns[keyPath: keyPath]
-        return SQL.Columns.Stored<Root, Member?>(
-            column.name,
-            keyPath: base.keyPath.appending(
-                path: \.[member: \Member.self, column: column.keyPath]
-            )
-        )
-    }
-}
-
 extension SQL.Columns.Nullable {
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
@@ -107,47 +61,6 @@ extension SQL.Columns.Nullable {
                 )
             )
         )
-    }
-}
-
-extension SQL.Columns.Variant {
-    public subscript<Member>(
-        dynamicMember keyPath: KeyPath<
-            Payload.QueryOutput.TableColumns, SQL.Columns.Nullable<Payload.QueryOutput, Member>
-        >
-    ) -> SQL.Columns.Nullable<Root, Member> {
-        let column = Payload.QueryOutput.columns[keyPath: keyPath]
-        return SQL.Columns.Nullable(
-            base: SQL.Columns.Group<Root, Member?>(
-                column.groupName,
-                keyPath: base.keyPath.appending(
-                    path: \.[flattenedMember: \Member.self, column: column.keyPath]
-                )
-            )
-        )
-    }
-}
-
-public enum _CaseColumn<Root: SQL.Table, Value> {
-}
-
-extension _CaseColumn {
-    public static func `for`(
-        _ name: String,
-        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput?>,
-        default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
-    ) -> SQL.Columns.Case<Root, Value>
-    where Value: SQL.Query.Representable & SQL.Query.Bindable {
-        SQL.Columns.Case(base: SQL.Columns.Stored(name, keyPath: keyPath(), default: defaultValue()))
-    }
-
-    public static func `for`(
-        _ name: String,
-        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput?>,
-        default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
-    ) -> SQL.Columns.Variant<Root, Value>
-    where Value: SQL.Query.Representable, Value: SQL.Table, Value.QueryOutput: SQL.Table {
-        SQL.Columns.Variant(base: SQL.Columns.Group(name, keyPath: keyPath(), default: defaultValue()))
     }
 }
 
@@ -238,39 +151,6 @@ extension SQL.Updates {
         dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Variant<Base, Payload>>
     ) -> _CaseGroupUpdate<Payload> {
         get { _CaseGroupUpdate() }
-        set {}
-    }
-}
-
-@dynamicMemberLookup
-public struct _CaseGroupUpdate<Payload: SQL.Table> where Payload.QueryOutput: SQL.Table {}
-
-extension _CaseGroupUpdate {
-    @available(
-        *,
-        unavailable,
-        message: "Assign the entire case, instead: '$0.enum = .case(value)'"
-    )
-    public subscript<Member>(
-        dynamicMember keyPath: KeyPath<
-            Payload.TableColumns, SQL.Columns.Stored<Payload.QueryOutput, Member>
-        >
-    ) -> any SQL.Query.Expression<Member> {
-        get { fatalError("An update only writes this column; it never reads it.") }
-        set {}
-    }
-
-    @available(
-        *,
-        unavailable,
-        message: "Assign the entire case, instead: '$0.enum = .case(value)'"
-    )
-    public subscript<Member>(
-        dynamicMember keyPath: KeyPath<
-            Payload.TableColumns, SQL.Columns.Group<Payload.QueryOutput, Member>
-        >
-    ) -> _CaseGroupUpdate<Member> {
-        get { fatalError("An update only writes this column; it never reads it.") }
         set {}
     }
 }
