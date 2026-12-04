@@ -454,26 +454,6 @@ extension SQL {
         var updates: SQL.Updates<Into>?
         var updateFilter: [ISO.`9075`.Fragment]
         var returning: [ISO.`9075`.Fragment]
-
-        fileprivate init(
-            conflictResolution: ISO.`9075`.Fragment?,
-            columnNames: [String],
-            conflictTargetColumnNames: [String],
-            conflictTargetFilter: [ISO.`9075`.Fragment],
-            values: InsertValues,
-            updates: SQL.Updates<Into>?,
-            updateFilter: [ISO.`9075`.Fragment],
-            returning: [ISO.`9075`.Fragment]
-        ) {
-            self.conflictResolution = conflictResolution
-            self.columnNames = columnNames
-            self.conflictTargetColumnNames = conflictTargetColumnNames
-            self.conflictTargetFilter = conflictTargetFilter
-            self.values = values
-            self.updates = updates
-            self.updateFilter = updateFilter
-            self.returning = returning
-        }
     }
 }
 

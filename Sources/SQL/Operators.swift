@@ -525,7 +525,6 @@ extension Sequence where Element: SQL.QueryExpression, Element.QueryValue: SQL.Q
 
 /// `lhs IN (…)` or `lhs NOT IN (…)` over a list of values, which renders as a constant when the list is empty.
 private struct Membership: SQL.QueryExpression {
-    typealias QueryValue = Bool
 
     let queryFragment: ISO.`9075`.Fragment
 
@@ -573,4 +572,8 @@ extension LikeOperator {
 
 extension _SequenceExpression {
     typealias QueryValue = S
+}
+
+extension Membership {
+    typealias QueryValue = Bool
 }

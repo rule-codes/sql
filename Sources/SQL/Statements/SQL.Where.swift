@@ -151,8 +151,7 @@ extension SQL.Where: SQL.SelectStatement {
             (F._Optionalized, repeat (each J)._Optionalized)
         >
     {
-        let joined = asSelect().leftJoin(other.asSelect(), on: constraint)
-        return joined
+        return asSelect().leftJoin(other.asSelect(), on: constraint)
     }
 
     @_documentation(visibility: private)
@@ -169,8 +168,7 @@ extension SQL.Where: SQL.SelectStatement {
             (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
         ) -> some SQL.QueryExpression<Bool>
     ) -> SQL.Select<(repeat each C), From._Optionalized, (F, repeat each J)> {
-        let joined = asSelect().rightJoin(other.asSelect(), on: constraint)
-        return joined
+        return asSelect().rightJoin(other.asSelect(), on: constraint)
     }
 
     @_documentation(visibility: private)
@@ -193,8 +191,7 @@ extension SQL.Where: SQL.SelectStatement {
             (F._Optionalized, repeat (each J)._Optionalized)
         >
     {
-        let joined = asSelect().fullJoin(other.asSelect(), on: constraint)
-        return joined
+        return asSelect().fullJoin(other.asSelect(), on: constraint)
     }
 
     @_documentation(visibility: private)

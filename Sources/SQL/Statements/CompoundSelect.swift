@@ -22,13 +22,6 @@ extension SQL.PartialSelectStatement {
 }
 
 private struct CompoundSelect<QueryValue>: SQL.PartialSelectStatement {
-    struct Operator {
-        static var except: Self { Self(queryFragment: "EXCEPT") }
-        static var intersect: Self { Self(queryFragment: "INTERSECT") }
-        static var union: Self { Self(queryFragment: "UNION") }
-        static var unionAll: Self { Self(queryFragment: "UNION ALL") }
-        let queryFragment: ISO.`9075`.Fragment
-    }
 
     let lhs: ISO.`9075`.Fragment
     let `operator`: ISO.`9075`.Fragment
@@ -57,4 +50,17 @@ extension CompoundSelect {
         guard !rhs.isEmpty else { return lhs }
         return "\(lhs)\(.newlineOrSpace)\(`operator`.indented())\(.newlineOrSpace)\(rhs)"
     }
+}
+
+extension CompoundSelect {
+    struct Operator {
+        let queryFragment: ISO.`9075`.Fragment
+    }
+}
+
+extension CompoundSelect.Operator {
+    static var except: Self { Self(queryFragment: "EXCEPT") }
+    static var intersect: Self { Self(queryFragment: "INTERSECT") }
+    static var union: Self { Self(queryFragment: "UNION") }
+    static var unionAll: Self { Self(queryFragment: "UNION ALL") }
 }

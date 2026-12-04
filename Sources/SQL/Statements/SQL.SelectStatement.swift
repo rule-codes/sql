@@ -1,8 +1,4 @@
 extension SQL {
-    public protocol PartialSelectStatement<QueryValue>: SQL.Statement {}
-}
-
-extension SQL {
     public protocol SelectStatement<QueryValue, From, Joins>: SQL.PartialSelectStatement
     where From: SQL.Table {
         func asSelect() -> SQL.Select<QueryValue, From, Joins>

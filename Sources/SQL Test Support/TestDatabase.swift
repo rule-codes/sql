@@ -5,10 +5,6 @@ public final class TestDatabase: ISO.`9075`.Database {
     private let state = Mutex(State())
 
     public init() {}
-
-    public var executed: [ISO.`9075`.Rendering] { state.withLock { $0.executed } }
-
-    public var scopes: [Scope] { state.withLock { $0.scopes } }
 }
 
 extension TestDatabase {
@@ -118,4 +114,11 @@ extension TestDatabase.Connection {
     ) throws(ISO.`9075`.Error) -> [Value] {
         try database.record(statement).map { row throws(ISO.`9075`.Error) in try decode(row) }
     }
+}
+
+extension TestDatabase {
+
+    public var executed: [ISO.`9075`.Rendering] { state.withLock { $0.executed } }
+
+    public var scopes: [Scope] { state.withLock { $0.scopes } }
 }

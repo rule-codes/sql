@@ -1,8 +1,11 @@
 import Byte
+import FIPS_180_4
 public import ISO_9075_Call_Level_Interface
+public import ISO_9075_Information_Schema
 import RFC_4122
 public import SQL
 import SQL_Macros
+public import SQL_Migrations
 import Time
 
 public enum Laws {
@@ -273,4 +276,70 @@ extension Laws {
 
         public var description: String { "\(law): expected \(expected), found \(actual)" }
     }
+}
+
+extension Laws {
+    public static func lock(of migrator: SQL.Migrator<TestDatabase>) async throws(ISO.`9075`.Error) -> String {
+        var lines: [String] = []
+        for migration in migrator.migrations {
+            let database = TestDatabase()
+            try await database.write { (connection: borrowing TestDatabase.Connection) throws(ISO.`9075`.Error) in
+                try migration.up(connection)
+            }
+            let text = database.executed.map { "\($0.sql)\n\($0.values)" }.joined(separator: "\n")
+            lines.append("\(migration.name) \(NIST.FIPS.`180`.`4`.SHA256.digest([Byte](utf8: text)).hex)")
+        }
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    public static func violations(of migrator: SQL.Migrator<TestDatabase>, locked: String) async throws(ISO.`9075`.Error) -> [Violation] {
+        let collector = Collector()
+        let now = try await lock(of: migrator).split(separator: "\n").map(String.init)
+        let before = locked.split(separator: "\n").map(String.init)
+        for (index, line) in now.enumerated() {
+            if index < before.count {
+                collector.expect("a migration does not change once it is locked", line, before[index])
+            } else {
+                collector.record("every migration is locked", expected: line, actual: "no line")
+            }
+        }
+        for line in before.dropFirst(now.count) {
+            collector.record("every locked migration still runs", expected: line, actual: "no migration")
+        }
+        return collector.violations
+    }
+}
+
+extension Laws {
+    public static func violations(of schema: ISO.`9075`.Schema, snapshot: String, ignoring ignored: Set<String> = []) -> [Violation] {
+        let collector = Collector()
+        let kept = ISO.`9075`.Schema(tables: schema.tables.filter { !ignored.contains($0.name) })
+        collector.expect("a fresh database holds the committed schema", kept.description, snapshot)
+        return collector.violations
+    }
+}
+
+extension Laws {
+    public static let describing: [ISO.`9075`.Fragment] = [
+        #"CREATE TABLE "sql_schema_laws_b" ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "note" TEXT, "count" BIGINT NOT NULL, "ratio" DOUBLE PRECISION, "flag" BOOLEAN NOT NULL, "bytes" \#(ISO.`9075`.Keyword.binaryLargeObject), "at" TIMESTAMP WITH TIME ZONE NOT NULL, "reference" UUID, "amount" NUMERIC, "document" JSON)"#,
+        #"CREATE TABLE "sql_schema_laws_a" ("only" TEXT)"#,
+    ]
+
+    public static let described = """
+        TABLE "sql_schema_laws_a"
+          "only" TEXT
+        TABLE "sql_schema_laws_b"
+          "id" INT NOT NULL
+          "name" TEXT NOT NULL
+          "note" TEXT
+          "count" INT NOT NULL
+          "ratio" DOUBLE
+          "flag" BOOL NOT NULL
+          "bytes" BLOB
+          "at" TIMESTAMP NOT NULL
+          "reference" UUID
+          "amount" DECIMAL
+          "document" JSON
+
+        """
 }
