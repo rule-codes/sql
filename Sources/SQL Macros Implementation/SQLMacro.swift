@@ -9,9 +9,9 @@ extension SQLMacro {
     public static func expansion<N: FreestandingMacroExpansionSyntax, C: MacroExpansionContext>(
         of node: N,
         in context: C
-    ) -> ExprSyntax {
+    ) throws(MacroExpansionErrorMessage) -> ExprSyntax {
         guard let argument = node.arguments.first?.expression else {
-            fatalError("#sql requires at least one argument")
+            throw MacroExpansionErrorMessage("#sql requires at least one argument")
         }
         let delimiters: [UInt8: UInt8] = [
             UInt8(ascii: #"""#): UInt8(ascii: #"""#),

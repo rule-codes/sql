@@ -25,6 +25,10 @@ extension Optional where Wrapped: RawRepresentable, Wrapped.RawValue: SQL.Query.
 
 extension _RawRepresentableRawRepresentation: SQL.Query.Bindable {
     public var queryBinding: ISO.`9075`.Value {
+        // swift-linter:disable:next raw value access
+        // REASON: this type is the RawRepresentable column representation; binding its raw value is its purpose.
+        // swift-linter:disable:next chained rawvalue access
+        // REASON: this type is the RawRepresentable column representation; binding its raw value is its purpose.
         queryOutput.rawValue.queryBinding
     }
 }

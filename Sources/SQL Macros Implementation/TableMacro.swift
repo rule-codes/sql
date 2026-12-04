@@ -116,7 +116,9 @@ extension TableMacro: ExtensionMacro {
                     }
 
                 case let argument?:
-                    fatalError("Unexpected argument: \(argument)")
+                    diagnostics.append(
+                        Diagnostic(node: argument, message: MacroExpansionErrorMessage("Unexpected argument: \(argument)"))
+                    )
                 }
             }
         }
@@ -348,7 +350,9 @@ extension TableMacro: ExtensionMacro {
                             )
 
                         case let argument?:
-                            fatalError("Unexpected argument: \(argument)")
+                            diagnostics.append(
+                                Diagnostic(node: argument, message: MacroExpansionErrorMessage("Unexpected argument: \(argument)"))
+                            )
                         }
                     }
                 }
@@ -431,7 +435,7 @@ extension TableMacro: ExtensionMacro {
             initDecoder = """
 
                 \(raw: initAccess)\(nonisolated)\
-                init(decoder: inout some \(moduleName)::SQL.Query.Decoder & ~Escapable) throws(\(moduleName)::SQL.Query.Decoding.Error) {
+                init(decoder: inout some \(moduleName)::SQL.Query.Decoder & ~Swift.Escapable) throws(\(moduleName)::SQL.Query.Decoding.Error) {
                 \(raw: (decodings + decodingUnwrappings + decodingAssignments).joined(separator: "\n"))
                 }
                 """
@@ -572,7 +576,9 @@ extension TableMacro: ExtensionMacro {
                             continue
 
                         case let argument?:
-                            fatalError("Unexpected argument: \(argument)")
+                            diagnostics.append(
+                                Diagnostic(node: argument, message: MacroExpansionErrorMessage("Unexpected argument: \(argument)"))
+                            )
                         }
                     }
                 }
@@ -619,7 +625,7 @@ extension TableMacro: ExtensionMacro {
             }
             initDecoder = """
 
-                public \(nonisolated)init(decoder: inout some \(moduleName)::SQL.Query.Decoder & ~Escapable) throws(\(moduleName)::SQL.Query.Decoding.Error) {
+                public \(nonisolated)init(decoder: inout some \(moduleName)::SQL.Query.Decoder & ~Swift.Escapable) throws(\(moduleName)::SQL.Query.Decoding.Error) {
                 \(raw: decodings.joined(separator: "\n"))
                 \(raw: decodingAssignments.joined(separator: " else ")) else {
                 throw \(moduleName)::SQL.Query.Decoding.Error.missingRequiredColumn
@@ -885,7 +891,9 @@ extension TableMacro: MemberMacro {
                                 == .keyword(.true)
 
                         case let argument?:
-                            fatalError("Unexpected argument: \(argument)")
+                            context.diagnose(
+                                Diagnostic(node: argument, message: MacroExpansionErrorMessage("Unexpected argument: \(argument)"))
+                            )
                         }
                     }
                 }
@@ -1218,7 +1226,9 @@ extension TableMacro: MemberMacro {
                             expansionFailed = true
 
                         case let argument?:
-                            fatalError("Unexpected argument: \(argument)")
+                            context.diagnose(
+                                Diagnostic(node: argument, message: MacroExpansionErrorMessage("Unexpected argument: \(argument)"))
+                            )
                         }
                     }
                 }
@@ -1478,7 +1488,7 @@ extension TableMacro: MemberMacro {
             .compactMap { $0 }
             + typeAliases
             + [
-                "public \(nonisolated)static var columns: TableColumns { TableColumns() }",
+                "public \(nonisolated)static var columns: Self.TableColumns { Self.TableColumns() }",
                 "public \(nonisolated)static var _columnWidth: Swift.Int { \(raw: columnWidth) }",
             ]
             + tableMembers

@@ -98,8 +98,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: TableColumns {
-                    TableColumns()
+                  public nonisolated static var columns: Self.TableColumns {
+                    Self.TableColumns()
                   }
 
                   public nonisolated static var _columnWidth: Swift.Int {
@@ -114,7 +114,7 @@ extension `SQL Macros Tests` {
                 }
 
                 nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.Keyed.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
-                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Escapable) throws(SQL::SQL.Query.Decoding.Error) {
+                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
                     let id = try decoder.decode(Self.columns.id)
                     guard let id else {
                       throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
@@ -248,8 +248,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: TableColumns {
-                    TableColumns()
+                  public nonisolated static var columns: Self.TableColumns {
+                    Self.TableColumns()
                   }
 
                   public nonisolated static var _columnWidth: Swift.Int {
@@ -269,7 +269,7 @@ extension `SQL Macros Tests` {
                 }
 
                 nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.Keyed.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
-                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Escapable) throws(SQL::SQL.Query.Decoding.Error) {
+                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
                     let id = try decoder.decode(Self.columns.id)
                     let listID = try decoder.decode(Self.columns.listID)
                     let title = try decoder.decode(Self.columns.title)
@@ -374,8 +374,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: TableColumns {
-                    TableColumns()
+                  public nonisolated static var columns: Self.TableColumns {
+                    Self.TableColumns()
                   }
 
                   public nonisolated static var _columnWidth: Swift.Int {
@@ -392,7 +392,7 @@ extension `SQL Macros Tests` {
                 }
 
                 nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.Keyed.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
-                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Escapable) throws(SQL::SQL.Query.Decoding.Error) {
+                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
                     let id = try decoder.decode(Self.columns.id)
                     let title = try decoder.decode(Self.columns.title)
                     self.notes = try decoder.decode(Self.columns.notes)
@@ -506,8 +506,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: TableColumns {
-                    TableColumns()
+                  public nonisolated static var columns: Self.TableColumns {
+                    Self.TableColumns()
                   }
 
                   public nonisolated static var _columnWidth: Swift.Int {
@@ -525,7 +525,7 @@ extension `SQL Macros Tests` {
                 }
 
                 nonisolated extension Counter: SQL::SQL.Table, SQL::SQL.Keyed.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
-                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Escapable) throws(SQL::SQL.Query.Decoding.Error) {
+                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
                     let id = try decoder.decode(Self.columns.id)
                     let label = try decoder.decode(Self.columns.label)
                     let ratio = try decoder.decode(Self.columns.ratio)
@@ -631,8 +631,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: TableColumns {
-                    TableColumns()
+                  public nonisolated static var columns: Self.TableColumns {
+                    Self.TableColumns()
                   }
 
                   public nonisolated static var _columnWidth: Swift.Int {
@@ -648,7 +648,7 @@ extension `SQL Macros Tests` {
                 }
 
                 nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.Keyed.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
-                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Escapable) throws(SQL::SQL.Query.Decoding.Error) {
+                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
                     let id = try decoder.decode(Self.columns.id)
                     let title = try decoder.decode(Self.columns.title)
                     guard let id else {
@@ -732,8 +732,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: TableColumns {
-                    TableColumns()
+                  public nonisolated static var columns: Self.TableColumns {
+                    Self.TableColumns()
                   }
 
                   public nonisolated static var _columnWidth: Swift.Int {
@@ -749,7 +749,7 @@ extension `SQL Macros Tests` {
                 }
 
                 nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.Keyed.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
-                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Escapable) throws(SQL::SQL.Query.Decoding.Error) {
+                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
                     let id = try decoder.decode(Self.columns.id)
                     let title = try decoder.decode(Self.columns.title)
                     guard let id else {
