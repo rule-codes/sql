@@ -1,5 +1,5 @@
 public import Byte
-public import RFC_4122
+public import IETF_RFC_4122
 public import Time
 
 extension SQL.Query {

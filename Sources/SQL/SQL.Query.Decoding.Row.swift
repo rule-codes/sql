@@ -1,6 +1,6 @@
 public import Byte
 public import ISO_9075_Call_Level_Interface
-public import RFC_4122
+public import IETF_RFC_4122
 public import Time
 
 extension SQL.Query.Decoding {

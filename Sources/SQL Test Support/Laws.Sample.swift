@@ -1,9 +1,9 @@
-import Byte_Test_Support
+import Byte
 import ISO_9075_Call_Level_Interface
-import RFC_4122
+import IETF_RFC_4122
 import SQL
 import SQL_Macros
-import Time_Test_Support
+import Time
 
 extension Laws {
     @Table("sql_execution_laws_samples")

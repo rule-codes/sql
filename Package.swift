@@ -50,7 +50,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Order", package: "order"),
                 .product(name: "Time", package: "time"),
-                .product(name: "RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
                 .product(name: "Tagged", package: "tagged"),
             ]
         ),
@@ -76,7 +76,7 @@ let package = Package(
                 .product(name: "ISO 9075 Foundation", package: "iso-9075"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
-                .product(name: "RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
             ]
         ),
         .target(
@@ -107,9 +107,9 @@ let package = Package(
                 .product(name: "FIPS 180-4", package: "fips-180-4"),
                 .product(name: "FIPS 180-4 Digest", package: "fips-180-4"),
                 .product(name: "Lock", package: "lock"),
-                .product(name: "Byte Test Support", package: "byte"),
-                .product(name: "Time Test Support", package: "time"),
-                .product(name: "RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Time", package: "time"),
+                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
                 .product(name: "ISO 9075 Foundation", package: "iso-9075"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
                 .product(name: "Test", package: "test"),
@@ -124,7 +124,7 @@ let package = Package(
                 .product(name: "Order", package: "order"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
-                .product(name: "RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
                 .product(name: "Tests Inline Snapshot", package: "tests"),
                 .product(name: "Tests Apple Testing Bridge", package: "tests"),
             ]

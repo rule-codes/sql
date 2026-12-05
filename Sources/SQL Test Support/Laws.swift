@@ -1,13 +1,13 @@
-import Byte_Test_Support
+import Byte
 import FIPS_180_4
 public import ISO_9075_Call_Level_Interface
 public import ISO_9075_Information_Schema
-import RFC_4122
+import IETF_RFC_4122
 public import SQL
 import SQL_Macros
 public import SQL_Migrations
 import SQL_Revision
-import Time_Test_Support
+import Time
 
 public enum Laws {}
 
