@@ -20,7 +20,7 @@ extension Optional: _OptionalPromotable {
 
 extension [Byte]: _OptionalPromotable {}
 
-extension Optional: SQL.QueryBindable where Wrapped: SQL.QueryBindable {
+extension Optional: SQL.Query.Bindable where Wrapped: SQL.Query.Bindable {
     public typealias QueryValue = Wrapped.QueryValue?
 
     public var queryBinding: ISO.`9075`.Value {
@@ -28,18 +28,18 @@ extension Optional: SQL.QueryBindable where Wrapped: SQL.QueryBindable {
     }
 }
 
-extension Optional: SQL.QueryDecodable where Wrapped: SQL.QueryDecodable {
+extension Optional: SQL.Query.Decodable where Wrapped: SQL.Query.Decodable {
     @inlinable
-    public init(decoder: inout some SQL.QueryDecoder & ~Escapable) throws(SQL.QueryDecodingError) {
+    public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
         do {
             self = try Wrapped(decoder: &decoder)
-        } catch SQL.QueryDecodingError.missingRequiredColumn {
+        } catch SQL.Query.Decoding.Error.missingRequiredColumn {
             self = nil
         }
     }
 }
 
-extension Optional: SQL.QueryExpression where Wrapped: SQL.QueryExpression {
+extension Optional: SQL.Query.Expression where Wrapped: SQL.Query.Expression {
     public typealias QueryValue = Wrapped.QueryValue?
 
     public var queryFragment: ISO.`9075`.Fragment {
@@ -55,7 +55,7 @@ extension Optional: SQL.QueryExpression where Wrapped: SQL.QueryExpression {
     }
 }
 
-extension Optional: SQL.QueryRepresentable where Wrapped: SQL.QueryRepresentable {
+extension Optional: SQL.Query.Representable where Wrapped: SQL.Query.Representable {
     public typealias QueryOutput = Wrapped.QueryOutput?
 
     @inlinable
@@ -87,7 +87,7 @@ extension Optional: SQL.QueryRepresentable where Wrapped: SQL.QueryRepresentable
     }
 }
 
-extension Optional: SQL.Table, SQL.PartialSelectStatement, SQL.Statement where Wrapped: SQL.Table {
+extension Optional: SQL.Table, SQL.Query.Partial, SQL.Statement where Wrapped: SQL.Table {
     public typealias Draft = Wrapped.Draft?
 
     public static var tableName: String {
@@ -102,7 +102,7 @@ extension Optional: SQL.Table, SQL.PartialSelectStatement, SQL.Statement where W
         TableColumns()
     }
 
-    subscript<Member: SQL.QueryRepresentable>(
+    subscript<Member: SQL.Query.Representable>(
         member _: KeyPath<Member, Member>,
         column keyPath: KeyPath<Wrapped, Member.QueryOutput>
     ) -> Member.QueryOutput? {
@@ -114,17 +114,17 @@ extension Optional: SQL.Table, SQL.PartialSelectStatement, SQL.Statement where W
 
 extension Optional: _Selection where Wrapped: _Selection {}
 
-extension Optional: SQL.PrimaryKeyedTable where Wrapped: SQL.PrimaryKeyedTable {}
+extension Optional: SQL.Keyed.Table where Wrapped: SQL.Keyed.Table {}
 
-extension Optional: SQL.TableDraft where Wrapped: SQL.TableDraft {
+extension Optional: SQL.Draft where Wrapped: SQL.Draft {
     public typealias SourceTable = Wrapped.SourceTable?
     public init(_ primaryTable: Wrapped.SourceTable?) {
         self = primaryTable.map(Wrapped.init)
     }
 }
 
-extension Optional.TableColumns: SQL.PrimaryKeyedTableDefinition
-where Wrapped.TableColumns: SQL.PrimaryKeyedTableDefinition {
+extension Optional.TableColumns: SQL.Keyed.Definition
+where Wrapped.TableColumns: SQL.Keyed.Definition {
     public typealias PrimaryKey = Wrapped.PrimaryKey?
 
     public var primaryKey: PrimaryColumn {
@@ -154,36 +154,36 @@ extension Optional.TableColumns.PrimaryColumn {
     }
 }
 
-extension Optional.TableColumns.PrimaryColumn: SQL.TableColumnExpression
-where Wrapped.TableColumns.PrimaryColumn: SQL.TableColumnExpression {
+extension Optional.TableColumns.PrimaryColumn: SQL.Columns.Expression
+where Wrapped.TableColumns.PrimaryColumn: SQL.Columns.Expression {
     public var name: String {
         Wrapped.columns.primaryKey.name
     }
 }
 
-extension Optional.TableColumns.PrimaryColumn: SQL.WritableTableColumnExpression
-where Wrapped.TableColumns.PrimaryColumn: SQL.WritableTableColumnExpression {}
+extension Optional.TableColumns.PrimaryColumn: SQL.Columns.Writable
+where Wrapped.TableColumns.PrimaryColumn: SQL.Columns.Writable {}
 
-extension Optional: SQL.TableExpression where Wrapped: SQL.TableExpression {
-    public var allColumns: [ISO.`9075`.Fragment] {
-        self?.allColumns
-            ?? Wrapped.QueryValue.TableColumns.allColumns.map { "NULL AS \(quote: $0.name)" }
+extension Optional: SQL.Selection where Wrapped: SQL.Selection {
+    public var all: [ISO.`9075`.Fragment] {
+        self?.all
+            ?? Wrapped.QueryValue.TableColumns.all.map { "NULL AS \(quote: $0.name)" }
     }
 }
 
-extension SQL.QueryExpression where QueryValue: _OptionalProtocol {
+extension SQL.Query.Expression where QueryValue: _OptionalProtocol {
     public func map<T>(
-        _ transform: (_UnwrapExpression<Self>) -> some SQL.QueryExpression<T>
-    ) -> some SQL.QueryExpression<T?>
-    where QueryValue: SQL.QueryRepresentable & SQL.QueryExpression {
+        _ transform: (_UnwrapExpression<Self>) -> some SQL.Query.Expression<T>
+    ) -> some SQL.Query.Expression<T?>
+    where QueryValue: SQL.Query.Representable & SQL.Query.Expression {
         SQL.Case(self.is(nil))
             .when(SQL.Expression("1"), then: SQL.Expression("NULL"))
             .else(SQL.Expression(transform(_UnwrapExpression(base: self)).queryFragment))
     }
 
     public func flatMap<T>(
-        _ transform: (_UnwrapExpression<Self>) -> some SQL.QueryExpression<T?>
-    ) -> some SQL.QueryExpression<T?> {
+        _ transform: (_UnwrapExpression<Self>) -> some SQL.Query.Expression<T?>
+    ) -> some SQL.Query.Expression<T?> {
         SQL.Expression(transform(_UnwrapExpression(base: self)).queryFragment)
     }
 }

@@ -1,6 +1,6 @@
 import ISO_9075_Foundation
 
 extension Never {
-    public struct Selection: SQL.TableExpression {
+    public struct Selection: SQL.Selection {
     }
 }

@@ -1,0 +1,32 @@
+import ISO_9075_Call_Level_Interface
+import RFC_4122
+import SQL
+import SQL_Test_Support
+import Testing
+import Time
+
+@Suite struct `SQL.Query.Decoding.Row Tests` {
+    @Suite struct `Edge Case` {}
+}
+
+extension `SQL.Query.Decoding.Row Tests`.`Edge Case` {
+    @Test func `a text column that is no instant is corrupted data, not a type mismatch`() {
+        var decoder = SQL.Query.Decoding.Row(row: SQL.Recording.Row(["at": .text("not an instant")]))
+        #expect(Self.corrupted { () throws(SQL.Query.Decoding.Error) in _ = try decoder.decode(Time.Instant.self) })
+    }
+
+    @Test func `a text column that is no UUID is corrupted data, not a type mismatch`() {
+        var decoder = SQL.Query.Decoding.Row(row: SQL.Recording.Row(["reference": .text("not a UUID")]))
+        #expect(Self.corrupted { () throws(SQL.Query.Decoding.Error) in _ = try decoder.decode(IETF.RFC.`4122`.UUID.self) })
+    }
+
+    static func corrupted(_ body: () throws(SQL.Query.Decoding.Error) -> Void) -> Bool {
+        do throws(SQL.Query.Decoding.Error) {
+            try body()
+            return false
+        } catch {
+            guard case .dataCorrupted = error else { return false }
+            return true
+        }
+    }
+}

@@ -10,12 +10,12 @@ extension SQL.Table {
     }
 }
 
-extension SQL.PrimaryKeyedTable {
+extension SQL.Keyed.Table {
     public static func update(
         _ row: Self
     ) -> SQL.UpdateOf<Self> {
         update { updates in
-            for column in TableColumns.writableColumns
+            for column in TableColumns.writable
             where !columns.primaryKey._names.contains(column.name) {
                 updates.set(column, column.render(row))
             }
@@ -62,7 +62,7 @@ extension SQL.Update {
     }
 
     public func `where`(
-        _ keyPath: KeyPath<From.TableColumns, some SQL.QueryExpression<some _OptionalPromotable<Bool?>>>
+        _ keyPath: KeyPath<From.TableColumns, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
     ) -> Self {
         var update = self
         update.where.append(From.columns[keyPath: keyPath].queryFragment)
@@ -71,7 +71,7 @@ extension SQL.Update {
 
     @_disfavoredOverload
     public func `where`(
-        _ predicate: (From.TableColumns) -> some SQL.QueryExpression<some _OptionalPromotable<Bool?>>
+        _ predicate: (From.TableColumns) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> Self {
         var update = self
         update.where.append(predicate(From.columns).queryFragment)
@@ -79,7 +79,7 @@ extension SQL.Update {
     }
 
     public func `where`(
-        @SQL.QueryFragmentBuilder<Bool> _ predicate: (From.TableColumns) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<Bool> _ predicate: (From.TableColumns) -> [ISO.`9075`.Fragment]
     ) -> Self {
         var update = self
         update.where.append(contentsOf: predicate(From.columns))
@@ -109,13 +109,13 @@ extension SQL.Update: SQL.Statement {
         if let tableAlias = From.tableAlias {
             query.append(" AS \(quote: tableAlias)")
         }
-        query.append("\(.newlineOrSpace)\(updates)")
+        query.append("\(.newline)\(updates)")
         if !`where`.isEmpty {
             let `where`: ISO.`9075`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
-            query.append("\(.newlineOrSpace)WHERE \(`where`)")
+            query.append("\(.newline)WHERE \(`where`)")
         }
         if !returning.isEmpty {
-            query.append("\(.newlineOrSpace)RETURNING \(returning.joined(separator: ", "))")
+            query.append("\(.newline)RETURNING \(returning.joined(separator: ", "))")
         }
         return query
     }
@@ -126,5 +126,29 @@ extension SQL.Update {
         var update = self
         update.conflictResolution = clause
         return update
+    }
+}
+
+extension SQL.Update {
+    public func returning<QueryValue: SQL.Query.Representable>(
+        _ selection: (From.TableColumns) -> SQL.Columns.Stored<From, QueryValue>
+    ) -> SQL.Update<From, QueryValue> {
+        returning(fragments: [selection(From.columns).returning])
+    }
+
+    @_disfavoredOverload
+    public func returning<each QueryValue: SQL.Query.Representable>(
+        _ selection: (From.TableColumns) -> (repeat SQL.Columns.Stored<From, each QueryValue>)
+    ) -> SQL.Update<From, (repeat each QueryValue)> {
+        let columns = selection(From.columns)
+        var fragments: [ISO.`9075`.Fragment] = []
+        for column in repeat each columns {
+            fragments.append(column.returning)
+        }
+        return returning(fragments: fragments)
+    }
+
+    public func returning(_ selection: (From.TableColumns) -> From.TableColumns) -> SQL.Update<From, From> {
+        returning(fragments: From.TableColumns.all.map(\.returning))
     }
 }

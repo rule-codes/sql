@@ -1,41 +1,34 @@
 public import ISO_9075_Foundation
 
-extension SQL.PartialSelectStatement {
+extension SQL.Query.Partial {
     public func union(
         all: Bool = false,
-        _ other: some SQL.PartialSelectStatement<QueryValue>
-    ) -> some SQL.PartialSelectStatement<QueryValue> {
+        _ other: some SQL.Query.Partial<QueryValue>
+    ) -> some SQL.Query.Partial<QueryValue> {
         CompoundSelect(lhs: self, operator: all ? .unionAll : .union, rhs: other)
     }
 
     public func intersect<F, J>(
-        _ other: some SQL.SelectStatement<QueryValue, F, J>
-    ) -> some SQL.PartialSelectStatement<QueryValue> {
+        _ other: some SQL.Query.Select<QueryValue, F, J>
+    ) -> some SQL.Query.Partial<QueryValue> {
         CompoundSelect(lhs: self, operator: .intersect, rhs: other)
     }
 
     public func except<F, J>(
-        _ other: some SQL.SelectStatement<QueryValue, F, J>
-    ) -> some SQL.PartialSelectStatement<QueryValue> {
+        _ other: some SQL.Query.Select<QueryValue, F, J>
+    ) -> some SQL.Query.Partial<QueryValue> {
         CompoundSelect(lhs: self, operator: .except, rhs: other)
     }
 }
 
-private struct CompoundSelect<QueryValue>: SQL.PartialSelectStatement {
-    struct Operator {
-        static var except: Self { Self(queryFragment: "EXCEPT") }
-        static var intersect: Self { Self(queryFragment: "INTERSECT") }
-        static var union: Self { Self(queryFragment: "UNION") }
-        static var unionAll: Self { Self(queryFragment: "UNION ALL") }
-        let queryFragment: ISO.`9075`.Fragment
-    }
+private struct CompoundSelect<QueryValue>: SQL.Query.Partial {
 
     let lhs: ISO.`9075`.Fragment
     let `operator`: ISO.`9075`.Fragment
     let rhs: ISO.`9075`.Fragment
     let hasUpsertParsingAmbiguity: Bool
 
-    init(lhs: some SQL.PartialSelectStatement, operator: Operator, rhs: some SQL.PartialSelectStatement) {
+    init(lhs: some SQL.Query.Partial, operator: Operator, rhs: some SQL.Query.Partial) {
         self.lhs = lhs.query
         self.operator = `operator`.queryFragment
         self.rhs = rhs.query
@@ -55,6 +48,19 @@ extension CompoundSelect {
     var query: ISO.`9075`.Fragment {
         guard !lhs.isEmpty else { return rhs }
         guard !rhs.isEmpty else { return lhs }
-        return "\(lhs)\(.newlineOrSpace)\(`operator`.indented())\(.newlineOrSpace)\(rhs)"
+        return "\(lhs)\(.newline)\(`operator`.indented())\(.newline)\(rhs)"
     }
+}
+
+extension CompoundSelect {
+    struct Operator {
+        let queryFragment: ISO.`9075`.Fragment
+    }
+}
+
+extension CompoundSelect.Operator {
+    fileprivate static var except: Self { Self(queryFragment: "EXCEPT") }
+    fileprivate static var intersect: Self { Self(queryFragment: "INTERSECT") }
+    fileprivate static var union: Self { Self(queryFragment: "UNION") }
+    fileprivate static var unionAll: Self { Self(queryFragment: "UNION ALL") }
 }

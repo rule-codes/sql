@@ -1,29 +1,17 @@
-import Byte
+import Byte_Test_Support
+import FIPS_180_4
 public import ISO_9075_Call_Level_Interface
+public import ISO_9075_Information_Schema
 import RFC_4122
 public import SQL
 import SQL_Macros
-import Time
+public import SQL_Migrations
+import SQL_Revision
+import Time_Test_Support
 
-public enum Laws {
-    @Table("sql_execution_laws_samples")
-    struct Sample: Equatable, Sendable {
-        let id: Int
-        var name: String
-        var ratio: Double
-        var flag: Bool
-        var note: String?
-        var bytes: [Byte]
-        var at: Time.Instant
-        var reference: IETF.RFC.`4122`.UUID
-    }
+public enum Laws {}
 
-    @Table("sql_execution_laws_tags")
-    struct Tag: Equatable, Sendable {
-        let id: Int
-        var sample: Int
-        var label: String
-    }
+extension Laws {
 
     static let schema: [ISO.`9075`.Fragment] = [
         #"CREATE TABLE "sql_execution_laws_samples" ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "ratio" DOUBLE PRECISION NOT NULL, "flag" BOOLEAN NOT NULL, "note" TEXT, "bytes" \#(ISO.9075.Keyword.binaryLargeObject) NOT NULL, "at" TIMESTAMP WITH TIME ZONE NOT NULL, "reference" UUID NOT NULL)"#,
@@ -67,12 +55,6 @@ public enum Laws {
         }
     }
 
-    @Table("sql_execution_laws_texts")
-    struct Text: Equatable, Sendable {
-        let id: Int
-        var body: String
-    }
-
     static let texts = [
         Text(id: 1, body: "50% off"),
         Text(id: 2, body: "5000 off"),
@@ -94,30 +76,6 @@ public enum Laws {
         try await database.withRollback { connection throws(ISO.`9075`.Error) in try Self.violations(on: connection) }
             + Self.rollbacks(of: database)
             + Self.revisions(guarding: database)
-    }
-
-    struct Refusal: SQL.TransactionError, Equatable {
-        var statement: ISO.`9075`.Error?
-
-        init(statement: ISO.`9075`.Error?) {
-            self.statement = statement
-        }
-
-        init(_ error: ISO.`9075`.Error) {
-            self.statement = error
-        }
-    }
-
-    struct Inserting: SQL.Transaction {
-        let failing: Bool
-
-        func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Refusal) {
-            try Refusal.database { () throws(ISO.`9075`.Error) in
-                _ = try connection.execute(#"INSERT INTO "sql_execution_laws_rollbacks" ("id") VALUES (1)"#)
-                if failing { _ = try connection.execute(#"SELECT "missing" FROM "sql_execution_laws_rollbacks""#) }
-            }
-            throw Refusal(statement: nil)
-        }
     }
 
     static func rollbacks(of database: some ISO.`9075`.Database) async throws(ISO.`9075`.Error) -> [Violation] {
@@ -242,35 +200,165 @@ public enum Laws {
         return violations
     }
 
-    struct Pair: Equatable {
-        let name: String
-        let note: String?
+}
+
+extension Laws {
+    public static func lock(of migrator: SQL.Migrator<SQL.Recording>) async throws(ISO.`9075`.Error) -> String {
+        var lines: [String] = []
+        for migration in migrator.migrations {
+            let database = SQL.Recording()
+            try await database.write { (connection: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in
+                try migration.up(connection)
+            }
+            let text = database.executed.map { "\($0.sql)\n\($0.values)" }.joined(separator: "\n")
+            lines.append("\(migration.name) \(NIST.FIPS.`180`.`4`.SHA256.digest([Byte](utf8: text)).hex)")
+        }
+        return lines.joined(separator: "\n") + "\n"
     }
 
-    struct Typed: Equatable {
-        let bytes: [Byte]
-        let at: Time.Instant
-        let reference: IETF.RFC.`4122`.UUID
-    }
-
-    struct Joined: Equatable {
-        let sample: Int
-        let tag: String
+    public static func violations(of migrator: SQL.Migrator<SQL.Recording>, locked: String) async throws(ISO.`9075`.Error) -> [Violation] {
+        let collector = Collector()
+        let now = try await lock(of: migrator).split(separator: "\n").map(String.init)
+        let before = locked.split(separator: "\n").map(String.init)
+        for (index, line) in now.enumerated() {
+            if index < before.count {
+                collector.expect("a migration does not change once it is locked", line, before[index])
+            } else {
+                collector.record("every migration is locked", expected: line, actual: "no line")
+            }
+        }
+        for line in before.dropFirst(now.count) {
+            collector.record("every locked migration still runs", expected: line, actual: "no migration")
+        }
+        return collector.violations
     }
 }
 
 extension Laws {
-    public struct Violation: Hashable, Sendable, CustomStringConvertible {
-        public let law: String
-        public let expected: String
-        public let actual: String
+    public static func violations(of schema: ISO.`9075`.Schema, snapshot: String, ignoring ignored: Set<String> = []) -> [Violation] {
+        let collector = Collector()
+        let kept = ISO.`9075`.Schema(tables: schema.tables.filter { !ignored.contains($0.name) })
+        collector.expect("a fresh database holds the committed schema", kept.description, snapshot)
+        return collector.violations
+    }
+}
 
-        public init(law: String, expected: String, actual: String) {
-            self.law = law
-            self.expected = expected
-            self.actual = actual
+extension Laws {
+    public static let describing: [ISO.`9075`.Fragment] = [
+        #"CREATE TABLE "sql_schema_laws_b" ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "note" TEXT, "count" BIGINT NOT NULL, "ratio" DOUBLE PRECISION, "flag" BOOLEAN NOT NULL, "bytes" \#(ISO.`9075`.Keyword.binaryLargeObject), "at" TIMESTAMP WITH TIME ZONE NOT NULL, "reference" UUID, "amount" NUMERIC, "document" JSON)"#,
+        #"CREATE TABLE "sql_schema_laws_a" ("only" TEXT)"#,
+    ]
+
+    public static let described = """
+        TABLE "sql_schema_laws_a"
+          "only" TEXT
+        TABLE "sql_schema_laws_b"
+          "id" INT NOT NULL
+          "name" TEXT NOT NULL
+          "note" TEXT
+          "count" INT NOT NULL
+          "ratio" DOUBLE
+          "flag" BOOL NOT NULL
+          "bytes" BLOB
+          "at" TIMESTAMP NOT NULL
+          "reference" UUID
+          "amount" DECIMAL
+          "document" JSON
+
+        """
+}
+
+extension Laws {
+    static let revision = SQL.Revision(table: ISO.`9075`.Identifier("sql_revision_laws_revision"))
+
+    static let counter: ISO.`9075`.Identifier = ISO.`9075`.Identifier("sql_revision_laws_counter")
+
+    static func count(
+        _ table: ISO.`9075`.Identifier,
+        in connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
+    ) throws(ISO.`9075`.Error) -> Int {
+        let values = try connection.fetchAll("SELECT \(quote: "value") FROM \(table)") { row throws(ISO.`9075`.Error) -> Int in
+            switch try row.value(at: 0) {
+            case .int(let value): Int(value)
+            case let value: throw .decoding("a count, not \(value)")
+            }
+        }
+        return values.first ?? -1
+    }
+
+    static func revisions<Database: ISO.`9075`.Database>(guarding database: Database) async -> [Violation] {
+        do throws(ISO.`9075`.Error) {
+            return try await revisions(of: database)
+        } catch {
+            // swift-linter:disable:next try optional
+            // REASON: best-effort cleanup after a failed run; the run's own error is the one reported.
+            _ = try? await database.execute("DROP TABLE IF EXISTS \(counter)")
+            // swift-linter:disable:next try optional
+            // REASON: best-effort cleanup after a failed run; the run's own error is the one reported.
+            _ = try? await database.execute("DROP TABLE IF EXISTS \(revision.table)")
+            return [Violation(law: "the revision laws run to the end", expected: "no error", actual: "\(error)")]
+        }
+    }
+
+    static func revisions<Database: ISO.`9075`.Database>(of database: Database) async throws(ISO.`9075`.Error) -> [Violation] {
+        let collector = Collector()
+        let revision = Self.revision
+        let counter = Self.counter
+        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+            try revision.create(in: connection)
+            _ = try connection.execute("CREATE TABLE \(counter) (\(quote: "value") BIGINT NOT NULL)")
+            _ = try connection.execute("INSERT INTO \(counter) (\(quote: "value")) VALUES (0)")
+        }
+        func number() async throws(ISO.`9075`.Error) -> Int {
+            try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> Int in try revision.number(in: connection) }
         }
 
-        public var description: String { "\(law): expected \(expected), found \(actual)" }
+        collector.expect("a new revision table is at revision 0", try await number(), 0)
+        try await database.write(Increment(), moving: revision)
+        collector.expect("a write that moves the revision moves it by one", try await number(), 1)
+        try await database.write(Increment(), holding: revision)
+        collector.expect("a write that holds the revision leaves it", try await number(), 1)
+        do throws(Refusal) {
+            try await database.write(Failing(), moving: revision)
+            collector.record("a failing write fails", expected: "its error", actual: "a commit")
+        } catch {}
+        collector.expect("a write that fails leaves the revision where it was", try await number(), 1)
+
+        let writers = 8
+        let before = try await database.read(Counted())
+        let refused = await withTaskGroup(of: Bool.self) { group in
+            for _ in 0..<writers {
+                group.addTask {
+                    do throws(ISO.`9075`.Error) {
+                        try await database.write(Increment(), holding: revision)
+                        return false
+                    } catch {
+                        return true
+                    }
+                }
+            }
+            return await group.reduce(0) { $1 ? $0 + 1 : $0 }
+        }
+        collector.expect("writers that hold the revision all commit", refused, 0)
+        collector.expect("writers that hold the revision queue, so none loses another's change", try await database.read(Counted()), before + writers)
+
+        let memo = SQL.Revision.Memo<String>(revision: revision)
+        let first = try await memo.value(of: Counted(), for: "counter", in: database)
+        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+            _ = try connection.execute("UPDATE \(counter) SET \(quote: "value") = \(ISO.`9075`.Value.int(-5))")
+        }
+        collector.expect("a read at an unmoved revision is answered from the memo", try await memo.value(of: Counted(), for: "counter", in: database), first)
+        let pin = SQL.Revision.Pin()
+        let pinned = try await memo.value(of: Counted(), for: "counter", in: database, pinned: pin)
+        try await database.write(Increment(), moving: revision)
+        collector.expect("a read after a write that moved the revision is read again", try await memo.value(of: Counted(), for: "counter", in: database), -4)
+        collector.expect("a pinned pass of reads keeps the revision it read first", pin.number, try await number() - 1)
+        collector.expect("a pinned pass of reads read the value of its revision", pinned, first)
+
+        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+            _ = try connection.execute("DROP TABLE \(counter)")
+            _ = try connection.execute("DROP TABLE \(revision.table)")
+        }
+        return collector.violations
     }
 }

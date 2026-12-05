@@ -2,8 +2,10 @@ import SwiftCompilerPlugin
 import SwiftSyntaxMacros
 
 @main
-struct SQLPlugin: CompilerPlugin {
-    let providingMacros: [any Macro.Type] =
+package struct SQLPlugin: CompilerPlugin {
+    package init() {}
+
+    package let providingMacros: [any Macro.Type] =
         [
             BindMacro.self,
             ColumnCheckFailMacro.self,

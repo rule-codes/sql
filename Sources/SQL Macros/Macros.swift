@@ -4,18 +4,18 @@ public import SQL
 @attached(
     extension,
     conformances: SQL.Table,
-    SQL.PartialSelectStatement,
+    SQL.Query.Partial,
     _SelectSource,
-    SQL.PrimaryKeyedTable,
+    SQL.Keyed.Table,
     names: named(init(_:)),
     named(init(decoder:))
 )
 @attached(
     member,
     conformances: SQL.Table,
-    SQL.PartialSelectStatement,
+    SQL.Query.Partial,
     _SelectSource,
-    SQL.PrimaryKeyedTable,
+    SQL.Keyed.Table,
     names: named(_$ColumnTypes),
     arbitrary,
     named(_$ColumnWitness),
@@ -47,9 +47,9 @@ public macro Table(
     extension,
     conformances: _Selection,
     SQL.Table,
-    SQL.PartialSelectStatement,
+    SQL.Query.Partial,
     _SelectSource,
-    SQL.PrimaryKeyedTable,
+    SQL.Keyed.Table,
     names: named(init(_:)),
     named(init(decoder:))
 )
@@ -57,9 +57,9 @@ public macro Table(
     member,
     conformances: _Selection,
     SQL.Table,
-    SQL.PartialSelectStatement,
+    SQL.Query.Partial,
     _SelectSource,
-    SQL.PrimaryKeyedTable,
+    SQL.Keyed.Table,
     names: named(_$ColumnTypes),
     arbitrary,
     named(_$ColumnWitness),
@@ -89,7 +89,7 @@ public macro Selection(
 @attached(peer)
 public macro Column(
     _ name: String = "",
-    generated: SQL.GeneratedColumnStorage? = nil,
+    generated: SQL.Columns.Storage? = nil,
     primaryKey: Bool = false,
     lazyInitializable: Bool? = nil
 ) =
@@ -99,10 +99,10 @@ public macro Column(
     )
 
 @attached(peer)
-public macro Column<Representation: SQL.QueryRepresentable>(
+public macro Column<Representation: SQL.Query.Representable>(
     _ name: String = "",
     as representableType: Representation.Type,
-    generated: SQL.GeneratedColumnStorage? = nil,
+    generated: SQL.Columns.Storage? = nil,
     primaryKey: Bool = false,
     lazyInitializable: Bool? = nil
 ) =
@@ -119,10 +119,10 @@ public macro Ephemeral() =
     )
 
 @freestanding(expression)
-public macro bind<QueryValue: SQL.QueryBindable>(
+public macro bind<QueryValue: SQL.Query.Bindable>(
     _ queryValue: QueryValue.QueryOutput,
     as queryValueType: QueryValue.Type = QueryValue.self
-) -> SQL.BindQueryExpression<QueryValue> =
+) -> SQL.Query.Binding<QueryValue> =
     #externalMacro(module: "SQL_Macros_Implementation", type: "BindMacro")
 
 @freestanding(expression)
@@ -159,8 +159,8 @@ public macro _ColumnDefault() =
 )
 @attached(
     extension,
-    conformances: SQL.TableDraft,
-    SQL.PartialSelectStatement,
+    conformances: SQL.Draft,
+    SQL.Query.Partial,
     names: named(init(_:)),
     named(init(decoder:))
 )
@@ -179,12 +179,12 @@ public macro ColumnCheck<T: Codable>(_ type: T.Type) =
 
 @_documentation(visibility: private)
 @attached(peer)
-public macro ColumnCheck<T: SQL.QueryBindable>(_ type: T.Type) =
+public macro ColumnCheck<T: SQL.Query.Bindable>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
 
 @_documentation(visibility: private)
 @attached(peer)
-public macro ColumnCheck<T: SQL.QueryBindable & Codable>(_ type: T.Type) =
+public macro ColumnCheck<T: SQL.Query.Bindable & Codable>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
 
 @_documentation(visibility: private)
@@ -204,7 +204,7 @@ public macro ColumnCheck<T>(_ value: T) =
 
 @_documentation(visibility: private)
 @attached(peer)
-public macro ColumnCheck<T: SQL.QueryBindable>(_ value: T) =
+public macro ColumnCheck<T: SQL.Query.Bindable>(_ value: T) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
 
 @_documentation(visibility: private)
@@ -216,65 +216,65 @@ public macro ColumnCheck<T: SQL.Table>(_ value: T) =
 @attached(peer)
 public macro ColumnCheck<T: RawRepresentable>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailRawRepresentableMacro")
-where T.RawValue: SQL.QueryBindable
+where T.RawValue: SQL.Query.Bindable
 
 @_documentation(visibility: private)
 @attached(peer)
 public macro ColumnCheck<T: RawRepresentable & Codable>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailRawRepresentableMacro")
-where T.RawValue: SQL.QueryBindable
+where T.RawValue: SQL.Query.Bindable
 
 @_documentation(visibility: private)
 @attached(peer)
-public macro ColumnCheck<T: SQL.QueryBindable & RawRepresentable>(_ type: T.Type) =
+public macro ColumnCheck<T: SQL.Query.Bindable & RawRepresentable>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
-where T.RawValue: SQL.QueryBindable
+where T.RawValue: SQL.Query.Bindable
 
 @_documentation(visibility: private)
 @attached(peer)
-public macro ColumnCheck<T: SQL.QueryBindable & RawRepresentable & Codable>(_ type: T.Type) =
+public macro ColumnCheck<T: SQL.Query.Bindable & RawRepresentable & Codable>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
-where T.RawValue: SQL.QueryBindable
+where T.RawValue: SQL.Query.Bindable
 
 @_documentation(visibility: private)
 @attached(peer)
 public macro ColumnCheck<T: SQL::_OptionalProtocol>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailRawRepresentableMacro")
-where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.QueryBindable
+where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.Query.Bindable
 
 @_documentation(visibility: private)
 @attached(peer)
 public macro ColumnCheck<T: SQL::_OptionalProtocol & Codable>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailRawRepresentableMacro")
-where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.QueryBindable
+where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.Query.Bindable
 
 @_documentation(visibility: private)
 @attached(peer)
-public macro ColumnCheck<T: SQL::_OptionalProtocol & SQL.QueryBindable>(
+public macro ColumnCheck<T: SQL::_OptionalProtocol & SQL.Query.Bindable>(
     _ type: T.Type
 ) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
-where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.QueryBindable
+where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.Query.Bindable
 
 @_documentation(visibility: private)
 @attached(peer)
-public macro ColumnCheck<T: SQL::_OptionalProtocol & SQL.QueryBindable & Codable>(
+public macro ColumnCheck<T: SQL::_OptionalProtocol & SQL.Query.Bindable & Codable>(
     _ type: T.Type
 ) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
-where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.QueryBindable
+where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.Query.Bindable
 
 @_documentation(visibility: private)
 @attached(peer)
 public macro ColumnCheck<T: RawRepresentable>(_ value: T) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailRawRepresentableMacro")
-where T.RawValue: SQL.QueryBindable
+where T.RawValue: SQL.Query.Bindable
 
 @_documentation(visibility: private)
 @attached(peer)
-public macro ColumnCheck<T: SQL.QueryBindable & RawRepresentable>(_ value: T) =
+public macro ColumnCheck<T: SQL.Query.Bindable & RawRepresentable>(_ value: T) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
-where T.RawValue: SQL.QueryBindable
+where T.RawValue: SQL.Query.Bindable
 
 @_documentation(visibility: private)
 @attached(peer)

@@ -54,42 +54,42 @@ extension `SQL Macros Tests` {
                   @SQL_Macros::ColumnCheck(Int.self)
                   let id: Int
 
-                  public nonisolated struct TableColumns: SQL::SQL.TableDefinition, SQL::SQL.PrimaryKeyedTableDefinition {
+                  public nonisolated struct TableColumns: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     public typealias QueryValue = Reminder
                     public typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_PrimaryKeyDefault public var primaryKey = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @_optimize(none)
-                    public static var allColumns: [SQL::SQL.Column<QueryValue>] {
-                      var allColumns: [SQL::SQL.Column<QueryValue>] = []
-                      allColumns.append(contentsOf: QueryValue.columns.id._columns)
-                      return allColumns
+                    public static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.id._columns)
+                      return all
                     }
                     @_optimize(none)
-                    public static var writableColumns: [SQL::SQL.Column<QueryValue>] {
-                      var writableColumns: [SQL::SQL.Column<QueryValue>] = []
-                      writableColumns.append(contentsOf: QueryValue.columns.id._writableColumns)
-                      return writableColumns
+                    public static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                      return writable
                     }
                     public var queryFragment: ISO.`9075`.Fragment {
                       "\(self.id)"
                     }
                   }
 
-                  public nonisolated struct Selection: SQL::SQL.TableExpression {
+                  public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let allColumns: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.Fragment]
                     public init(
-                      id: some SQL::SQL.QueryExpression<Int>
+                      id: some SQL::SQL.Query.Expression<Int>
                     ) {
-                      var allColumns: [ISO.`9075`.Fragment] = []
-                      allColumns.append(contentsOf: id._allFragments)
-                      self.allColumns = allColumns
+                      var all: [ISO.`9075`.Fragment] = []
+                      all.append(contentsOf: id._allFragments)
+                      self.all = all
                     }
                   }
 
                   @_Draft(Reminder.self)
-                  struct Draft: SQL::SQL.TableDraft, SQL::SQL.PartialSelectStatement {
+                  struct Draft: SQL::SQL.Draft, SQL::SQL.Query.Partial {
                     public typealias SourceTable = Reminder
                     var id: Int?
                   }
@@ -98,8 +98,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: TableColumns {
-                    TableColumns()
+                  public nonisolated static var columns: Self.TableColumns {
+                    Self.TableColumns()
                   }
 
                   public nonisolated static var _columnWidth: Swift.Int {
@@ -113,11 +113,11 @@ extension `SQL Macros Tests` {
                   }
                 }
 
-                nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.PrimaryKeyedTable, SQL::SQL.PartialSelectStatement, SQL::_SelectSource {
-                  public nonisolated init(decoder: inout some SQL::SQL.QueryDecoder & ~Escapable) throws(SQL::SQL.QueryDecodingError) {
+                nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.Keyed.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
+                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
                     let id = try decoder.decode(Self.columns.id)
                     guard let id else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     self.id = id
                   }
@@ -159,7 +159,7 @@ extension `SQL Macros Tests` {
                   public var isOverdue: Bool { false }
                   public static let limit = 10
 
-                  public nonisolated struct TableColumns: SQL::SQL.TableDefinition, SQL::SQL.PrimaryKeyedTableDefinition {
+                  public nonisolated struct TableColumns: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     public typealias QueryValue = Reminder
                     public typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
@@ -170,56 +170,56 @@ extension `SQL Macros Tests` {
                     @SQL_Macros::_ColumnDefinition public var priority = SQL::_TableColumn<QueryValue, Optional<Int>>.for("priority", keyPath: \QueryValue.priority, default: nil)
                     @SQL_Macros::_ColumnDefinition public var isCompleted = SQL::_TableColumn<QueryValue, Swift.Bool>.for("isCompleted", keyPath: \QueryValue.isCompleted, default: false)
                     @_optimize(none)
-                    public static var allColumns: [SQL::SQL.Column<QueryValue>] {
-                      var allColumns: [SQL::SQL.Column<QueryValue>] = []
-                      allColumns.append(contentsOf: QueryValue.columns.id._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.listID._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.title._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.notes._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.priority._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.isCompleted._columns)
-                      return allColumns
+                    public static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.id._columns)
+                      all.append(contentsOf: QueryValue.columns.listID._columns)
+                      all.append(contentsOf: QueryValue.columns.title._columns)
+                      all.append(contentsOf: QueryValue.columns.notes._columns)
+                      all.append(contentsOf: QueryValue.columns.priority._columns)
+                      all.append(contentsOf: QueryValue.columns.isCompleted._columns)
+                      return all
                     }
                     @_optimize(none)
-                    public static var writableColumns: [SQL::SQL.Column<QueryValue>] {
-                      var writableColumns: [SQL::SQL.Column<QueryValue>] = []
-                      writableColumns.append(contentsOf: QueryValue.columns.id._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.listID._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.title._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.notes._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.priority._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.isCompleted._writableColumns)
-                      return writableColumns
+                    public static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.listID._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.title._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.notes._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.priority._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.isCompleted._writableColumns)
+                      return writable
                     }
                     public var queryFragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.listID), \(self.title), \(self.notes), \(self.priority), \(self.isCompleted)"
                     }
                   }
 
-                  public nonisolated struct Selection: SQL::SQL.TableExpression {
+                  public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let allColumns: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.Fragment]
                     public init(
-                      id: some SQL::SQL.QueryExpression<Int>,
-                      listID: some SQL::SQL.QueryExpression<Int>,
-                      title: some SQL::SQL.QueryExpression<String> = String(queryOutput: "Untitled"),
-                      notes: some SQL::SQL.QueryExpression<String?> = Optional<String>(queryOutput: nil),
-                      priority: some SQL::SQL.QueryExpression<Optional<Int>> = Optional<Int>(queryOutput: nil),
-                      isCompleted: some SQL::SQL.QueryExpression<Swift.Bool> = Swift.Bool(queryOutput: false)
+                      id: some SQL::SQL.Query.Expression<Int>,
+                      listID: some SQL::SQL.Query.Expression<Int>,
+                      title: some SQL::SQL.Query.Expression<String> = String(queryOutput: "Untitled"),
+                      notes: some SQL::SQL.Query.Expression<String?> = Optional<String>(queryOutput: nil),
+                      priority: some SQL::SQL.Query.Expression<Optional<Int>> = Optional<Int>(queryOutput: nil),
+                      isCompleted: some SQL::SQL.Query.Expression<Swift.Bool> = Swift.Bool(queryOutput: false)
                     ) {
-                      var allColumns: [ISO.`9075`.Fragment] = []
-                      allColumns.append(contentsOf: id._allFragments)
-                      allColumns.append(contentsOf: listID._allFragments)
-                      allColumns.append(contentsOf: title._allFragments)
-                      allColumns.append(contentsOf: notes._allFragments)
-                      allColumns.append(contentsOf: priority._allFragments)
-                      allColumns.append(contentsOf: isCompleted._allFragments)
-                      self.allColumns = allColumns
+                      var all: [ISO.`9075`.Fragment] = []
+                      all.append(contentsOf: id._allFragments)
+                      all.append(contentsOf: listID._allFragments)
+                      all.append(contentsOf: title._allFragments)
+                      all.append(contentsOf: notes._allFragments)
+                      all.append(contentsOf: priority._allFragments)
+                      all.append(contentsOf: isCompleted._allFragments)
+                      self.all = all
                     }
                   }
 
                   @_Draft(Reminder.self)
-                  public struct Draft: SQL::SQL.TableDraft, SQL::SQL.PartialSelectStatement {
+                  public struct Draft: SQL::SQL.Draft, SQL::SQL.Query.Partial {
                     public typealias SourceTable = Reminder
                     public var id: Int?
                     public let listID: Int
@@ -248,8 +248,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: TableColumns {
-                    TableColumns()
+                  public nonisolated static var columns: Self.TableColumns {
+                    Self.TableColumns()
                   }
 
                   public nonisolated static var _columnWidth: Swift.Int {
@@ -268,8 +268,8 @@ extension `SQL Macros Tests` {
                   }
                 }
 
-                nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.PrimaryKeyedTable, SQL::SQL.PartialSelectStatement, SQL::_SelectSource {
-                  public nonisolated init(decoder: inout some SQL::SQL.QueryDecoder & ~Escapable) throws(SQL::SQL.QueryDecodingError) {
+                nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.Keyed.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
+                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
                     let id = try decoder.decode(Self.columns.id)
                     let listID = try decoder.decode(Self.columns.listID)
                     let title = try decoder.decode(Self.columns.title)
@@ -277,16 +277,16 @@ extension `SQL Macros Tests` {
                     self.priority = try decoder.decode(Self.columns.priority)
                     let isCompleted = try decoder.decode(Self.columns.isCompleted)
                     guard let id else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     guard let listID else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     guard let title else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     guard let isCompleted else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     self.id = id
                     self.listID = listID
@@ -318,7 +318,7 @@ extension `SQL Macros Tests` {
                   @SQL_Macros::ColumnCheck(String?.self)
                   var notes: String?
 
-                  public nonisolated struct TableColumns: SQL::SQL.TableDefinition, SQL::SQL.PrimaryKeyedTableDefinition {
+                  public nonisolated struct TableColumns: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     public typealias QueryValue = Reminder
                     public typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
@@ -326,44 +326,44 @@ extension `SQL Macros Tests` {
                     @SQL_Macros::_ColumnDefinition public var title = SQL::_TableColumn<QueryValue, Swift.String>.for("title", keyPath: \QueryValue.title, default: "")
                     @SQL_Macros::_ColumnDefinition public var notes = SQL::_TableColumn<QueryValue, String?>.for("notes", keyPath: \QueryValue.notes, default: nil)
                     @_optimize(none)
-                    public static var allColumns: [SQL::SQL.Column<QueryValue>] {
-                      var allColumns: [SQL::SQL.Column<QueryValue>] = []
-                      allColumns.append(contentsOf: QueryValue.columns.id._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.title._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.notes._columns)
-                      return allColumns
+                    public static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.id._columns)
+                      all.append(contentsOf: QueryValue.columns.title._columns)
+                      all.append(contentsOf: QueryValue.columns.notes._columns)
+                      return all
                     }
                     @_optimize(none)
-                    public static var writableColumns: [SQL::SQL.Column<QueryValue>] {
-                      var writableColumns: [SQL::SQL.Column<QueryValue>] = []
-                      writableColumns.append(contentsOf: QueryValue.columns.id._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.title._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.notes._writableColumns)
-                      return writableColumns
+                    public static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.title._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.notes._writableColumns)
+                      return writable
                     }
                     public var queryFragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.title), \(self.notes)"
                     }
                   }
 
-                  public nonisolated struct Selection: SQL::SQL.TableExpression {
+                  public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let allColumns: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.Fragment]
                     public init(
-                      id: some SQL::SQL.QueryExpression<Int>,
-                      title: some SQL::SQL.QueryExpression<Swift.String> = Swift.String(queryOutput: ""),
-                      notes: some SQL::SQL.QueryExpression<String?> = Optional<String>(queryOutput: nil)
+                      id: some SQL::SQL.Query.Expression<Int>,
+                      title: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(queryOutput: ""),
+                      notes: some SQL::SQL.Query.Expression<String?> = Optional<String>(queryOutput: nil)
                     ) {
-                      var allColumns: [ISO.`9075`.Fragment] = []
-                      allColumns.append(contentsOf: id._allFragments)
-                      allColumns.append(contentsOf: title._allFragments)
-                      allColumns.append(contentsOf: notes._allFragments)
-                      self.allColumns = allColumns
+                      var all: [ISO.`9075`.Fragment] = []
+                      all.append(contentsOf: id._allFragments)
+                      all.append(contentsOf: title._allFragments)
+                      all.append(contentsOf: notes._allFragments)
+                      self.all = all
                     }
                   }
 
                   @_Draft(Reminder.self)
-                  struct Draft: SQL::SQL.TableDraft, SQL::SQL.PartialSelectStatement {
+                  struct Draft: SQL::SQL.Draft, SQL::SQL.Query.Partial {
                     public typealias SourceTable = Reminder
                     var id: Int?
                     var title = ""
@@ -374,8 +374,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: TableColumns {
-                    TableColumns()
+                  public nonisolated static var columns: Self.TableColumns {
+                    Self.TableColumns()
                   }
 
                   public nonisolated static var _columnWidth: Swift.Int {
@@ -391,16 +391,16 @@ extension `SQL Macros Tests` {
                   }
                 }
 
-                nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.PrimaryKeyedTable, SQL::SQL.PartialSelectStatement, SQL::_SelectSource {
-                  public nonisolated init(decoder: inout some SQL::SQL.QueryDecoder & ~Escapable) throws(SQL::SQL.QueryDecodingError) {
+                nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.Keyed.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
+                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
                     let id = try decoder.decode(Self.columns.id)
                     let title = try decoder.decode(Self.columns.title)
                     self.notes = try decoder.decode(Self.columns.notes)
                     guard let id else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     guard let title else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     self.id = id
                     self.title = title
@@ -433,7 +433,7 @@ extension `SQL Macros Tests` {
                   @SQL_Macros::ColumnCheck(Swift.Bool.self)
                   package var isActive = true
 
-                  public nonisolated struct TableColumns: SQL::SQL.TableDefinition, SQL::SQL.PrimaryKeyedTableDefinition {
+                  public nonisolated struct TableColumns: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     public typealias QueryValue = Counter
                     public typealias PrimaryKey = Swift.Int
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Swift.Int>.for("id", keyPath: \QueryValue.id, default: 1)
@@ -442,48 +442,48 @@ extension `SQL Macros Tests` {
                     @SQL_Macros::_ColumnDefinition public var ratio = SQL::_TableColumn<QueryValue, Swift.Double>.for("ratio", keyPath: \QueryValue.ratio, default: 0.5)
                     @SQL_Macros::_ColumnDefinition public var isActive = SQL::_TableColumn<QueryValue, Swift.Bool>.for("isActive", keyPath: \QueryValue.isActive, default: true)
                     @_optimize(none)
-                    public static var allColumns: [SQL::SQL.Column<QueryValue>] {
-                      var allColumns: [SQL::SQL.Column<QueryValue>] = []
-                      allColumns.append(contentsOf: QueryValue.columns.id._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.label._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.ratio._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.isActive._columns)
-                      return allColumns
+                    public static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.id._columns)
+                      all.append(contentsOf: QueryValue.columns.label._columns)
+                      all.append(contentsOf: QueryValue.columns.ratio._columns)
+                      all.append(contentsOf: QueryValue.columns.isActive._columns)
+                      return all
                     }
                     @_optimize(none)
-                    public static var writableColumns: [SQL::SQL.Column<QueryValue>] {
-                      var writableColumns: [SQL::SQL.Column<QueryValue>] = []
-                      writableColumns.append(contentsOf: QueryValue.columns.id._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.label._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.ratio._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.isActive._writableColumns)
-                      return writableColumns
+                    public static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.label._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.ratio._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.isActive._writableColumns)
+                      return writable
                     }
                     public var queryFragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.label), \(self.ratio), \(self.isActive)"
                     }
                   }
 
-                  public nonisolated struct Selection: SQL::SQL.TableExpression {
+                  public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Counter
-                    public let allColumns: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.Fragment]
                     public init(
-                      id: some SQL::SQL.QueryExpression<Swift.Int> = Swift.Int(queryOutput: 1),
-                      label: some SQL::SQL.QueryExpression<Swift.String> = Swift.String(queryOutput: "count"),
-                      ratio: some SQL::SQL.QueryExpression<Swift.Double> = Swift.Double(queryOutput: 0.5),
-                      isActive: some SQL::SQL.QueryExpression<Swift.Bool> = Swift.Bool(queryOutput: true)
+                      id: some SQL::SQL.Query.Expression<Swift.Int> = Swift.Int(queryOutput: 1),
+                      label: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(queryOutput: "count"),
+                      ratio: some SQL::SQL.Query.Expression<Swift.Double> = Swift.Double(queryOutput: 0.5),
+                      isActive: some SQL::SQL.Query.Expression<Swift.Bool> = Swift.Bool(queryOutput: true)
                     ) {
-                      var allColumns: [ISO.`9075`.Fragment] = []
-                      allColumns.append(contentsOf: id._allFragments)
-                      allColumns.append(contentsOf: label._allFragments)
-                      allColumns.append(contentsOf: ratio._allFragments)
-                      allColumns.append(contentsOf: isActive._allFragments)
-                      self.allColumns = allColumns
+                      var all: [ISO.`9075`.Fragment] = []
+                      all.append(contentsOf: id._allFragments)
+                      all.append(contentsOf: label._allFragments)
+                      all.append(contentsOf: ratio._allFragments)
+                      all.append(contentsOf: isActive._allFragments)
+                      self.all = all
                     }
                   }
 
                   @_Draft(Counter.self)
-                  package struct Draft: SQL::SQL.TableDraft, SQL::SQL.PartialSelectStatement {
+                  package struct Draft: SQL::SQL.Draft, SQL::SQL.Query.Partial {
                     public typealias SourceTable = Counter
                     package var id = Optional(1)
                     package var label = "count"
@@ -506,8 +506,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: TableColumns {
-                    TableColumns()
+                  public nonisolated static var columns: Self.TableColumns {
+                    Self.TableColumns()
                   }
 
                   public nonisolated static var _columnWidth: Swift.Int {
@@ -524,23 +524,23 @@ extension `SQL Macros Tests` {
                   }
                 }
 
-                nonisolated extension Counter: SQL::SQL.Table, SQL::SQL.PrimaryKeyedTable, SQL::SQL.PartialSelectStatement, SQL::_SelectSource {
-                  public nonisolated init(decoder: inout some SQL::SQL.QueryDecoder & ~Escapable) throws(SQL::SQL.QueryDecodingError) {
+                nonisolated extension Counter: SQL::SQL.Table, SQL::SQL.Keyed.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
+                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
                     let id = try decoder.decode(Self.columns.id)
                     let label = try decoder.decode(Self.columns.label)
                     let ratio = try decoder.decode(Self.columns.ratio)
                     let isActive = try decoder.decode(Self.columns.isActive)
                     guard let id else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     guard let label else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     guard let ratio else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     guard let isActive else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     self.id = id
                     self.label = label
@@ -581,47 +581,47 @@ extension `SQL Macros Tests` {
                     public static var titleDefault = String(repeating: "a", count: 2)
                   }
 
-                  public nonisolated struct TableColumns: SQL::SQL.TableDefinition, SQL::SQL.PrimaryKeyedTableDefinition {
+                  public nonisolated struct TableColumns: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     public typealias QueryValue = Reminder
                     public typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_PrimaryKeyDefault public var primaryKey = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_ColumnDefinition public var title = SQL::_TableColumn<QueryValue, _>.for("title", keyPath: \QueryValue.title, default: String(repeating: "a", count: 2))
                     @_optimize(none)
-                    public static var allColumns: [SQL::SQL.Column<QueryValue>] {
-                      var allColumns: [SQL::SQL.Column<QueryValue>] = []
-                      allColumns.append(contentsOf: QueryValue.columns.id._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.title._columns)
-                      return allColumns
+                    public static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.id._columns)
+                      all.append(contentsOf: QueryValue.columns.title._columns)
+                      return all
                     }
                     @_optimize(none)
-                    public static var writableColumns: [SQL::SQL.Column<QueryValue>] {
-                      var writableColumns: [SQL::SQL.Column<QueryValue>] = []
-                      writableColumns.append(contentsOf: QueryValue.columns.id._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.title._writableColumns)
-                      return writableColumns
+                    public static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.title._writableColumns)
+                      return writable
                     }
                     public var queryFragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.title)"
                     }
                   }
 
-                  public nonisolated struct Selection: SQL::SQL.TableExpression {
+                  public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let allColumns: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.Fragment]
                     public init(
-                      id: some SQL::SQL.QueryExpression<Int>,
-                      title: some SQL::SQL.QueryExpression<_$ColumnWitness.title> = _$ColumnWitness.title(queryOutput: String(repeating: "a", count: 2))
+                      id: some SQL::SQL.Query.Expression<Int>,
+                      title: some SQL::SQL.Query.Expression<_$ColumnWitness.title> = _$ColumnWitness.title(queryOutput: String(repeating: "a", count: 2))
                     ) {
-                      var allColumns: [ISO.`9075`.Fragment] = []
-                      allColumns.append(contentsOf: id._allFragments)
-                      allColumns.append(contentsOf: title._allFragments)
-                      self.allColumns = allColumns
+                      var all: [ISO.`9075`.Fragment] = []
+                      all.append(contentsOf: id._allFragments)
+                      all.append(contentsOf: title._allFragments)
+                      self.all = all
                     }
                   }
 
                   @_Draft(Reminder.self)
-                  public struct Draft: SQL::SQL.TableDraft, SQL::SQL.PartialSelectStatement {
+                  public struct Draft: SQL::SQL.Draft, SQL::SQL.Query.Partial {
                     public typealias SourceTable = Reminder
                     public var id: Int?
                     public var title = String(repeating: "a", count: 2)
@@ -631,8 +631,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: TableColumns {
-                    TableColumns()
+                  public nonisolated static var columns: Self.TableColumns {
+                    Self.TableColumns()
                   }
 
                   public nonisolated static var _columnWidth: Swift.Int {
@@ -647,15 +647,15 @@ extension `SQL Macros Tests` {
                   }
                 }
 
-                nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.PrimaryKeyedTable, SQL::SQL.PartialSelectStatement, SQL::_SelectSource {
-                  public nonisolated init(decoder: inout some SQL::SQL.QueryDecoder & ~Escapable) throws(SQL::SQL.QueryDecodingError) {
+                nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.Keyed.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
+                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
                     let id = try decoder.decode(Self.columns.id)
                     let title = try decoder.decode(Self.columns.title)
                     guard let id else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     guard let title else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     self.id = id
                     self.title = title
@@ -682,47 +682,47 @@ extension `SQL Macros Tests` {
                   @SQL_Macros::ColumnCheck(Swift.String.self)
                   var title = ""
 
-                  public nonisolated struct TableColumns: SQL::SQL.TableDefinition, SQL::SQL.PrimaryKeyedTableDefinition {
+                  public nonisolated struct TableColumns: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     public typealias QueryValue = Reminder
                     public typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_PrimaryKeyDefault public var primaryKey = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_ColumnDefinition public var title = SQL::_TableColumn<QueryValue, Swift.String>.for("title", keyPath: \QueryValue.title, default: "")
                     @_optimize(none)
-                    public static var allColumns: [SQL::SQL.Column<QueryValue>] {
-                      var allColumns: [SQL::SQL.Column<QueryValue>] = []
-                      allColumns.append(contentsOf: QueryValue.columns.id._columns)
-                      allColumns.append(contentsOf: QueryValue.columns.title._columns)
-                      return allColumns
+                    public static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.id._columns)
+                      all.append(contentsOf: QueryValue.columns.title._columns)
+                      return all
                     }
                     @_optimize(none)
-                    public static var writableColumns: [SQL::SQL.Column<QueryValue>] {
-                      var writableColumns: [SQL::SQL.Column<QueryValue>] = []
-                      writableColumns.append(contentsOf: QueryValue.columns.id._writableColumns)
-                      writableColumns.append(contentsOf: QueryValue.columns.title._writableColumns)
-                      return writableColumns
+                    public static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                      writable.append(contentsOf: QueryValue.columns.title._writableColumns)
+                      return writable
                     }
                     public var queryFragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.title)"
                     }
                   }
 
-                  public nonisolated struct Selection: SQL::SQL.TableExpression {
+                  public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let allColumns: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.Fragment]
                     public init(
-                      id: some SQL::SQL.QueryExpression<Int>,
-                      title: some SQL::SQL.QueryExpression<Swift.String> = Swift.String(queryOutput: "")
+                      id: some SQL::SQL.Query.Expression<Int>,
+                      title: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(queryOutput: "")
                     ) {
-                      var allColumns: [ISO.`9075`.Fragment] = []
-                      allColumns.append(contentsOf: id._allFragments)
-                      allColumns.append(contentsOf: title._allFragments)
-                      self.allColumns = allColumns
+                      var all: [ISO.`9075`.Fragment] = []
+                      all.append(contentsOf: id._allFragments)
+                      all.append(contentsOf: title._allFragments)
+                      self.all = all
                     }
                   }
 
                   @_Draft(Reminder.self)
-                  public struct Draft: SQL::SQL.TableDraft, SQL::SQL.PartialSelectStatement {
+                  public struct Draft: SQL::SQL.Draft, SQL::SQL.Query.Partial {
                     public typealias SourceTable = Reminder
                     public var id: Int?
                     var title = ""
@@ -732,8 +732,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: TableColumns {
-                    TableColumns()
+                  public nonisolated static var columns: Self.TableColumns {
+                    Self.TableColumns()
                   }
 
                   public nonisolated static var _columnWidth: Swift.Int {
@@ -748,15 +748,15 @@ extension `SQL Macros Tests` {
                   }
                 }
 
-                nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.PrimaryKeyedTable, SQL::SQL.PartialSelectStatement, SQL::_SelectSource {
-                  public nonisolated init(decoder: inout some SQL::SQL.QueryDecoder & ~Escapable) throws(SQL::SQL.QueryDecodingError) {
+                nonisolated extension Reminder: SQL::SQL.Table, SQL::SQL.Keyed.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
+                  public nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
                     let id = try decoder.decode(Self.columns.id)
                     let title = try decoder.decode(Self.columns.title)
                     guard let id else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     guard let title else {
-                      throw SQL::SQL.QueryDecodingError.missingRequiredColumn
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
                     }
                     self.id = id
                     self.title = title

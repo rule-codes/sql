@@ -1,7 +1,9 @@
-public import SwiftSyntax
+import SwiftSyntax
 public import SwiftSyntaxMacros
 
-public enum EphemeralMacro: PeerMacro {
+package enum EphemeralMacro {}
+
+extension EphemeralMacro: PeerMacro {
     public static func expansion<D: DeclSyntaxProtocol, C: MacroExpansionContext>(
         of node: AttributeSyntax,
         providingPeersOf declaration: D,

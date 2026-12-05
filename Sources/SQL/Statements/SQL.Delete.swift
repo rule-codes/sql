@@ -8,7 +8,7 @@ extension SQL.Table {
     }
 }
 
-extension SQL.PrimaryKeyedTable {
+extension SQL.Keyed.Table {
     public static func delete(_ row: Self) -> SQL.DeleteOf<Self> {
         delete()
             .where {
@@ -31,7 +31,7 @@ extension SQL.Delete {
     }
 
     public func `where`(
-        _ keyPath: KeyPath<From.TableColumns, some SQL.QueryExpression<some _OptionalPromotable<Bool?>>>
+        _ keyPath: KeyPath<From.TableColumns, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
     ) -> Self {
         var update = self
         update.where.append(From.columns[keyPath: keyPath].queryFragment)
@@ -40,7 +40,7 @@ extension SQL.Delete {
 
     @_disfavoredOverload
     public func `where`(
-        _ predicate: (From.TableColumns) -> some SQL.QueryExpression<some _OptionalPromotable<Bool?>>
+        _ predicate: (From.TableColumns) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> Self {
         var update = self
         update.where.append(predicate(From.columns).queryFragment)
@@ -48,7 +48,7 @@ extension SQL.Delete {
     }
 
     public func `where`(
-        @SQL.QueryFragmentBuilder<Bool> _ predicate: (From.TableColumns) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<Bool> _ predicate: (From.TableColumns) -> [ISO.`9075`.Fragment]
     ) -> Self {
         var update = self
         update.where.append(contentsOf: predicate(From.columns))
@@ -75,11 +75,35 @@ extension SQL.Delete: SQL.Statement {
         }
         if !`where`.isEmpty {
             let `where`: ISO.`9075`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
-            query.append("\(.newlineOrSpace)WHERE \(`where`)")
+            query.append("\(.newline)WHERE \(`where`)")
         }
         if !returning.isEmpty {
-            query.append("\(.newlineOrSpace)RETURNING \(returning.joined(separator: ", "))")
+            query.append("\(.newline)RETURNING \(returning.joined(separator: ", "))")
         }
         return query
+    }
+}
+
+extension SQL.Delete {
+    public func returning<QueryValue: SQL.Query.Representable>(
+        _ selection: (From.TableColumns) -> SQL.Columns.Stored<From, QueryValue>
+    ) -> SQL.Delete<From, QueryValue> {
+        returning(fragments: [selection(From.columns).returning])
+    }
+
+    @_disfavoredOverload
+    public func returning<each QueryValue: SQL.Query.Representable>(
+        _ selection: (From.TableColumns) -> (repeat SQL.Columns.Stored<From, each QueryValue>)
+    ) -> SQL.Delete<From, (repeat each QueryValue)> {
+        let columns = selection(From.columns)
+        var fragments: [ISO.`9075`.Fragment] = []
+        for column in repeat each columns {
+            fragments.append(column.returning)
+        }
+        return returning(fragments: fragments)
+    }
+
+    public func returning(_ selection: (From.TableColumns) -> From.TableColumns) -> SQL.Delete<From, From> {
+        returning(fragments: From.TableColumns.all.map(\.returning))
     }
 }

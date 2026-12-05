@@ -57,12 +57,12 @@ extension `SQL Tests` {
         }
 
         @Test func `not in an empty list is true`() throws {
-            let rendering = try Numbered().render(Reminder.where { $0.id.notIn([Int]()) }.select(\.title).query)
+            let rendering = try Numbered().render(Reminder.where { $0.id.not(in: [Int]()) }.select(\.title).query)
             #expect(rendering.sql.hasSuffix("WHERE ((1 = 1))"))
         }
 
         @Test func `not in binds each element`() throws {
-            let rendering = try Numbered().render(Reminder.where { $0.title.notIn(["a"]) }.select(\.id).query)
+            let rendering = try Numbered().render(Reminder.where { $0.title.not(in: ["a"]) }.select(\.id).query)
             #expect(rendering.sql.hasSuffix(#"WHERE (("reminder"."title") NOT IN (($1)))"#))
         }
     }

@@ -24,15 +24,15 @@ extension SQL.Updates {
     }
 
     public subscript<Value>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.TableColumn<Base, Value>>
-    ) -> any SQL.QueryExpression<Value> {
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Stored<Base, Value>>
+    ) -> any SQL.Query.Expression<Value> {
         get { Base.columns[keyPath: keyPath] }
         set { updates.append((Base.columns[keyPath: keyPath].name, newValue.queryFragment)) }
     }
 
     @_disfavoredOverload
     public subscript<Value>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.TableColumn<Base, Value>>
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Stored<Base, Value>>
     ) -> SQL.Expression<Value> {
         get { SQL.Expression(Base.columns[keyPath: keyPath]) }
         set { updates.append((Base.columns[keyPath: keyPath].name, newValue.queryFragment)) }
@@ -46,30 +46,30 @@ extension SQL.Updates {
             Use '#bind' to explicitly wrap this value in a query expression: '$0.column = #bind(value)'
             """
     )
-    public subscript<Value: SQL.QueryExpression>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.TableColumn<Base, Value>>
+    public subscript<Value: SQL.Query.Expression>(
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Stored<Base, Value>>
     ) -> Value.QueryOutput {
         get { fatalError("An update only writes this column; it never reads it.") }
         set {}
     }
 
     public subscript<Value: SQL.Table>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.ColumnGroup<Base, Value>>
-    ) -> SQL.UpdatesGroup<Base, Value> {
-        get { SQL.UpdatesGroup(group: Base.columns[keyPath: keyPath]) }
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Group<Base, Value>>
+    ) -> SQL.Updates<Base>.Group<Value> {
+        get { SQL.Updates<Base>.Group(group: Base.columns[keyPath: keyPath]) }
         set { updates.append(contentsOf: newValue.updates) }
     }
 
     public subscript<Value>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.OptionalColumnGroup<Base, Value>>
-    ) -> SQL.UpdatesGroup<Base, Value?> {
-        get { SQL.UpdatesGroup<Base, Value?>(group: Base.columns[keyPath: keyPath].base) }
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Nullable<Base, Value>>
+    ) -> SQL.Updates<Base>.Group<Value?> {
+        get { SQL.Updates<Base>.Group<Value?>(group: Base.columns[keyPath: keyPath].base) }
         set { updates.append(contentsOf: newValue.updates) }
     }
 
     @_disfavoredOverload
     public subscript<Value>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.OptionalColumnGroup<Base, Value>>
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Nullable<Base, Value>>
     ) -> Value.QueryOutput? {
         @available(
             *,
@@ -82,14 +82,14 @@ extension SQL.Updates {
         set {
             let row = Value?(queryOutput: newValue)
             updates.append(
-                contentsOf: Value?.TableColumns.writableColumns.map { ($0.name, $0.render(row)) }
+                contentsOf: Value?.TableColumns.writable.map { ($0.name, $0.render(row)) }
             )
         }
     }
 
     @_disfavoredOverload
-    public subscript<Value: SQL.QueryExpression>(
-        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.ColumnGroup<Base, Value>>
+    public subscript<Value: SQL.Query.Expression>(
+        dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Group<Base, Value>>
     ) -> Value.QueryOutput {
         @available(
             *,
@@ -102,13 +102,13 @@ extension SQL.Updates {
         set {
             let row = Value(queryOutput: newValue)
             updates.append(
-                contentsOf: Value.TableColumns.writableColumns.map { ($0.name, $0.render(row)) }
+                contentsOf: Value.TableColumns.writable.map { ($0.name, $0.render(row)) }
             )
         }
     }
 }
 
-extension SQL.Updates: SQL.QueryExpression {
+extension SQL.Updates: SQL.Query.Expression {
     public typealias QueryValue = Never
 
     public var queryFragment: ISO.`9075`.Fragment {

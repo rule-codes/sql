@@ -20,4 +20,4 @@ extension SQL.Table {
 
 extension Optional: _SelectSource where Wrapped: SQL.Table {}
 
-extension SQL.TableAlias: _SelectSource where Base: SQL.Table {}
+extension SQL.Aliased: _SelectSource where Base: SQL.Table {}

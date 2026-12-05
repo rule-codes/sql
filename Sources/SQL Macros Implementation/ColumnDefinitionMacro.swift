@@ -1,9 +1,9 @@
 import SwiftDiagnostics
-public import SwiftSyntax
+import SwiftSyntax
 import SwiftSyntaxBuilder
 public import SwiftSyntaxMacros
 
-public enum ColumnDefinitionMacro {}
+package enum ColumnDefinitionMacro {}
 
 extension ColumnDefinitionMacro: AccessorMacro {
     public static func expansion(
