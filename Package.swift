@@ -36,7 +36,7 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/test", branch: "main"),
-        .package(url: "https://github.com/rule-codes/tests", branch: "main"),
+        .package(url: "https://github.com/rule-codes/tests", branch: "main", traits: ["SwiftSyntax"]),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
     ],
     targets: [
