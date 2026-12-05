@@ -20,7 +20,7 @@ extension Date: SQL.QueryBindable {
     public init(decoder: inout some SQL.QueryDecoder & ~Escapable) throws(SQL.QueryDecodingError) {
         let instant = try Time.Instant(decoder: &decoder)
         self.init(
-            timeIntervalSince1970: Double(instant.secondsSinceUnixEpoch) + Double(instant.nanosecondFraction) / 1_000_000_000
+            timeIntervalSince1970: Double(instant.seconds) + Double(instant.nanoseconds) / 1_000_000_000
         )
     }
 }

@@ -9,7 +9,7 @@ extension SQL {
 
 extension SQL.AliasName {
     public static var aliasName: String {
-        _typeName(Self.self, qualified: false).lowercasingLeadingUppercase
+        _typeName(Self.self, qualified: false).lowercased(.word)
     }
 }
 
