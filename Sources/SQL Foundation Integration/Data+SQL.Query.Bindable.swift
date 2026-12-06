@@ -1,6 +1,6 @@
 import Byte
 public import Foundation
-public import ISO_9075_Foundation
+public import ISO_9075
 public import SQL
 
 extension Data: SQL.Query.Bindable {

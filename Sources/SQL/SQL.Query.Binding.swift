@@ -1,4 +1,4 @@
-public import ISO_9075_Foundation
+public import ISO_9075
 
 extension SQL.Query {
     public struct Binding<QueryValue: SQL.Query.Representable & SQL.Query.Expression>: SQL.Query.Expression {

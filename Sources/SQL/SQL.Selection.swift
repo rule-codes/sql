@@ -1,4 +1,4 @@
-public import ISO_9075_Foundation
+public import ISO_9075
 
 extension SQL {
     public protocol Selection<QueryValue>: SQL.Query.Expression where QueryValue: SQL.Table {

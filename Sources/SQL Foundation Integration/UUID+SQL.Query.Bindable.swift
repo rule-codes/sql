@@ -1,5 +1,5 @@
 public import Foundation
-public import ISO_9075_Foundation
+public import ISO_9075
 import IETF_RFC_4122
 public import SQL
 

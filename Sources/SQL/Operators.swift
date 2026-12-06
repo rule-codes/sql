@@ -1,4 +1,4 @@
-public import ISO_9075_Foundation
+public import ISO_9075
 
 extension SQL.Query.Expression where QueryValue: SQL.Query.Representable {
     public func eq(_ other: some SQL.Query.Expression<QueryValue>) -> some SQL.Query.Expression<Bool> {

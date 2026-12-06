@@ -1,4 +1,4 @@
-import ISO_9075_Foundation
+import ISO_9075
 
 @dynamicMemberLookup
 public struct _CaseGroupUpdate<Payload: SQL.Table> where Payload.QueryOutput: SQL.Table {}

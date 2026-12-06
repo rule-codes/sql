@@ -1,6 +1,6 @@
 import Cardinal
 public import ISO_9075_Call_Level_Interface
-public import ISO_9075_Foundation
+public import ISO_9075
 
 extension SQL {
     public protocol Statement<QueryValue>: SQL.Query.Expression {

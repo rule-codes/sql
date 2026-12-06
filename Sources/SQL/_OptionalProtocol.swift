@@ -1,5 +1,5 @@
 public import Byte
-public import ISO_9075_Foundation
+public import ISO_9075
 
 public protocol _OptionalProtocol<Wrapped> {
     associatedtype Wrapped

@@ -1,6 +1,6 @@
 // swift-format-ignore-file: AmbiguousTrailingClosureOverload
 
-public import ISO_9075_Foundation
+public import ISO_9075
 
 extension SQL {
     public struct Values<QueryValue>: SQL.Query.Partial, _SelectSource {

@@ -1,4 +1,4 @@
-import ISO_9075_Foundation
+import ISO_9075
 
 public protocol _SelectSource {
     static var _fromTable: _FromTable? { get }

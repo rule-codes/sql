@@ -1,4 +1,4 @@
-public import ISO_9075_Foundation
+public import ISO_9075
 import Standard_Library_Extensions
 
 extension SQL.Aliased where Base: SQL.Table, Base.TableColumns: SQL.Keyed.Definition {

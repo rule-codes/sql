@@ -1,6 +1,6 @@
 #if Tagged
     public import Tagged
-    public import ISO_9075_Foundation
+    public import ISO_9075
 
     extension Tagged: _OptionalPromotable
     where Tag: ~Copyable & ~Escapable, Underlying: _OptionalPromotable {}

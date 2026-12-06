@@ -1,4 +1,4 @@
-public import ISO_9075_Foundation
+public import ISO_9075
 
 public struct _LimitClause: SQL.Query.Expression, Sendable {
     let maxLength: ISO.`9075`.Fragment?

@@ -1,4 +1,4 @@
-import ISO_9075_Foundation
+import ISO_9075
 
 extension SQL.Keyed {
     public protocol Table<PrimaryKey>: SQL.Table

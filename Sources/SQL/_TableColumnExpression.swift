@@ -1,4 +1,4 @@
-import ISO_9075_Foundation
+import ISO_9075
 
 public protocol _TableColumnExpression<Root, Value>: SQL.Query.Expression where Value == QueryValue {
     associatedtype Root: SQL.Table

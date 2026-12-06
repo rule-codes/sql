@@ -1,5 +1,5 @@
 import Byte
-import ISO_9075_Foundation
+import ISO_9075
 
 extension Optional where Wrapped: SQL.Table {
     @dynamicMemberLookup

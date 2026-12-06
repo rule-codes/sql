@@ -1,6 +1,6 @@
 // swift-format-ignore-file: AmbiguousTrailingClosureOverload
 
-public import ISO_9075_Foundation
+public import ISO_9075
 
 extension SQL.Table {
     public static func `where`(

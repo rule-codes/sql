@@ -44,7 +44,7 @@ let package = Package(
             name: "SQL",
             dependencies: [
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
-                .product(name: "ISO 9075 Foundation", package: "iso-9075"),
+                .product(name: "ISO 9075", package: "iso-9075"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -65,7 +65,7 @@ let package = Package(
             name: "SQL Macros",
             dependencies: [
                 .target(name: "SQL"),
-                .product(name: "ISO 9075 Foundation", package: "iso-9075"),
+                .product(name: "ISO 9075", package: "iso-9075"),
                 .target(name: "SQL Macros Implementation"),
             ]
         ),
@@ -73,7 +73,7 @@ let package = Package(
             name: "SQL Foundation Integration",
             dependencies: [
                 .target(name: "SQL"),
-                .product(name: "ISO 9075 Foundation", package: "iso-9075"),
+                .product(name: "ISO 9075", package: "iso-9075"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
@@ -110,7 +110,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
-                .product(name: "ISO 9075 Foundation", package: "iso-9075"),
+                .product(name: "ISO 9075", package: "iso-9075"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
                 .product(name: "Test", package: "test"),
             ]
