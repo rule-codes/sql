@@ -30,6 +30,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/fips-180-4", branch: "main"),
         .package(url: "https://github.com/rule-codes/lock", branch: "main"),
         .package(url: "https://github.com/rule-codes/order", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4122", branch: "main"),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
@@ -52,6 +53,7 @@ let package = Package(
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Ownership", package: "ownership"),
             ]
         ),
         .macro(

@@ -1,5 +1,4 @@
 import Cardinal
-public import ISO_9075_Call_Level_Interface
 public import ISO_9075
 
 extension SQL {

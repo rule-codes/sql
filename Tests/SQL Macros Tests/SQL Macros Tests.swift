@@ -638,7 +638,7 @@ extension `SQL Macros Tests` {
                   public nonisolated static var _columnWidth: Swift.Int {
                     var columnWidth = 0
                     columnWidth += Int._columnWidth
-                    columnWidth += SQL::_columnWidth(\QueryValue.title)
+                    columnWidth += SQL::_columnWidth(\Reminder.title)
                     return columnWidth
                   }
 

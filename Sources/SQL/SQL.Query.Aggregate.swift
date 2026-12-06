@@ -2,12 +2,12 @@ public import ISO_9075
 
 extension SQL.Query.Expression where QueryValue: SQL.Query.Bindable {
     public func count(
-        distinct isDistinct: Bool = false,
+        quantifier: SQL.Quantifier = .all,
         filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
     ) -> some SQL.Query.Expression<Int> {
         SQL.Query.Aggregate(
             "count",
-            distinct: isDistinct,
+            quantifier: quantifier,
             [queryFragment],
             filter: filter?.queryFragment
         )
@@ -31,25 +31,25 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Bindable & _OptionalP
 extension SQL.Query.Expression
 where QueryValue: _OptionalPromotable, QueryValue._Optionalized.Wrapped: Numeric {
     public func avg(
-        distinct isDistinct: Bool = false,
+        quantifier: SQL.Quantifier = .all,
         filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
     ) -> some SQL.Query.Expression<Double?> {
         SQL.Query.Aggregate(
             "avg",
-            distinct: isDistinct,
+            quantifier: quantifier,
             [queryFragment],
             filter: filter?.queryFragment
         )
     }
 
     public func sum(
-        distinct isDistinct: Bool = false,
+        quantifier: SQL.Quantifier = .all,
         filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
     ) -> SQL.Expression<QueryValue._Optionalized> {
         SQL.Expression(
             SQL.Query.Aggregate<QueryValue._Optionalized>(
                 "sum",
-                distinct: isDistinct,
+                quantifier: quantifier,
                 [queryFragment],
                 filter: filter?.queryFragment
             )
@@ -69,21 +69,21 @@ extension SQL.Query.Expression where Self == SQL.Query.Aggregate<Int> {
 extension SQL.Query {
     public struct Aggregate<QueryValue>: SQL.Query.Expression, Sendable {
         var name: ISO.`9075`.Fragment
-        var isDistinct: Bool
+        var quantifier: SQL.Quantifier
         var arguments: [ISO.`9075`.Fragment]
         var order: ISO.`9075`.Fragment?
         var filter: ISO.`9075`.Fragment?
 
         public init<each Argument: SQL.Query.Expression>(
             _ name: String,
-            distinct isDistinct: Bool = false,
+            quantifier: SQL.Quantifier = .all,
             _ arguments: repeat each Argument,
             order: (some SQL.Query.Expression)? = Bool?.none,
             filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
         ) {
             self.init(
                 ISO.`9075`.Fragment(quote: name),
-                distinct: isDistinct,
+                quantifier: quantifier,
                 Array(repeat each arguments),
                 order: order?.queryFragment,
                 filter: filter?.queryFragment
@@ -92,13 +92,13 @@ extension SQL.Query {
 
         public init(
             _ name: ISO.`9075`.Fragment,
-            distinct isDistinct: Bool = false,
+            quantifier: SQL.Quantifier = .all,
             _ arguments: [ISO.`9075`.Fragment] = [],
             order: ISO.`9075`.Fragment? = nil,
             filter: ISO.`9075`.Fragment? = nil
         ) {
             self.name = name
-            self.isDistinct = isDistinct
+            self.quantifier = quantifier
             self.arguments = arguments
             self.order = order
             self.filter = filter
@@ -109,7 +109,7 @@ extension SQL.Query {
 extension SQL.Query.Aggregate {
     public var queryFragment: ISO.`9075`.Fragment {
         var query: ISO.`9075`.Fragment = "\(name)("
-        if isDistinct {
+        if quantifier == .distinct {
             query.append("DISTINCT ")
         }
         query.append(arguments.joined(separator: ", "))

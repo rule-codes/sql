@@ -2,10 +2,16 @@ public import ISO_9075
 
 extension SQL.Query.Partial {
     public func union(
-        all: Bool = false,
         _ other: some SQL.Query.Partial<QueryValue>
     ) -> some SQL.Query.Partial<QueryValue> {
-        CompoundSelect(lhs: self, operator: all ? .unionAll : .union, rhs: other)
+        union(.distinct, other)
+    }
+
+    public func union(
+        _ quantifier: SQL.Quantifier,
+        _ other: some SQL.Query.Partial<QueryValue>
+    ) -> some SQL.Query.Partial<QueryValue> {
+        CompoundSelect(lhs: self, operator: quantifier == .all ? .unionAll : .union, rhs: other)
     }
 
     public func intersect<F, J>(

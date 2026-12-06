@@ -1,3 +1,4 @@
+public import Cardinal
 public import ISO_9075_Call_Level_Interface
 public import SQL
 
@@ -19,11 +20,15 @@ extension SQL.Revision {
         _ = try connection.execute("INSERT INTO \(table) (\(quote: "number")) VALUES (0)")
     }
 
-    public func number(in connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Int {
-        let numbers = try connection.fetchAll("SELECT \(quote: "number") FROM \(table)") { row throws(ISO.`9075`.Error) -> Int in
-            switch try row.value(at: 0) {
-            case .int(let number): Int(number)
-            case let value: throw .decoding("a revision number, not \(value)")
+    public func number(in connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Cardinal {
+        let numbers = try connection.fetchAll("SELECT \(quote: "number") FROM \(table)") { row throws(ISO.`9075`.Error) -> Cardinal in
+            guard case .int(let number) = try row.value(at: 0) else {
+                throw .decoding("a revision number, not \(try row.value(at: 0))")
+            }
+            do throws(Cardinal.Error) {
+                return try Cardinal(Int(number))
+            } catch {
+                throw .decoding("a revision number of \(number) is no cardinal: \(error)")
             }
         }
         guard numbers.count == 1, let number = numbers.first else { throw .decoding("one revision row, not \(numbers.count)") }

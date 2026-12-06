@@ -50,7 +50,7 @@ extension SQL.Updates {
         dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Stored<Base, Value>>
     ) -> Value.QueryOutput {
         get { fatalError("An update only writes this column; it never reads it.") }
-        set {}
+        set { _ = newValue }
     }
 
     public subscript<Value: SQL.Table>(

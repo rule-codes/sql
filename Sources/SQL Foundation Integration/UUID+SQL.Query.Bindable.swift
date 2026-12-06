@@ -1,6 +1,6 @@
 public import Foundation
-public import ISO_9075
 import IETF_RFC_4122
+public import ISO_9075
 public import SQL
 
 extension UUID: SQL.Query.Bindable {

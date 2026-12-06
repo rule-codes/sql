@@ -126,7 +126,7 @@ extension SQL.Updates {
         dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Case<Base, Payload>>
     ) -> Payload.QueryOutput {
         get { fatalError("An update only writes this column; it never reads it.") }
-        set {}
+        set { _ = newValue }
     }
 
     public subscript<Payload>(
@@ -151,7 +151,7 @@ extension SQL.Updates {
         dynamicMember keyPath: KeyPath<Base.TableColumns, SQL.Columns.Variant<Base, Payload>>
     ) -> _CaseGroupUpdate<Payload> {
         get { _CaseGroupUpdate() }
-        set {}
+        set { _ = newValue }
     }
 }
 
@@ -194,7 +194,7 @@ extension SQL.Updates.Group {
         >
     ) -> Member.QueryOutput {
         get { fatalError("An update only writes this column; it never reads it.") }
-        set {}
+        set { _ = newValue }
     }
 
     public subscript<Member>(
@@ -224,7 +224,7 @@ extension SQL.Updates.Group {
         >
     ) -> _CaseGroupUpdate<Member> {
         get { _CaseGroupUpdate() }
-        set {}
+        set { _ = newValue }
     }
 }
 

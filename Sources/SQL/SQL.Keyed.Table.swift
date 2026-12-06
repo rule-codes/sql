@@ -55,10 +55,10 @@ extension SQL.Definition where QueryValue: SQL.Draft {
 
 extension SQL.Keyed.Definition where PrimaryColumn: SQL.Columns.Expression {
     public func count(
-        distinct isDistinct: Bool = false,
+        quantifier: SQL.Quantifier = .all,
         filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
     ) -> some SQL.Query.Expression<Int> {
-        primaryKey.count(distinct: isDistinct, filter: filter)
+        primaryKey.count(quantifier: quantifier, filter: filter)
     }
 }
 

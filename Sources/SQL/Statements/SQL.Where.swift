@@ -113,8 +113,8 @@ extension SQL.Where: SQL.Query.Select {
         select().select(selection)
     }
 
-    public func distinct(_ isDistinct: Bool = true) -> SQL.SelectOf<From> {
-        select().distinct(isDistinct)
+    public func distinct() -> SQL.SelectOf<From> {
+        select().distinct()
     }
 
     public func join<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
@@ -151,7 +151,9 @@ extension SQL.Where: SQL.Query.Select {
             (F._Optionalized, repeat (each J)._Optionalized)
         >
     {
-        let joined = select().join(left: other.select(), on: constraint)
+        // swift-linter:disable:next intermediate binding then return
+        // REASON: with the return type as context the type checker picks no overload of join; the binding lets it infer one.
+        let joined = select().join(left: other.select(), on: constraint)  // swiftlint:disable:this direct_return
         return joined
     }
 
@@ -194,8 +196,7 @@ extension SQL.Where: SQL.Query.Select {
             (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
         ) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From._Optionalized, (F, repeat each J)> {
-        let joined: SQL.Select<(repeat each C), From._Optionalized, (F, repeat each J)> = select().join(right: other.select(), on: constraint)
-        return joined
+        return select().join(right: other.select(), on: constraint) as SQL.Select<(repeat each C), From._Optionalized, (F, repeat each J)>
     }
 
     @available(*, deprecated, renamed: "join(right:on:)")
@@ -237,7 +238,9 @@ extension SQL.Where: SQL.Query.Select {
             (F._Optionalized, repeat (each J)._Optionalized)
         >
     {
-        let joined = select().join(full: other.select(), on: constraint)
+        // swift-linter:disable:next intermediate binding then return
+        // REASON: with the return type as context the type checker picks no overload of join; the binding lets it infer one.
+        let joined = select().join(full: other.select(), on: constraint)  // swiftlint:disable:this direct_return
         return joined
     }
 

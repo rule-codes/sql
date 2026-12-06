@@ -15,7 +15,7 @@ extension _CaseGroupUpdate {
         >
     ) -> any SQL.Query.Expression<Member> {
         get { fatalError("An update only writes this column; it never reads it.") }
-        set {}
+        set { _ = newValue }
     }
 
     @available(
@@ -29,6 +29,6 @@ extension _CaseGroupUpdate {
         >
     ) -> _CaseGroupUpdate<Member> {
         get { fatalError("An update only writes this column; it never reads it.") }
-        set {}
+        set { _ = newValue }
     }
 }

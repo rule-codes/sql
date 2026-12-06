@@ -1,9 +1,10 @@
+public import Cardinal
 import Lock
 public import SQL
 
 extension SQL.Revision {
     public final class Pin: Sendable {
-        let kept: Lock<Int?>
+        let kept: Lock<Cardinal?>
 
         public init() {
             self.kept = Lock(nil)
@@ -12,10 +13,10 @@ extension SQL.Revision {
 }
 
 extension SQL.Revision.Pin {
-    public var number: Int? { kept.withLock { $0 } }
+    public var number: Cardinal? { kept.withLock { $0 } }
 
     @discardableResult
-    public func keep(_ number: Int) -> Int {
+    public func keep(_ number: Cardinal) -> Cardinal {
         kept.withLock { kept in
             if let pinned = kept { return pinned }
             kept = number

@@ -1,3 +1,4 @@
+public import Cardinal
 public import ISO_9075_Call_Level_Interface
 public import SQL
 
@@ -16,7 +17,7 @@ extension SQL.Revision {
 extension SQL.Revision.Read {
     public func run(
         _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
-    ) throws(Inner.Failure) -> (value: Inner.Value, revision: Int) {
+    ) throws(Inner.Failure) -> (value: Inner.Value, revision: Cardinal) {
         let value = try inner.run(connection)
         let number = try Inner.Failure.database { () throws(ISO.`9075`.Error) in try revision.number(in: connection) }
         return (value, number)

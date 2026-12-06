@@ -1,6 +1,6 @@
 public import Byte
-public import ISO_9075
 public import IETF_RFC_4122
+public import ISO_9075
 public import Time
 
 extension SQL.Query {

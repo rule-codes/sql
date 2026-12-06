@@ -40,7 +40,7 @@ extension SQL.Updates.Group {
         dynamicMember keyPath: KeyPath<Values.TableColumns, SQL.Columns.Stored<Values.QueryOutput, Member>>
     ) -> Member.QueryOutput {
         get { fatalError("An update only writes this column; it never reads it.") }
-        set {}
+        set { _ = newValue }
     }
 
     public subscript<Member>(

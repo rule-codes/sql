@@ -1,20 +1,16 @@
+import Ownership
+
 @propertyWrapper
 package struct CopyOnWrite<Value> {
-    var storage: Storage
+    var box: Ownership.Box<Value>
     package init(wrappedValue: Value) {
-        self.storage = Storage(value: wrappedValue)
+        self.box = Ownership.Box(wrappedValue)
     }
 
     /// A property wrapper's `wrappedValue` has to be declared in its body.
     package var wrappedValue: Value {
-        get { storage.value }
-        set {
-            if isKnownUniquelyReferenced(&storage) {
-                storage.value = newValue
-            } else {
-                storage = Storage(value: newValue)
-            }
-        }
+        get { box.value }
+        set { box.value = newValue }
     }
 }
 

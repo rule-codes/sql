@@ -1,8 +1,8 @@
 import Byte
 import FIPS_180_4
+import IETF_RFC_4122
 public import ISO_9075_Call_Level_Interface
 public import ISO_9075_Information_Schema
-import IETF_RFC_4122
 public import SQL
 import SQL_Macros
 public import SQL_Migrations
@@ -309,8 +309,8 @@ extension Laws {
             _ = try connection.execute("CREATE TABLE \(counter) (\(quote: "value") BIGINT NOT NULL)")
             _ = try connection.execute("INSERT INTO \(counter) (\(quote: "value")) VALUES (0)")
         }
-        func number() async throws(ISO.`9075`.Error) -> Int {
-            try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> Int in try revision.number(in: connection) }
+        func number() async throws(ISO.`9075`.Error) -> Cardinal {
+            try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> Cardinal in try revision.number(in: connection) }
         }
 
         collector.expect("a new revision table is at revision 0", try await number(), 0)
@@ -352,7 +352,7 @@ extension Laws {
         let pinned = try await memo.value(of: Counted(), for: "counter", in: database, pinned: pin)
         try await database.write(Increment(), moving: revision)
         collector.expect("a read after a write that moved the revision is read again", try await memo.value(of: Counted(), for: "counter", in: database), -4)
-        collector.expect("a pinned pass of reads keeps the revision it read first", pin.number, try await number() - 1)
+        collector.expect("a pinned pass of reads keeps the revision it read first", pin.number.map { $0 + 1 }, try await number())
         collector.expect("a pinned pass of reads read the value of its revision", pinned, first)
 
         try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in

@@ -32,8 +32,8 @@ extension SQL.Table {
         SQL.Where().select(selection)
     }
 
-    public static func distinct(_ isDistinct: Bool = true) -> SQL.SelectOf<Self> {
-        SQL.Where().distinct(isDistinct)
+    public static func distinct() -> SQL.SelectOf<Self> {
+        SQL.Where().distinct()
     }
 
     public static func join<
@@ -315,7 +315,7 @@ extension SQL {
         ) {
             self.isEmpty = isEmpty
             self.columns = columns
-            self.distinct = distinct
+            self.isDistinct = distinct
             self.from = from
             self.joins = joins
             self.where = `where`
@@ -435,9 +435,9 @@ package func _valuesColumns<each C: SQL.Query.Expression>(
 }
 
 extension SQL.Select {
-    public func distinct(_ isDistinct: Bool = true) -> Self {
+    public func distinct() -> Self {
         var select = self
-        select.distinct = isDistinct
+        select.isDistinct = true
         return select
     }
 
@@ -585,7 +585,7 @@ extension SQL.Select where From: SQL.Table {
     {
         SQL.Select<(repeat each C1, repeat (each C2).QueryValue), From, (repeat each J)>(
             isEmpty: isEmpty,
-            distinct: distinct,
+            distinct: isDistinct,
             columns: columns
                 + $_isSelecting.withValue(true) {
                     Array(repeat each selection((From.columns, repeat (each J).columns)))
@@ -616,7 +616,7 @@ extension SQL.Select where From: SQL.Table {
         )
         return SQL.Select<(repeat each C1, repeat each C2), From, F>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -656,7 +656,7 @@ extension SQL.Select where From: SQL.Table {
         )
         return SQL.Select<(repeat each C1, repeat each C2), From, (repeat each J1, F, repeat each J2)>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -676,7 +676,7 @@ extension SQL.Select where From: SQL.Table {
     where Columns == (), Joins == () {
         SQL.Select<(repeat each C), From, (F, repeat each J)>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins
@@ -722,7 +722,7 @@ extension SQL.Select where From: SQL.Table {
         )
         return SQL.Select<(repeat each C1, repeat each C2), From, (repeat each J, F)>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -754,7 +754,7 @@ extension SQL.Select where From: SQL.Table {
         )
         return SQL.Select<QueryValue, From, (F, repeat each J)>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -786,7 +786,7 @@ extension SQL.Select where From: SQL.Table {
         )
         return SQL.Select<(), From, (Joins, F)>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -814,7 +814,7 @@ extension SQL.Select where From: SQL.Table {
         )
         return SQL.Select<(repeat each C1, repeat (each C2)._Optionalized), From, F._Optionalized>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -873,7 +873,7 @@ extension SQL.Select where From: SQL.Table {
             (repeat each J1, F._Optionalized, repeat (each J2)._Optionalized)
         >(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -923,7 +923,7 @@ extension SQL.Select where From: SQL.Table {
             (repeat each J1, F._Optionalized, repeat (each J2)._Optionalized)
         >(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -970,7 +970,7 @@ extension SQL.Select where From: SQL.Table {
             (repeat each J, F._Optionalized)
         >(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1025,7 +1025,7 @@ extension SQL.Select where From: SQL.Table {
         )
         return SQL.Select<QueryValue, From, (F._Optionalized, repeat (each J)._Optionalized)>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1070,7 +1070,7 @@ extension SQL.Select where From: SQL.Table {
         )
         return SQL.Select<(), From, (Joins, F._Optionalized)>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1110,7 +1110,7 @@ extension SQL.Select where From: SQL.Table {
         )
         return SQL.Select<(repeat each C1, repeat each C2), From._Optionalized, F>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1169,7 +1169,7 @@ extension SQL.Select where From: SQL.Table {
             (repeat (each J1)._Optionalized, F, repeat each J2)
         >(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1219,7 +1219,7 @@ extension SQL.Select where From: SQL.Table {
             (repeat (each J1)._Optionalized, F, repeat each J2)
         >(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1266,7 +1266,7 @@ extension SQL.Select where From: SQL.Table {
             (repeat (each J)._Optionalized, F)
         >(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1321,7 +1321,7 @@ extension SQL.Select where From: SQL.Table {
         )
         return SQL.Select<QueryValue, From._Optionalized, (F, repeat each J)>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1366,7 +1366,7 @@ extension SQL.Select where From: SQL.Table {
         )
         return SQL.Select<(), From._Optionalized, (Joins._Optionalized, F)>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1413,7 +1413,7 @@ extension SQL.Select where From: SQL.Table {
             F._Optionalized
         >(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1476,7 +1476,7 @@ extension SQL.Select where From: SQL.Table {
             (repeat (each J1)._Optionalized, F._Optionalized, repeat (each J2)._Optionalized)
         >(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1548,7 +1548,7 @@ extension SQL.Select where From: SQL.Table {
             (repeat (each J)._Optionalized, F._Optionalized)
         >(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1605,7 +1605,7 @@ extension SQL.Select where From: SQL.Table {
             QueryValue, From._Optionalized, (F._Optionalized, repeat (each J)._Optionalized)
         >(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1650,7 +1650,7 @@ extension SQL.Select where From: SQL.Table {
         )
         return SQL.Select<(), From._Optionalized, (Joins._Optionalized, F._Optionalized)>(
             isEmpty: isEmpty || other.isEmpty,
-            distinct: distinct || other.distinct,
+            distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
             from: from,
             joins: joins + [join] + other.joins,
@@ -1993,7 +1993,7 @@ extension SQL.Select where From: SQL.Table {
         }
         return SQL.Select<(repeat (each C2).QueryValue), From, Joins>(
             isEmpty: isEmpty,
-            distinct: distinct,
+            distinct: isDistinct,
             columns: Array(repeat each transform(repeat { _ in next() }((each C1).self))),
             from: from,
             joins: joins,
@@ -2041,7 +2041,7 @@ public func + <
         (repeat each C1, repeat each C2), From, (repeat each J1, repeat each J2)
     >(
         isEmpty: lhs.isEmpty || rhs.isEmpty,
-        distinct: lhs.distinct || rhs.distinct,
+        distinct: lhs.isDistinct || rhs.isDistinct,
         columns: lhs.columns + rhs.columns,
         from: rhs.from ?? lhs.from,
         joins: lhs.joins + rhs.joins,
@@ -2086,7 +2086,7 @@ extension SQL.Select: SQL.Query.Partial {
             ? $_isSelecting.withValue(true) { fromTable.map { [$0.columns] } ?? [] }
                 + joins.map { $0.tableColumns }
             : columns
-        if distinct {
+        if isDistinct {
             query.append(" DISTINCT")
         }
         query.append(" \(columns.joined(separator: ", "))")
@@ -2139,7 +2139,7 @@ extension SQL.Select {
         set { clauses.isEmpty = newValue }
         _modify { yield &clauses.isEmpty }
     }
-    fileprivate var distinct: Bool {
+    fileprivate var isDistinct: Bool {
         get { clauses.distinct }
         set { clauses.distinct = newValue }
         _modify { yield &clauses.distinct }
