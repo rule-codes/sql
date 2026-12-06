@@ -6,6 +6,7 @@ import Testing
 
 private func assertTableMacro(
     _ source: () -> String,
+    macros: [String: MacroSpec] = ["Table": MacroSpec(type: TableMacro.self)],
     expansion: () -> String,
     fileID: StaticString = #fileID,
     file: StaticString = #filePath,
@@ -15,7 +16,7 @@ private func assertTableMacro(
     assertMacroExpansion(
         source(),
         expandedSource: expansion(),
-        macroSpecs: ["Table": MacroSpec(type: TableMacro.self)],
+        macroSpecs: macros,
         indentationWidth: .spaces(2),
         failureHandler: { failure in
             Issue.record(
@@ -638,7 +639,7 @@ extension `SQL Macros Tests` {
                   public nonisolated static var _columnWidth: Swift.Int {
                     var columnWidth = 0
                     columnWidth += Int._columnWidth
-                    columnWidth += SQL::_columnWidth(\Reminder.title)
+                    columnWidth += SQL::_columnWidth(\Self.title)
                     return columnWidth
                   }
 
@@ -764,6 +765,110 @@ extension `SQL Macros Tests` {
                 }
                 """#
             }
+        }
+
+        @Test func `a draft column typed by its initializer measures its width through Self`() {
+            assertTableMacro(
+                {
+                    #"""
+                    @_Draft(Record.self)
+                    struct Draft {
+                      var id: Int?
+                      var date = Time.Instant(secondsSinceUnixEpoch: 42)
+                    }
+                    """#
+                },
+                macros: ["_Draft": MacroSpec(type: TableMacro.self)],
+                expansion: {
+                    #"""
+                    struct Draft {
+                      @SQL_Macros::ColumnCheck(Int?.self)
+                      var id: Int?
+                      @SQL_Macros::ColumnCheck(Time.Instant(secondsSinceUnixEpoch: 42))
+                      var date = Time.Instant(secondsSinceUnixEpoch: 42)
+
+                      public protocol _$ColumnTypes {
+                        associatedtype date
+                        static var dateDefault: date {
+                          get
+                        }
+                      }
+
+                      public nonisolated enum _$ColumnWitness: _$ColumnTypes {
+                        @SQL_Macros::_ColumnDefault
+                        public static var dateDefault = Time.Instant(secondsSinceUnixEpoch: 42)
+                      }
+
+                      public nonisolated struct TableColumns: SQL::SQL.Definition {
+                        public typealias QueryValue = Draft
+                        @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int?>.for("id", keyPath: \QueryValue.id, default: nil)
+                        @SQL_Macros::_ColumnDefinition public var date = SQL::_TableColumn<QueryValue, _>.for("date", keyPath: \QueryValue.date, default: Time.Instant(secondsSinceUnixEpoch: 42))
+                        @_optimize(none)
+                        public static var all: [SQL::SQL.Column<QueryValue>] {
+                          var all: [SQL::SQL.Column<QueryValue>] = []
+                          all.append(contentsOf: QueryValue.columns.id._columns)
+                          all.append(contentsOf: QueryValue.columns.date._columns)
+                          return all
+                        }
+                        @_optimize(none)
+                        public static var writable: [SQL::SQL.Column<QueryValue>] {
+                          var writable: [SQL::SQL.Column<QueryValue>] = []
+                          writable.append(contentsOf: QueryValue.columns.id._writableColumns)
+                          writable.append(contentsOf: QueryValue.columns.date._writableColumns)
+                          return writable
+                        }
+                        public var queryFragment: ISO.`9075`.Fragment {
+                          "\(self.id), \(self.date)"
+                        }
+                      }
+
+                      public nonisolated struct Selection: SQL::SQL.Selection {
+                        public typealias QueryValue = Draft
+                        public let all: [ISO.`9075`.Fragment]
+                        public init(
+                          id: some SQL::SQL.Query.Expression<Int?> = Optional<Int>(queryOutput: nil),
+                          date: some SQL::SQL.Query.Expression<_$ColumnWitness.date> = _$ColumnWitness.date(queryOutput: Time.Instant(secondsSinceUnixEpoch: 42))
+                        ) {
+                          var all: [ISO.`9075`.Fragment] = []
+                          all.append(contentsOf: id._allFragments)
+                          all.append(contentsOf: date._allFragments)
+                          self.all = all
+                        }
+                      }
+
+                      public typealias QueryValue = Self
+
+                      public typealias From = Swift.Never
+
+                      public nonisolated static var columns: Self.TableColumns {
+                        Self.TableColumns()
+                      }
+
+                      public nonisolated static var _columnWidth: Swift.Int {
+                        var columnWidth = 0
+                        columnWidth += Optional<Int>._columnWidth
+                        columnWidth += SQL::_columnWidth(\Self.date)
+                        return columnWidth
+                      }
+                    }
+
+                    nonisolated extension Draft {
+                      nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
+                        self.id = try decoder.decode(Self.columns.id)
+                        let date = try decoder.decode(Self.columns.date)
+                        guard let date else {
+                          throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
+                        }
+                        self.date = date
+                      }
+                      nonisolated init(_ other: SourceTable) {
+                        self.id = other.id
+                        self.date = other.date
+                      }
+                    }
+                    """#
+                }
+            )
         }
     }
 }
