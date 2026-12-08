@@ -11,4 +11,4 @@ topics:
   - swift
 readme:
   family: E
-layer: compositions
+class: composition
