@@ -1,10 +1,10 @@
 # sql
 
-Use this package to build SQL statements from Swift types and to decode result rows back into them, when the database and driver are supplied by another package. Start from `SQL.Table`, declared with the `@Table` macro from the SQL Macros product, and from `SQL.Migrator` for migrations. If you want a ready SQLite store, use swift-sqlite. If you want PostgreSQL, use swift-postgresql. If you need the dialect and connection types a statement is rendered and run with, use swift-iso-9075.
+Use this package to build SQL statements from Swift types and to decode result rows back into them, when the database and driver are supplied by another package. Start from `SQL.Table`, declared with the `@Table` macro from the SQL Macros product, and from `SQL.Migrator` for migrations. If you want a ready SQLite store, use sqlite. If you want PostgreSQL, use postgresql. If you need the dialect and connection types a statement is rendered and run with, use iso-9075.
 
 ## Laws
 
-- A statement is a fragment, not a string. A dialect from swift-iso-9075 turns it into SQL with one placeholder per value, in order, and returns the values beside it. The package ships no dialect or driver, except `SQL.Recording`, which records what it is given.
+- A statement is a fragment, not a string. A dialect from iso-9075 turns it into SQL with one placeholder per value, in order, and returns the values beside it. The package ships no dialect or driver, except `SQL.Recording`, which records what it is given.
 - The SQL Test Support `.sql` snapshot strategy shows values inline. It is not what a dialect sends.
 - The SQL Test Support `.rows` strategy draws the rows a statement returns as a table: one column per tuple element; a cell, or a property a cell shows, is what its `drawing` closure returns where that is not `nil`; otherwise `nil` for an absent value, a quoted literal for a string, a type's own description where it has one, the SQL literal it binds as where it has none, and otherwise its type name with one line per stored property. No rows draw as `(No results)`, and a thrown error as its description.
 - Comparing with `==` or `!=` on an expression does not compile. `eq` and `neq` compare with `=` and `<>`, so a null on either side never matches. `is` and `isNot` compare null-safely.
