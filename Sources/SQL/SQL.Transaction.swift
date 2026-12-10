@@ -22,6 +22,20 @@ extension ISO.`9075`.Reader {
         }
     }
 
+    /// Runs a read-only closure and lifts `ISO.9075.Failure<Failure>` directly into `Failure`.
+    nonisolated(nonsending) public func read<Value: Sendable, Failure: SQL.Failure>(
+        lifting _: Failure.Type,
+        _ body: @Sendable (borrowing Connection) throws(Failure) -> Value
+    ) async throws(Failure) -> Value {
+        do throws(ISO.`9075`.Failure<Failure>) {
+            return try await read { (connection: borrowing Connection) throws(Failure) -> Value in
+                try body(connection)
+            }
+        } catch {
+            throw Failure(error)
+        }
+    }
+
     public var reachable: Bool {
         get async {
             do throws(ISO.`9075`.Error) {
@@ -44,6 +58,20 @@ extension ISO.`9075`.Database {
             }
         } catch {
             throw T.Failure(error)
+        }
+    }
+
+    /// Runs a read-write closure and lifts `ISO.9075.Failure<Failure>` directly into `Failure`.
+    nonisolated(nonsending) public func write<Value: Sendable, Failure: SQL.Failure>(
+        lifting _: Failure.Type,
+        _ body: @Sendable (borrowing Connection) throws(Failure) -> Value
+    ) async throws(Failure) -> Value {
+        do throws(ISO.`9075`.Failure<Failure>) {
+            return try await write { (connection: borrowing Connection) throws(Failure) -> Value in
+                try body(connection)
+            }
+        } catch {
+            throw Failure(error)
         }
     }
 }
