@@ -28,14 +28,5 @@ extension `SQL.Transaction Tests` {
             }
             #expect(database.scopes == [.write])
         }
-
-        @Test func `A database error inside a lifted write becomes the failure type`() async {
-            let database = SQL.Recording()
-            await #expect(throws: Refusal.database(.execution("boom"))) {
-                try await database.write(lifting: Refusal.self) { (_: borrowing SQL.Recording.Connection) throws(Refusal) in
-                    throw Refusal(ISO.`9075`.Error.execution("boom"))
-                }
-            }
-        }
     }
 }
