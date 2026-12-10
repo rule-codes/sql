@@ -7,5 +7,6 @@ extension SQL.Recording {
         var executed: [ISO.`9075`.Rendering] = []
         var scopes: [Scope] = []
         var results: [[Row]] = []
+        var failures: [ISO.`9075`.Error] = []
     }
 }

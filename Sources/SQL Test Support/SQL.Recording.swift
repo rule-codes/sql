@@ -16,6 +16,10 @@ extension SQL.Recording {
         state.withLock { $0.results.append(rows) }
     }
 
+    public func fail(_ error: ISO.`9075`.Error) {
+        state.withLock { $0.failures.append(error) }
+    }
+
     @_disfavoredOverload
     nonisolated(nonsending) public func read<Value, Thrown: Swift.Error>(
         _ body: sending (borrowing Connection) throws(Thrown) -> sending Value
@@ -41,7 +45,11 @@ extension SQL.Recording {
         _ scope: Scope,
         _ body: (borrowing Connection) throws(Thrown) -> sending Value
     ) throws(ISO.`9075`.Failure<Thrown>) -> sending Value {
-        state.withLock { $0.scopes.append(scope) }
+        let failure = state.withLock { state -> ISO.`9075`.Error? in
+            state.scopes.append(scope)
+            return state.failures.isEmpty ? nil : state.failures.removeFirst()
+        }
+        if let failure { throw .database(failure) }
         do throws(Thrown) {
             return try body(Connection(database: self))
         } catch {

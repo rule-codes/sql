@@ -4,7 +4,7 @@ Use this package to build SQL statements from Swift types and to decode result r
 
 ## Laws
 
-- A statement is a fragment, not a string. A dialect from iso-9075 turns it into SQL with one placeholder per value, in order, and returns the values beside it. The package ships no dialect or driver, except `SQL.Recording`, which records what it is given.
+- A statement is a fragment, not a string. A dialect from iso-9075 turns it into SQL with one placeholder per value, in order, and returns the values beside it. The package ships no dialect or driver, except `SQL.Recording`, which records what it is given; after `fail(_:)` its next scope fails with that error before its body runs.
 - The SQL Test Support `.sql` snapshot strategy shows values inline. It is not what a dialect sends.
 - The SQL Test Support `.rows` strategy draws the rows a statement returns as a table: one column per tuple element; a cell, or a property a cell shows, is what its `drawing` closure returns where that is not `nil`; otherwise `nil` for an absent value, a quoted literal for a string, a type's own description where it has one, the SQL literal it binds as where it has none, and otherwise its type name with one line per stored property. No rows draw as `(No results)`, and a thrown error as its description.
 - Comparing with `==` or `!=` on an expression does not compile. `eq` and `neq` compare with `=` and `<>`, so a null on either side never matches. `is` and `isNot` compare null-safely.

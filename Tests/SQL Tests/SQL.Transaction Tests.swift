@@ -28,5 +28,23 @@ extension `SQL.Transaction Tests` {
             }
             #expect(database.scopes == [.write])
         }
+
+        @Test func `A lifted read whose database fails throws the caller's failure made from the database's error`() async {
+            let database = SQL.Recording()
+            database.fail(.decoding("refused"))
+            await #expect(throws: Refusal.database(.decoding("refused"))) {
+                try await database.read(lifting: Refusal.self) { (_: borrowing SQL.Recording.Connection) throws(Refusal) in 7 }
+            }
+            #expect(database.scopes == [.read])
+        }
+
+        @Test func `A lifted write whose database fails throws the caller's failure made from the database's error`() async {
+            let database = SQL.Recording()
+            database.fail(.decoding("refused"))
+            await #expect(throws: Refusal.database(.decoding("refused"))) {
+                try await database.write(lifting: Refusal.self) { (_: borrowing SQL.Recording.Connection) throws(Refusal) in 7 }
+            }
+            #expect(database.scopes == [.write])
+        }
     }
 }
