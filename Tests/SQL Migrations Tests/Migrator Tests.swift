@@ -178,3 +178,44 @@ extension `Migrator Tests` {
         }
     }
 }
+
+extension `Migrator Tests` {
+    @Suite struct `Migrating several schemas` {
+        @Test func `each migrator runs in the order given, with its own table`() async throws {
+            let database = SQL.Recording()
+            let migrators = ["_a_migrations", "_b_migrations"].map { table in
+                SQL.Migrator<SQL.Recording>([SQL.Migration(name: "v1") { _ in }], table: ISO.`9075`.Identifier(table))
+            }
+            try await SQL.Migrator<SQL.Recording>.migrateAll(migrators, on: database)
+            let created = database.executed.map(\.sql).filter { $0.hasPrefix("CREATE TABLE IF NOT EXISTS") }
+            #expect(created.count == 2)
+            #expect(created.first?.contains(#""_a_migrations""#) == true)
+            #expect(created.last?.contains(#""_b_migrations""#) == true)
+        }
+
+        @Test func `a failing migrator stops the ones after it`() async {
+            let database = SQL.Recording()
+            let failing = SQL.Migrator<SQL.Recording>(
+                [SQL.Migration(name: "v1") { _ throws(ISO.`9075`.Error) in throw .execution("boom") }],
+                table: ISO.`9075`.Identifier("_a_migrations")
+            )
+            let after = SQL.Migrator<SQL.Recording>([SQL.Migration(name: "v1") { _ in }], table: ISO.`9075`.Identifier("_b_migrations"))
+            await #expect(throws: SQL.Migrator<SQL.Recording>.Error.migration(name: "v1", .execution("boom"))) {
+                try await SQL.Migrator<SQL.Recording>.migrateAll([failing, after], on: database)
+            }
+            #expect(database.executed.contains { $0.sql.contains("_b_migrations") } == false)
+        }
+
+        @Test func `on a connection, every migrator runs inside the one transaction`() async throws {
+            let database = SQL.Recording()
+            let migrators = ["_a_migrations", "_b_migrations"].map { table in
+                SQL.Migrator<SQL.Recording>([SQL.Migration(name: "v1") { _ in }], table: ISO.`9075`.Identifier(table))
+            }
+            try await database.write { (connection: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in
+                try SQL.Migrator<SQL.Recording>.migrateAll(migrators, in: connection)
+            }
+            #expect(database.scopes == [.write])
+            #expect(database.executed.map(\.sql).filter { $0.hasPrefix("CREATE TABLE IF NOT EXISTS") }.count == 2)
+        }
+    }
+}

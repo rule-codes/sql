@@ -16,11 +16,15 @@ Use this package to build SQL statements from Swift types and to decode result r
 - A draft with an absent primary key renders `DEFAULT`, or whatever the dialect spells as its default key. An offset without a limit renders the dialect's unbounded limit, `LIMIT ALL` by default.
 - An enum table binds the active case and NULL for the others. It decodes the case whose column is set.
 - A `UInt64` above `Int64.max` binds as an invalid value that carries a failure. It is never truncated.
+- `Time.Instant.Seconds` stores an instant as an integer, the whole seconds since the Unix epoch, and drops the fraction of a second. Use it with `@Column(as:)` for a `BIGINT` column that holds a time. A missing value throws `.missingRequiredColumn`.
 - `Time.Instant.ISO8601Representation` stores an instant as the text a timestamp binding writes. Text that is not a timestamp throws `SQL.Query.Decoding.Error.dataCorrupted`, and a missing value throws `.missingRequiredColumn`.
 - A statement runs on a connection that its scope lent: `execute(_:)` and the `fetch` family borrow the connection and work on one that is neither copyable nor escapable. A `SQL.Migration` borrows its connection too, so a migration cannot keep it.
 - `SQL.Migrator` runs pending migrations in registration order and tracks them by name in the `_sql_migrations` table. Each runs in one write together with its record. A failing migration throws `SQL.Migrator.Error.migration(name:_:)`, is not recorded, and leaves the earlier ones applied. A migration registered under a new name runs even when later ones have already been applied.
 - `migrate(_:before:)` runs, in order, the pending migrations registered before the one it names, for a test of that migration. A name not registered throws `missing(name:)` before the database is touched.
 - A `SQL.Transaction` is a value whose `run` executes on a lent connection and throws its own typed error. `read(_:)` and `write(_:)` of one whose error is a `SQL.Failure` give back the body's error for a database failure too: the error made from the `ISO.9075.Error`. `ISO.9075.Error` is itself a `SQL.Failure`. A write whose transaction throws rolls back everything it ran.
+- `read(lifting:_:)` and `write(lifting:_:)` do the same for a closure: the body throws a `SQL.Failure`, and a database failure arrives as that type.
+- `SQL.Migrator.migrateAll(_:on:)` runs several migrators in the order given, each with its own table, for a database of several schemas; the first that fails stops the rest. `migrateAll(_:in:)` runs them on one lent connection, inside the caller's transaction.
+- `SQL.Batch.forEach(_:chunkSize:_:)` hands the body the items in order, in slices of at most `chunkSize` (500 unless stated, below the bind-parameter limits of SQLite and PostgreSQL), for an insert of many rows. No items means no call.
 - `reachable` is true exactly when an empty read succeeds. It has no deadline of its own: a caller that needs an answer in time gives it one.
 - `contains(literal:)` matches text that holds the literal as written: `%`, `_` and `\` in it are escaped and match only themselves.
 - `SQL.Table.insertion(_:)` is the insert of one row.
