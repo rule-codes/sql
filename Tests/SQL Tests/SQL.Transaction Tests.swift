@@ -29,6 +29,36 @@ extension `SQL.Transaction Tests` {
             #expect(database.scopes == [.write])
         }
 
+        @Test func `A read as a failure returns the body's value, and throws the body's database error as that failure`() async throws {
+            let database = SQL.Recording()
+            let value = try await database.read(as: Refusal.self) { (_: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in 7 }
+            #expect(value == 7)
+            await #expect(throws: Refusal.database(.decoding("unread"))) {
+                try await database.read(as: Refusal.self) { (_: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in throw .decoding("unread") }
+            }
+            #expect(database.scopes == [.read, .read])
+        }
+
+        @Test func `A write as a failure throws the body's database error as that failure`() async {
+            let database = SQL.Recording()
+            await #expect(throws: Refusal.database(.decoding("unwritten"))) {
+                try await database.write(as: Refusal.self) { (_: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in throw .decoding("unwritten") }
+            }
+            #expect(database.scopes == [.write])
+        }
+
+        @Test func `A read or a write as a failure whose database fails throws that failure made from the database's error`() async {
+            let database = SQL.Recording()
+            database.fail(.decoding("refused"))
+            await #expect(throws: Refusal.database(.decoding("refused"))) {
+                try await database.read(as: Refusal.self) { (_: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in 7 }
+            }
+            database.fail(.decoding("refused"))
+            await #expect(throws: Refusal.database(.decoding("refused"))) {
+                try await database.write(as: Refusal.self) { (_: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in 7 }
+            }
+        }
+
         @Test func `A lifted read whose database fails throws the caller's failure made from the database's error`() async {
             let database = SQL.Recording()
             database.fail(.decoding("refused"))

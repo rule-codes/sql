@@ -22,13 +22,25 @@ extension ISO.`9075`.Reader {
         }
     }
 
-    /// Runs a read-only closure and lifts `ISO.9075.Failure<Failure>` directly into `Failure`.
     nonisolated(nonsending) public func read<Value: Sendable, Failure: SQL.Failure>(
         lifting _: Failure.Type,
         _ body: @Sendable (borrowing Connection) throws(Failure) -> Value
     ) async throws(Failure) -> Value {
         do throws(ISO.`9075`.Failure<Failure>) {
             return try await read { (connection: borrowing Connection) throws(Failure) -> Value in
+                try body(connection)
+            }
+        } catch {
+            throw Failure(error)
+        }
+    }
+
+    nonisolated(nonsending) public func read<Value: Sendable, Failure: SQL.Failure>(
+        as _: Failure.Type,
+        _ body: @Sendable (borrowing Connection) throws(ISO.`9075`.Error) -> Value
+    ) async throws(Failure) -> Value {
+        do throws(ISO.`9075`.Error) {
+            return try await read { (connection: borrowing Connection) throws(ISO.`9075`.Error) -> Value in
                 try body(connection)
             }
         } catch {
@@ -61,13 +73,25 @@ extension ISO.`9075`.Database {
         }
     }
 
-    /// Runs a read-write closure and lifts `ISO.9075.Failure<Failure>` directly into `Failure`.
     nonisolated(nonsending) public func write<Value: Sendable, Failure: SQL.Failure>(
         lifting _: Failure.Type,
         _ body: @Sendable (borrowing Connection) throws(Failure) -> Value
     ) async throws(Failure) -> Value {
         do throws(ISO.`9075`.Failure<Failure>) {
             return try await write { (connection: borrowing Connection) throws(Failure) -> Value in
+                try body(connection)
+            }
+        } catch {
+            throw Failure(error)
+        }
+    }
+
+    nonisolated(nonsending) public func write<Value: Sendable, Failure: SQL.Failure>(
+        as _: Failure.Type,
+        _ body: @Sendable (borrowing Connection) throws(ISO.`9075`.Error) -> Value
+    ) async throws(Failure) -> Value {
+        do throws(ISO.`9075`.Error) {
+            return try await write { (connection: borrowing Connection) throws(ISO.`9075`.Error) -> Value in
                 try body(connection)
             }
         } catch {
