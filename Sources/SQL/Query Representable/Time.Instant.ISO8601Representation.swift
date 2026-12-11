@@ -2,9 +2,6 @@ public import ISO_9075
 public import Time
 
 extension Time.Instant {
-    /// An instant stored as text, the literal a `.timestamp` binding writes (`YYYY-MM-DD HH:MM:SS.SSS`), and bound as
-    /// that text: the column holds the same bytes as a plain `Time.Instant` column, but the value is text wherever it
-    /// travels, as a CloudKit record's String field does. Use it with `@Column(as:)` where a column must stay text.
     public struct ISO8601Representation: SQL.Query.Representable, Sendable {
         public var queryOutput: Time.Instant
 

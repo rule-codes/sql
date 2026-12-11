@@ -8,7 +8,6 @@ enum `Time.Instant.ISO8601Representation Tests` {}
 
 extension `Time.Instant.ISO8601Representation Tests` {
     @Suite struct `Time.Instant.ISO8601Representation` {
-        /// One text column, as a store hands it back.
         struct Text: SQL.Query.Decoder {
             var text: String?
 

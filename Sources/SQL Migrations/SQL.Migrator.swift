@@ -5,7 +5,6 @@ extension SQL {
     public struct Migrator<Database: ISO.`9075`.Database>: Sendable {
         public private(set) var migrations: [SQL.Migration<Database.Connection>]
 
-        /// The table that records which migrations ran. Two schemas that share a database each name their own.
         public let table: ISO.`9075`.Identifier
 
         public init(_ migrations: [SQL.Migration<Database.Connection>] = [], table: ISO.`9075`.Identifier = Self.defaultTable) {
@@ -35,13 +34,11 @@ extension SQL.Migrator {
         migrations.filter { !applied.contains($0.name) }
     }
 
-    /// The first name registered twice, if any.
     public var duplicate: String? {
         var seen: Set<String> = []
         return names.first { !seen.insert($0).inserted }
     }
 
-    /// Runs every migration not yet recorded, in order. A name registered twice is refused before anything runs.
     public func migrate(_ database: Database) async throws(Error) {
         if let duplicate { throw .duplicate(name: duplicate) }
         let applied: Set<String>
@@ -63,9 +60,6 @@ extension SQL.Migrator {
         try await SQL.Migrator(Array(migrations.prefix { $0.name != name }), table: table).migrate(database)
     }
 
-    /// Runs every migration not yet recorded, in order, on `connection` and inside the caller's transaction: the form
-    /// for a caller that holds a connection and cannot suspend. It makes the bookkeeping table first. A name registered
-    /// twice fails when it is recorded the second time, so the caller's transaction rolls back.
     public func migrate(in connection: borrowing Database.Connection) throws(ISO.`9075`.Error) {
         _ = try connection.execute(bookkeeping)
         for migration in pending(applied: try applied(in: connection)) {
@@ -74,7 +68,6 @@ extension SQL.Migrator {
         }
     }
 
-    /// The statement that makes the table recording which migrations ran, where it does not exist yet.
     private var bookkeeping: ISO.`9075`.Fragment {
         """
         CREATE TABLE IF NOT EXISTS \(table) (
@@ -84,7 +77,6 @@ extension SQL.Migrator {
         """
     }
 
-    /// The names of the migrations recorded as applied on `connection`, which must hold the bookkeeping table.
     public func applied(in connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> Set<String> {
         Set(
             try connection.fetchAll("SELECT \(quote: "name") FROM \(table)") {
@@ -97,7 +89,6 @@ extension SQL.Migrator {
         )
     }
 
-    /// Records `name` as applied on `connection`, inside the caller's transaction.
     public func record(_ name: String, in connection: borrowing Database.Connection) throws(ISO.`9075`.Error) {
         _ = try connection.execute("INSERT INTO \(table) (\(quote: "name")) VALUES (\(.text(name)))")
     }
@@ -110,6 +101,26 @@ extension SQL.Migrator {
             }
         } catch {
             throw .migration(name: migration.name, error)
+        }
+    }
+}
+
+extension SQL.Migrator {
+    public static func migrateAll(
+        _ migrators: [Self],
+        on database: Database
+    ) async throws(Error) {
+        for migrator in migrators {
+            try await migrator.migrate(database)
+        }
+    }
+
+    public static func migrateAll(
+        _ migrators: [Self],
+        in connection: borrowing Database.Connection
+    ) throws(ISO.`9075`.Error) {
+        for migrator in migrators {
+            try migrator.migrate(in: connection)
         }
     }
 }

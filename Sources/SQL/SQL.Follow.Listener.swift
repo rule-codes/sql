@@ -1,8 +1,6 @@
 import ISO_9075_Call_Level_Interface
 
 extension SQL.Follow {
-    /// The actor a stream's followed read listens on: a followed read has a listener on an actor, so that a write can
-    /// wait until the listener has handled what it wrote.
     actor Listener {}
 }
 

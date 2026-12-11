@@ -7,7 +7,6 @@ package struct CopyOnWrite<Value> {
         self.box = Ownership.Box(wrappedValue)
     }
 
-    /// A property wrapper's `wrappedValue` has to be declared in its body.
     package var wrappedValue: Value {
         get { box.value }
         set { box.value = newValue }

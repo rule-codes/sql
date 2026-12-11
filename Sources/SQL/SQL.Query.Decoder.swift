@@ -3,7 +3,6 @@ public import IETF_RFC_4122
 public import Time
 
 extension SQL.Query {
-    /// A decoder may be non-escapable: one that reads a row its connection lends cannot outlive that row.
     public protocol Decoder: ~Escapable {
         mutating func decode(_ columnType: [Byte].Type) throws(SQL.Query.Decoding.Error) -> [Byte]?
 
@@ -68,7 +67,6 @@ extension SQL.Query.Decoder where Self: ~Escapable {
         _ column: Column
     ) throws(SQL.Query.Decoding.Error) -> Value.QueryOutput?
     where Column.Value == Value? {
-        // WHY: `?? nil` makes the call pick the other overload; without it, this one calls itself.
         // swiftlint:disable:next redundant_nil_coalescing
         try decode(column) ?? nil
     }

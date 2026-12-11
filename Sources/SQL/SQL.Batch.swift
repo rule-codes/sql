@@ -1,10 +1,7 @@
 extension SQL {
-    /// Batching utilities for bounded-size bulk SQL operations (e.g. 500-row inserts).
     public enum Batch {
-        /// Default chunk size that stays safely below SQLite/PostgreSQL bind-parameter limits.
         public static let defaultChunkSize: Int = 500
 
-        /// Invokes `body` on contiguous slices of `items`, each of at most `chunkSize` elements.
         public static func forEach<Element, Failure: Swift.Error>(
             _ items: [Element],
             chunkSize: Int = defaultChunkSize,

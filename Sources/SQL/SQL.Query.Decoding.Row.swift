@@ -4,10 +4,6 @@ public import ISO_9075_Call_Level_Interface
 public import Time
 
 extension SQL.Query.Decoding {
-    /// Decodes the columns of one row, in order.
-    ///
-    /// Over a row that its connection lends, the decoder is not escapable either: it cannot be kept past the row. Over a
-    /// row that owns its values it is an ordinary value.
     public struct Row<Source: ISO.`9075`.Row & ~Escapable>: SQL.Query.Decoder, ~Escapable {
         @usableFromInline let row: Source
         @usableFromInline var index = 0

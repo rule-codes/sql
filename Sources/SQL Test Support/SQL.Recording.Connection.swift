@@ -3,7 +3,6 @@ public import SQL
 internal import Synchronization
 
 extension SQL.Recording {
-    /// A view of the database that cannot outlive the scope it is lent to.
     public struct Connection: ISO.`9075`.Connection, ~Copyable, ~Escapable {
         let database: SQL.Recording
 

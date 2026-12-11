@@ -3,27 +3,18 @@ public import SQL
 public import Test
 
 extension Test::Test.Snapshot.Strategy where Value: SQL::SQL.Statement, Format == Swift.String {
-    /// The statement's SQL, with values inline.
     public static var sql: Self {
         Test::Test.Snapshot.Strategy<Swift.String, Swift.String>.lines.pullback(\.query.debugDescription)
     }
 }
 
 extension Test::Test.Snapshot.Strategy where Value: SQL.Query.Expression, Format == Swift.String {
-    /// The expression's SQL, with values inline.
     public static var sql: Self {
         Test::Test.Snapshot.Strategy<Swift.String, Swift.String>.lines.pullback(\.queryFragment.debugDescription)
     }
 }
 
 extension Test::Test.Snapshot.Strategy where Format == Swift.String {
-    /// The rows `execute` returns for the value, drawn as a table.
-    ///
-    /// A tuple row has one column per element; any other row has one column. A cell, and each stored property
-    /// a cell shows, is what `drawing` returns for it where that is not `nil`; otherwise `nil` for an absent
-    /// value, a quoted literal for a string, the type's own description where it has one, the SQL literal it
-    /// binds as where it has none, and otherwise the value's type name with one line per stored property.
-    /// No rows render as `(No results)`, and a thrown error renders as its description.
     public static func rows<Row, Failure: Swift.Error>(
         _ execute: @escaping (Value) throws(Failure) -> [Row],
         drawing: @escaping (Any) -> Swift.String? = { _ in nil }

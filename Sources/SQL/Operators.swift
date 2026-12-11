@@ -424,14 +424,11 @@ extension SQL.Expression<String> {
 }
 
 extension SQL.Query.Expression where QueryValue: SQL.Query.Expression {
-    /// Whether the value is one of `expression`'s elements. With no elements it is false, rendered as `(1 = 0)`:
-    /// SQL has no empty list, and PostgreSQL refuses `IN ()`.
     public func `in`<S: Swift.Sequence>(_ expression: S) -> some SQL.Query.Expression<Bool>
     where S.Element: SQL.Query.Expression<QueryValue> {
         Membership(lhs: self, negated: false, elements: Array(expression))
     }
 
-    /// Whether the value is none of `expression`'s elements. With no elements it is true, rendered as `(1 = 1)`.
     public func not<S: Swift.Sequence>(in expression: S) -> some SQL.Query.Expression<Bool>
     where S.Element: SQL.Query.Expression<QueryValue> {
         Membership(lhs: self, negated: true, elements: Array(expression))
@@ -509,7 +506,6 @@ extension Sequence where Element: SQL.Query.Expression, Element.QueryValue: SQL.
     fileprivate typealias Expression = _SequenceExpression<Self>
 }
 
-/// `lhs IN (…)` or `lhs NOT IN (…)` over a list of values, which renders as a constant when the list is empty.
 private struct Membership: SQL.Query.Expression {
 
     let queryFragment: ISO.`9075`.Fragment
