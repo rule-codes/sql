@@ -90,8 +90,18 @@ extension SQL.Query.Expression where QueryValue == String {
         _ offset: some SQL.Query.Expression<Int>,
         _ length: (some SQL.Query.Expression<Int>)? = Int?.none
     ) -> some SQL.Query.Expression<QueryValue> {
-        guard let length else { return SQL.Query.Function("substr", self, offset) }
-        return SQL.Query.Function("substr", self, offset, length)
+        let from = SQL.Expression("CAST(\(offset) AS INTEGER)", as: Int.self)
+        guard let length else { return SQL.Query.Function("substr", self, from) }
+        return SQL.Query.Function("substr", self, from, SQL.Expression("CAST(\(length) AS INTEGER)", as: Int.self))
+    }
+
+    public func hasSuffix(_ suffix: String) -> some SQL.Query.Expression<Bool> {
+        // swift-linter:disable:next string utf8 scanning
+        // REASON: SQL length and substr count characters, not bytes, so the suffix is counted the same way.
+        let count = suffix.unicodeScalars.count
+        let long: some SQL.Query.Expression<Bool> = length() >= count
+        let ends: some SQL.Query.Expression<Bool> = substr(length() - (count - 1)).eq(suffix)
+        return long && ends
     }
 
     public func trim(

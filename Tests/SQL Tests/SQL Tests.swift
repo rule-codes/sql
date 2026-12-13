@@ -34,6 +34,18 @@ extension `SQL Tests` {
             )
         }
 
+        @Test func `substr casts its offset and length to INTEGER, which a bound integer is not on PostgreSQL`() throws {
+            let rendering = try Numbered().render(Reminder.select { $0.title.substr($0.title.length() + 1, 2) }.query)
+            #expect(rendering.sql.hasPrefix(#"SELECT substr("reminder"."title", CAST((length("reminder"."title")) + ($1) AS INTEGER), CAST($2 AS INTEGER))"#))
+            #expect(rendering.values == [.int(1), .int(2)])
+        }
+
+        @Test func `hasSuffix compares the last characters, counted from the length, and binds the suffix`() throws {
+            let rendering = try Numbered().render(Reminder.where { $0.title.hasSuffix(" Store") }.select(\.id).query)
+            #expect(rendering.values == [.int(6), .int(5), .text(" Store")])
+            #expect(rendering.sql.contains(#"substr("reminder"."title", CAST((length("reminder"."title")) - ($2) AS INTEGER))"#))
+        }
+
         @Test func `an insert binds each given column of its draft`() throws {
             let rendering = try Numbered().render(Reminder.insert { Reminder.Draft(title: "Groceries") }.query)
             #expect(rendering.values == [.text("Groceries"), .bool(false)])
