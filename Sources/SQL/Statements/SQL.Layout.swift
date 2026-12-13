@@ -15,7 +15,6 @@ extension SQL {
 }
 
 extension SQL.Layout {
-
     package static func elements<each V: SQL.Query.Representable>(for types: repeat (each V).Type) -> [SQL.Layout] {
         var elements: [SQL.Layout] = []
         var offset = 0
@@ -84,9 +83,4 @@ extension SQL.Table {
             columns: TableColumns.writable.map { SQL.Layout.Column(name: $0.name, decoding: $0.decoding) }
         )
     }
-}
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Layout")
-    public typealias ValuesElement = SQL.Layout
 }

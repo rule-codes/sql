@@ -601,11 +601,6 @@ extension SQL.Table {
     }
 }
 
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Rows.Builder")
-    public typealias InsertValuesBuilder<Value> = SQL.Rows<Value>.Builder
-}
-
 extension SQL.Insert {
     public func returning<QueryValue: SQL.Query.Representable>(
         _ selection: (Into.TableColumns) -> SQL.Columns.Stored<Into, QueryValue>

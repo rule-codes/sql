@@ -94,8 +94,3 @@ extension SQL.Query.Bindable where Self: RawRepresentable, RawValue: SQL.Query.B
     // REASON: one family with `queryFragment`, which keeps its `query` word (see SQL.Query.Expression); a bare `binding` would split the family.
     public var queryBinding: ISO.`9075`.Value { rawValue.queryBinding }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Bindable")
-    public typealias QueryBindable = SQL.Query.Bindable
-}

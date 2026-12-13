@@ -123,8 +123,3 @@ extension SQL.Query.Aggregate {
         return query
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Aggregate")
-    public typealias AggregateFunctionExpression<QueryValue> = SQL.Query.Aggregate<QueryValue>
-}

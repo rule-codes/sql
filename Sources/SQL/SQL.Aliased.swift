@@ -143,11 +143,3 @@ extension ISO.`9075`.Fragment {
         return query
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Aliased")
-    public typealias TableAlias<Base, Name: SQL.Alias> = SQL.Aliased<Base, Name>
-
-    @available(*, deprecated, renamed: "SQL.Alias")
-    public typealias AliasName = SQL.Alias
-}

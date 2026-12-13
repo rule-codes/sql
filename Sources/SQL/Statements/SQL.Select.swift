@@ -78,26 +78,6 @@ extension SQL.Table {
         SQL.Where().join(left: other, on: constraint)
     }
 
-    @available(*, deprecated, renamed: "join(left:on:)")
-    public static func leftJoin<
-        each C: SQL.Query.Representable,
-        F: SQL.Table,
-        each J: SQL.Table
-    >(
-        _ other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
-        on constraint: (
-            (TableColumns, F.TableColumns, repeat (each J).TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    )
-        -> SQL.Select<
-            (repeat (each C)._Optionalized),
-            Self,
-            (F._Optionalized, repeat (each J)._Optionalized)
-        >
-    {
-        join(left: other, on: constraint)
-    }
-
     @_documentation(visibility: private)
     public static func join<each C: SQL.Query.Representable, F: SQL.Table>(
         left other: some SQL.Query.Select<(repeat each C), F, ()>,
@@ -106,17 +86,6 @@ extension SQL.Table {
         ) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat (each C)._Optionalized), Self, F._Optionalized> {
         SQL.Where().join(left: other, on: constraint)
-    }
-
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(left:on:)")
-    public static func leftJoin<each C: SQL.Query.Representable, F: SQL.Table>(
-        _ other: some SQL.Query.Select<(repeat each C), F, ()>,
-        on constraint: (
-            (TableColumns, F.TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(repeat (each C)._Optionalized), Self, F._Optionalized> {
-        join(left: other, on: constraint)
     }
 
     public static func join<
@@ -132,20 +101,6 @@ extension SQL.Table {
         SQL.Where<Self>().join(right: other, on: constraint)
     }
 
-    @available(*, deprecated, renamed: "join(right:on:)")
-    public static func rightJoin<
-        each C: SQL.Query.Representable,
-        F: SQL.Table,
-        each J: SQL.Table
-    >(
-        _ other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
-        on constraint: (
-            (TableColumns, F.TableColumns, repeat (each J).TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(repeat each C), Self._Optionalized, (F, repeat each J)> {
-        join(right: other, on: constraint)
-    }
-
     @_documentation(visibility: private)
     public static func join<each C: SQL.Query.Representable, F: SQL.Table>(
         right other: some SQL.Query.Select<(repeat each C), F, ()>,
@@ -154,17 +109,6 @@ extension SQL.Table {
         ) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat each C), Self._Optionalized, F> {
         SQL.Where<Self>().join(right: other, on: constraint)
-    }
-
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(right:on:)")
-    public static func rightJoin<each C: SQL.Query.Representable, F: SQL.Table>(
-        _ other: some SQL.Query.Select<(repeat each C), F, ()>,
-        on constraint: (
-            (TableColumns, F.TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(repeat each C), Self._Optionalized, F> {
-        join(right: other, on: constraint)
     }
 
     public static func join<
@@ -186,26 +130,6 @@ extension SQL.Table {
         SQL.Where<Self>().join(full: other, on: constraint)
     }
 
-    @available(*, deprecated, renamed: "join(full:on:)")
-    public static func fullJoin<
-        each C: SQL.Query.Representable,
-        F: SQL.Table,
-        each J: SQL.Table
-    >(
-        _ other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
-        on constraint: (
-            (TableColumns, F.TableColumns, repeat (each J).TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    )
-        -> SQL.Select<
-            (repeat (each C)._Optionalized),
-            Self._Optionalized,
-            (F._Optionalized, repeat (each J)._Optionalized)
-        >
-    {
-        join(full: other, on: constraint)
-    }
-
     @_documentation(visibility: private)
     public static func join<each C: SQL.Query.Representable, F: SQL.Table>(
         full other: some SQL.Query.Select<(repeat each C), F, ()>,
@@ -214,17 +138,6 @@ extension SQL.Table {
         ) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat (each C)._Optionalized), Self._Optionalized, F._Optionalized> {
         SQL.Where<Self>().join(full: other, on: constraint)
-    }
-
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(full:on:)")
-    public static func fullJoin<each C: SQL.Query.Representable, F: SQL.Table>(
-        _ other: some SQL.Query.Select<(repeat each C), F, ()>,
-        on constraint: (
-            (TableColumns, F.TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(repeat (each C)._Optionalized), Self._Optionalized, F._Optionalized> {
-        join(full: other, on: constraint)
     }
 
     public static func group<C: SQL.Query.Expression>(
@@ -827,16 +740,6 @@ extension SQL.Select where From: SQL.Table {
         )
     }
 
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(left:on:)")
-    public func leftJoin<each C1: SQL.Query.Representable, each C2: SQL.Query.Representable, F: SQL.Table>(
-        _ other: some SQL.Query.Select<(repeat each C2), F, ()>,
-        on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(repeat each C1, repeat (each C2)._Optionalized), From, F._Optionalized>
-    where Columns == (repeat each C1), Joins == () {
-        join(left: other, on: constraint)
-    }
-
     public func join<
         each C1: SQL.Query.Representable,
         each C2: SQL.Query.Representable,
@@ -845,56 +748,6 @@ extension SQL.Select where From: SQL.Table {
         each J2: SQL.Table
     >(
         left other: some SQL.Query.Select<(repeat each C2), F, (repeat each J2)>,
-        on constraint: (
-            (
-                From.TableColumns, repeat (each J1).TableColumns, F.TableColumns,
-                repeat (each J2).TableColumns
-            )
-        ) -> some SQL.Query.Expression<Bool>
-    )
-        -> SQL.Select<
-            (repeat each C1, repeat (each C2)._Optionalized),
-            From,
-            (repeat each J1, F._Optionalized, repeat (each J2)._Optionalized)
-        >
-    where Columns == (repeat each C1), Joins == (repeat each J1) {
-        let other = other.select()
-        let join = _JoinClause(
-            operator: .left,
-            tableReference: other.tableReference,
-            table: F.self,
-            constraint: constraint(
-                (From.columns, repeat (each J1).columns, F.columns, repeat (each J2).columns)
-            )
-        )
-        return SQL.Select<
-            (repeat each C1, repeat (each C2)._Optionalized),
-            From,
-            (repeat each J1, F._Optionalized, repeat (each J2)._Optionalized)
-        >(
-            isEmpty: isEmpty || other.isEmpty,
-            distinct: isDistinct || other.isDistinct,
-            columns: columns + other.columns,
-            from: from,
-            joins: joins + [join] + other.joins,
-            where: `where` + other.where,
-            group: group + other.group,
-            having: having + other.having,
-            window: window + other.window,
-            order: order + other.order,
-            limit: other.limit ?? limit
-        )
-    }
-
-    @available(*, deprecated, renamed: "join(left:on:)")
-    public func leftJoin<
-        each C1: SQL.Query.Representable,
-        each C2: SQL.Query.Representable,
-        F: SQL.Table,
-        each J1: SQL.Table,
-        each J2: SQL.Table
-    >(
-        _ other: some SQL.Query.Select<(repeat each C2), F, (repeat each J2)>,
         on constraint: (
             (
                 From.TableColumns, repeat (each J1).TableColumns, F.TableColumns,
@@ -983,28 +836,6 @@ extension SQL.Select where From: SQL.Table {
         )
     }
 
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(left:on:)")
-    public func leftJoin<
-        each C1: SQL.Query.Representable,
-        each C2: SQL.Query.Representable,
-        F: SQL.Table,
-        each J: SQL.Table
-    >(
-        _ other: some SQL.Query.Select<(repeat each C2), F, ()>,
-        on constraint: (
-            (From.TableColumns, repeat (each J).TableColumns, F.TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    )
-        -> SQL.Select<
-            (repeat each C1, repeat (each C2)._Optionalized),
-            From,
-            (repeat each J, F._Optionalized)
-        >
-    where Columns == (repeat each C1), Joins == (repeat each J) {
-        join(left: other, on: constraint)
-    }
-
     @_disfavoredOverload
     @_documentation(visibility: private)
     public func join<F: SQL.Table, each J: SQL.Table>(
@@ -1036,18 +867,6 @@ extension SQL.Select where From: SQL.Table {
             order: order + other.order,
             limit: other.limit ?? limit
         )
-    }
-
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(left:on:)")
-    public func leftJoin<F: SQL.Table, each J: SQL.Table>(
-        _ other: some SQL.Query.Select<(), F, (repeat each J)>,
-        on constraint: (
-            (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<QueryValue, From, (F._Optionalized, repeat (each J)._Optionalized)>
-    where QueryValue: SQL.Query.Representable {
-        join(left: other, on: constraint)
     }
 
     @_disfavoredOverload
@@ -1084,18 +903,6 @@ extension SQL.Select where From: SQL.Table {
     }
 
     @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(left:on:)")
-    public func leftJoin<F: SQL.Table>(
-        _ other: some SQL.SelectStatementOf<F>,
-        on constraint: (
-            (From.TableColumns, Joins.TableColumns, F.TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(), From, (Joins, F._Optionalized)>
-    where Joins: SQL.Table {
-        join(left: other, on: constraint)
-    }
-
-    @_documentation(visibility: private)
     public func join<each C1: SQL.Query.Representable, each C2: SQL.Query.Representable, F: SQL.Table>(
         right other: some SQL.Query.Select<(repeat each C2), F, ()>,
         on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
@@ -1121,16 +928,6 @@ extension SQL.Select where From: SQL.Table {
             order: order + other.order,
             limit: other.limit ?? limit
         )
-    }
-
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(right:on:)")
-    public func rightJoin<each C1: SQL.Query.Representable, each C2: SQL.Query.Representable, F: SQL.Table>(
-        _ other: some SQL.Query.Select<(repeat each C2), F, ()>,
-        on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(repeat each C1, repeat each C2), From._Optionalized, F>
-    where Columns == (repeat each C1), Joins == () {
-        join(right: other, on: constraint)
     }
 
     public func join<
@@ -1182,56 +979,6 @@ extension SQL.Select where From: SQL.Table {
         )
     }
 
-    @available(*, deprecated, renamed: "join(right:on:)")
-    public func rightJoin<
-        each C1: SQL.Query.Representable,
-        each C2: SQL.Query.Representable,
-        F: SQL.Table,
-        each J1: SQL.Table,
-        each J2: SQL.Table
-    >(
-        _ other: some SQL.Query.Select<(repeat each C2), F, (repeat each J2)>,
-        on constraint: (
-            (
-                From.TableColumns, repeat (each J1).TableColumns, F.TableColumns,
-                repeat (each J2).TableColumns
-            )
-        ) -> some SQL.Query.Expression<Bool>
-    )
-        -> SQL.Select<
-            (repeat (each C1)._Optionalized, repeat each C2),
-            From._Optionalized,
-            (repeat (each J1)._Optionalized, F, repeat each J2)
-        >
-    where Columns == (repeat each C1), Joins == (repeat each J1) {
-        let other = other.select()
-        let join = _JoinClause(
-            operator: .right,
-            tableReference: other.tableReference,
-            table: F.self,
-            constraint: constraint(
-                (From.columns, repeat (each J1).columns, F.columns, repeat (each J2).columns)
-            )
-        )
-        return SQL.Select<
-            (repeat (each C1)._Optionalized, repeat each C2),
-            From._Optionalized,
-            (repeat (each J1)._Optionalized, F, repeat each J2)
-        >(
-            isEmpty: isEmpty || other.isEmpty,
-            distinct: isDistinct || other.isDistinct,
-            columns: columns + other.columns,
-            from: from,
-            joins: joins + [join] + other.joins,
-            where: `where` + other.where,
-            group: group + other.group,
-            having: having + other.having,
-            window: window + other.window,
-            order: order + other.order,
-            limit: other.limit ?? limit
-        )
-    }
-
     @_disfavoredOverload
     @_documentation(visibility: private)
     public func join<
@@ -1279,28 +1026,6 @@ extension SQL.Select where From: SQL.Table {
         )
     }
 
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(right:on:)")
-    public func rightJoin<
-        each C1: SQL.Query.Representable,
-        each C2: SQL.Query.Representable,
-        F: SQL.Table,
-        each J: SQL.Table
-    >(
-        _ other: some SQL.Query.Select<(repeat each C2), F, ()>,
-        on constraint: (
-            (From.TableColumns, repeat (each J).TableColumns, F.TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    )
-        -> SQL.Select<
-            (repeat (each C1)._Optionalized, repeat each C2),
-            From._Optionalized,
-            (repeat (each J)._Optionalized, F)
-        >
-    where Columns == (repeat each C1), Joins == (repeat each J) {
-        join(right: other, on: constraint)
-    }
-
     @_disfavoredOverload
     @_documentation(visibility: private)
     public func join<F: SQL.Table, each J: SQL.Table>(
@@ -1332,18 +1057,6 @@ extension SQL.Select where From: SQL.Table {
             order: order + other.order,
             limit: other.limit ?? limit
         )
-    }
-
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(right:on:)")
-    public func rightJoin<F: SQL.Table, each J: SQL.Table>(
-        _ other: some SQL.Query.Select<(), F, (repeat each J)>,
-        on constraint: (
-            (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<QueryValue, From._Optionalized, (F, repeat each J)>
-    where QueryValue: SQL.Query.Representable {
-        join(right: other, on: constraint)
     }
 
     @_disfavoredOverload
@@ -1380,18 +1093,6 @@ extension SQL.Select where From: SQL.Table {
     }
 
     @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(right:on:)")
-    public func rightJoin<F: SQL.Table>(
-        _ other: some SQL.SelectStatementOf<F>,
-        on constraint: (
-            (From.TableColumns, Joins.TableColumns, F.TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(), From._Optionalized, (Joins._Optionalized, F)>
-    where Joins: SQL.Table {
-        join(right: other, on: constraint)
-    }
-
-    @_documentation(visibility: private)
     public func join<each C1: SQL.Query.Representable, each C2: SQL.Query.Representable, F: SQL.Table>(
         full other: some SQL.Query.Select<(repeat each C2), F, ()>,
         on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
@@ -1424,20 +1125,6 @@ extension SQL.Select where From: SQL.Table {
             order: order + other.order,
             limit: other.limit ?? limit
         )
-    }
-
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(full:on:)")
-    public func fullJoin<each C1: SQL.Query.Representable, each C2: SQL.Query.Representable, F: SQL.Table>(
-        _ other: some SQL.Query.Select<(repeat each C2), F, ()>,
-        on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
-    )
-        -> SQL.Select<
-            (repeat (each C1)._Optionalized, repeat (each C2)._Optionalized), From._Optionalized,
-            F._Optionalized
-        >
-    where Columns == (repeat each C1), Joins == () {
-        join(full: other, on: constraint)
     }
 
     public func join<
@@ -1489,31 +1176,6 @@ extension SQL.Select where From: SQL.Table {
         )
     }
 
-    @available(*, deprecated, renamed: "join(full:on:)")
-    public func fullJoin<
-        each C1: SQL.Query.Representable,
-        each C2: SQL.Query.Representable,
-        F: SQL.Table,
-        each J1: SQL.Table,
-        each J2: SQL.Table
-    >(
-        _ other: some SQL.Query.Select<(repeat each C2), F, (repeat each J2)>,
-        on constraint: (
-            (
-                From.TableColumns, repeat (each J1).TableColumns, F.TableColumns,
-                repeat (each J2).TableColumns
-            )
-        ) -> some SQL.Query.Expression<Bool>
-    )
-        -> SQL.Select<
-            (repeat (each C1)._Optionalized, repeat (each C2)._Optionalized),
-            From._Optionalized,
-            (repeat (each J1)._Optionalized, F._Optionalized, repeat (each J2)._Optionalized)
-        >
-    where Columns == (repeat each C1), Joins == (repeat each J1) {
-        join(full: other, on: constraint)
-    }
-
     @_disfavoredOverload
     @_documentation(visibility: private)
     public func join<
@@ -1561,28 +1223,6 @@ extension SQL.Select where From: SQL.Table {
         )
     }
 
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(full:on:)")
-    public func fullJoin<
-        each C1: SQL.Query.Representable,
-        each C2: SQL.Query.Representable,
-        F: SQL.Table,
-        each J: SQL.Table
-    >(
-        _ other: some SQL.Query.Select<(repeat each C2), F, ()>,
-        on constraint: (
-            (From.TableColumns, repeat (each J).TableColumns, F.TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    )
-        -> SQL.Select<
-            (repeat (each C1)._Optionalized, repeat (each C2)._Optionalized),
-            From._Optionalized,
-            (repeat (each J)._Optionalized, F._Optionalized)
-        >
-    where Columns == (repeat each C1), Joins == (repeat each J) {
-        join(full: other, on: constraint)
-    }
-
     @_disfavoredOverload
     @_documentation(visibility: private)
     public func join<F: SQL.Table, each J: SQL.Table>(
@@ -1618,18 +1258,6 @@ extension SQL.Select where From: SQL.Table {
         )
     }
 
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(full:on:)")
-    public func fullJoin<F: SQL.Table, each J: SQL.Table>(
-        _ other: some SQL.Query.Select<(), F, (repeat each J)>,
-        on constraint: (
-            (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<QueryValue, From._Optionalized, (F._Optionalized, repeat (each J)._Optionalized)>
-    where QueryValue: SQL.Query.Representable {
-        join(full: other, on: constraint)
-    }
-
     @_disfavoredOverload
     @_documentation(visibility: private)
     public func join<F: SQL.Table>(
@@ -1661,18 +1289,6 @@ extension SQL.Select where From: SQL.Table {
             order: order + other.order,
             limit: other.limit ?? limit
         )
-    }
-
-    @_documentation(visibility: private)
-    @available(*, deprecated, renamed: "join(full:on:)")
-    public func fullJoin<F: SQL.Table>(
-        _ other: some SQL.SelectStatementOf<F>,
-        on constraint: (
-            (From.TableColumns, Joins.TableColumns, F.TableColumns)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(), From._Optionalized, (Joins._Optionalized, F._Optionalized)>
-    where Joins: SQL.Table {
-        join(full: other, on: constraint)
     }
 
     public func `where`(
@@ -2194,11 +1810,6 @@ extension SQL.Select {
         get { clauses.from }
         set { clauses.from = newValue }
     }
-}
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Columns.Values")
-    public typealias ValuesColumns<Value> = SQL.Columns.Values<Value>
 }
 
 extension SQL.Select where From: SQL.Table {

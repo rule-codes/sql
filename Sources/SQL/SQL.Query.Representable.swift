@@ -100,8 +100,3 @@ extension UInt64: SQL.Query.Representable {}
 extension Time.Instant: SQL.Query.Representable {}
 
 extension IETF.RFC.`4122`.UUID: SQL.Query.Representable {}
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Representable")
-    public typealias QueryRepresentable = SQL.Query.Representable
-}

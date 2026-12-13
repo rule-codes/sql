@@ -46,6 +46,3 @@ extension SQL.Counting {
         return try await base.withRollback(body)
     }
 }
-
-@available(*, deprecated, renamed: "SQL.Counting")
-public typealias CountingDatabase<Base: ISO.`9075`.Database> = SQL.Counting<Base>

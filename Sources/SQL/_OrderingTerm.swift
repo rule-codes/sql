@@ -13,15 +13,3 @@ public struct _OrderingTerm<Value>: SQL.Query.Expression, Sendable {
         self.nulls = nulls
     }
 }
-
-extension _OrderingTerm {
-    @available(*, deprecated, renamed: "operand")
-    public var baseQueryFragment: ISO.`9075`.Fragment {
-        operand
-    }
-
-    @available(*, deprecated, renamed: "nulls")
-    public var nullOrdering: SQL.Nulls? {
-        nulls
-    }
-}

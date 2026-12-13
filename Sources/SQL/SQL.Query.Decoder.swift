@@ -45,13 +45,6 @@ extension SQL.Query.Decoder where Self: ~Escapable {
         try (repeat (each T)(decoder: &self).queryOutput)
     }
 
-    @available(*, deprecated, renamed: "decode(columns:)")
-    public mutating func decodeColumns<each T: SQL.Query.Representable>(
-        _ columnTypes: (repeat each T).Type
-    ) throws(SQL.Query.Decoding.Error) -> (repeat (each T).QueryOutput) {
-        try decode(columns: columnTypes)
-    }
-
     @inlinable
     @inline(__always)
     public mutating func decode<Column: _TableColumnExpression>(
@@ -70,9 +63,4 @@ extension SQL.Query.Decoder where Self: ~Escapable {
         // swiftlint:disable:next redundant_nil_coalescing
         try decode(column) ?? nil
     }
-}
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Decoder")
-    public typealias QueryDecoder = SQL.Query.Decoder
 }

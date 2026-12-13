@@ -79,8 +79,3 @@ extension SQL.Updates.Group {
         }
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Updates.Group")
-    public typealias UpdatesGroup<Base: SQL.Table, Values: SQL.Table> = SQL.Updates<Base>.Group<Values> where Values.QueryOutput: SQL.Table
-}

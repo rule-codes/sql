@@ -121,6 +121,7 @@ let package = Package(
             name: "SQL Tests",
             dependencies: [
                 .target(name: "SQL"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "SQL Macros"),
                 .target(name: "SQL Test Support"),
                 .product(name: "Order", package: "order"),

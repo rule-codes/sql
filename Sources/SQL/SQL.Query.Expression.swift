@@ -27,8 +27,3 @@ extension SQL.Query.Expression {
 public func _columnWidth<Root, Value: SQL.Query.Expression>(_ keyPath: KeyPath<Root, Value>) -> Int {
     Value._columnWidth
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Expression")
-    public typealias QueryExpression = SQL.Query.Expression
-}

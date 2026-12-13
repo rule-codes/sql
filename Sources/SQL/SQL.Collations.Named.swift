@@ -13,8 +13,3 @@ extension SQL.Collations {
         }
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Collations.Named")
-    public typealias NamedCollation = SQL.Collations.Named
-}

@@ -18,8 +18,3 @@ extension SQL.Query.Binding {
         base.queryFragment
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Binding")
-    public typealias BindQueryExpression<QueryValue: SQL.Query.Representable & SQL.Query.Expression> = SQL.Query.Binding<QueryValue>
-}

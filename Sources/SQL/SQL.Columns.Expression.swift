@@ -6,8 +6,3 @@ extension SQL.Columns {
         var name: String { get }
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Columns.Expression")
-    public typealias TableColumnExpression = SQL.Columns.Expression
-}

@@ -143,8 +143,3 @@ extension SQL.Query.Decoding.Row where Source: ~Escapable {
 }
 
 extension SQL.Query.Decoding.Row: Escapable where Source: Escapable {}
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Decoding.Row")
-    public typealias QueryRowDecoder<Source: ISO.`9075`.Row & ~Escapable> = SQL.Query.Decoding.Row<Source>
-}

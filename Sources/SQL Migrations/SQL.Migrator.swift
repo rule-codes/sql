@@ -106,8 +106,8 @@ extension SQL.Migrator {
 }
 
 extension SQL.Migrator {
-    public static func migrateAll(
-        _ migrators: [Self],
+    public static func migrate(
+        all migrators: [Self],
         on database: Database
     ) async throws(Error) {
         for migrator in migrators {
@@ -115,8 +115,8 @@ extension SQL.Migrator {
         }
     }
 
-    public static func migrateAll(
-        _ migrators: [Self],
+    public static func migrate(
+        all migrators: [Self],
         in connection: borrowing Database.Connection
     ) throws(ISO.`9075`.Error) {
         for migrator in migrators {

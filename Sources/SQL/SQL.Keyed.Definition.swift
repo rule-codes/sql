@@ -11,8 +11,3 @@ extension SQL.Keyed {
         var primaryKey: PrimaryColumn { get }
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Keyed.Definition")
-    public typealias PrimaryKeyedTableDefinition = SQL.Keyed.Definition
-}

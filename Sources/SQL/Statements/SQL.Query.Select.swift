@@ -22,17 +22,6 @@ extension SQL.Query.Select {
         result.clauses = select().clauses
         return result
     }
-
-    @available(*, deprecated, renamed: "select()")
-    public func asSelect() -> SQL.Select<QueryValue, From, Joins> {
-        select()
-    }
-
-    @available(*, deprecated, renamed: "star()")
-    public func selectStar<each J: SQL.Table>() -> SQL.Select<(From, repeat each J), From, Joins>
-    where Joins == (repeat each J) {
-        star()
-    }
 }
 
 extension SQL {
@@ -71,9 +60,4 @@ extension _SelectClauses {
             && order.isEmpty
             && limit == nil
     }
-}
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Select")
-    public typealias SelectStatement = SQL.Query.Select
 }

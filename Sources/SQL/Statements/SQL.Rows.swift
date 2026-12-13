@@ -20,8 +20,3 @@ extension SQL.Rows {
         }
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Rows")
-    public typealias ValuesRows<Value> = SQL.Rows<Value>
-}

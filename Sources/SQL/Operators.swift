@@ -434,12 +434,6 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Expression {
         Membership(lhs: self, negated: true, elements: Array(expression))
     }
 
-    @available(*, deprecated, renamed: "not(in:)")
-    public func notIn<S: Swift.Sequence>(_ expression: S) -> some SQL.Query.Expression<Bool>
-    where S.Element: SQL.Query.Expression<QueryValue> {
-        not(in: expression)
-    }
-
     public func `in`(_ query: some SQL.Statement<QueryValue>) -> some SQL.Query.Expression<Bool> {
         SQL.Query.Binary(
             lhs: self,
@@ -454,11 +448,6 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Expression {
             operator: "NOT IN",
             rhs: SQL.Expression("\(query.query)", as: Void.self)
         )
-    }
-
-    @available(*, deprecated, renamed: "not(in:)")
-    public func notIn(_ query: some SQL.Statement<QueryValue>) -> some SQL.Query.Expression<Bool> {
-        not(in: query)
     }
 
     public func between(
@@ -507,7 +496,6 @@ extension Sequence where Element: SQL.Query.Expression, Element.QueryValue: SQL.
 }
 
 private struct Membership: SQL.Query.Expression {
-
     let queryFragment: ISO.`9075`.Fragment
 
     init<Element: SQL.Query.Expression>(lhs: some SQL.Query.Expression, negated: Bool, elements: [Element])
@@ -558,9 +546,4 @@ extension _SequenceExpression {
 
 extension Membership {
     typealias QueryValue = Bool
-}
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Binary")
-    public typealias BinaryOperator<QueryValue> = SQL.Query.Binary<QueryValue>
 }

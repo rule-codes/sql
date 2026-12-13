@@ -186,7 +186,7 @@ extension `Migrator Tests` {
             let migrators = ["_a_migrations", "_b_migrations"].map { table in
                 SQL.Migrator<SQL.Recording>([SQL.Migration(name: "v1") { _ in }], table: ISO.`9075`.Identifier(table))
             }
-            try await SQL.Migrator<SQL.Recording>.migrateAll(migrators, on: database)
+            try await SQL.Migrator<SQL.Recording>.migrate(all: migrators, on: database)
             let created = database.executed.map(\.sql).filter { $0.hasPrefix("CREATE TABLE IF NOT EXISTS") }
             #expect(created.count == 2)
             #expect(created.first?.contains(#""_a_migrations""#) == true)
@@ -201,7 +201,7 @@ extension `Migrator Tests` {
             )
             let after = SQL.Migrator<SQL.Recording>([SQL.Migration(name: "v1") { _ in }], table: ISO.`9075`.Identifier("_b_migrations"))
             await #expect(throws: SQL.Migrator<SQL.Recording>.Error.migration(name: "v1", .execution("boom"))) {
-                try await SQL.Migrator<SQL.Recording>.migrateAll([failing, after], on: database)
+                try await SQL.Migrator<SQL.Recording>.migrate(all: [failing, after], on: database)
             }
             #expect(database.executed.contains { $0.sql.contains("_b_migrations") } == false)
         }
@@ -212,7 +212,7 @@ extension `Migrator Tests` {
                 SQL.Migrator<SQL.Recording>([SQL.Migration(name: "v1") { _ in }], table: ISO.`9075`.Identifier(table))
             }
             try await database.write { (connection: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in
-                try SQL.Migrator<SQL.Recording>.migrateAll(migrators, in: connection)
+                try SQL.Migrator<SQL.Recording>.migrate(all: migrators, in: connection)
             }
             #expect(database.scopes == [.write])
             #expect(database.executed.map(\.sql).filter { $0.hasPrefix("CREATE TABLE IF NOT EXISTS") }.count == 2)

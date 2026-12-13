@@ -10,8 +10,3 @@ extension SQL.Query.Decoding {
         case overflow(String)
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Decoding.Error")
-    public typealias QueryDecodingError = SQL.Query.Decoding.Error
-}

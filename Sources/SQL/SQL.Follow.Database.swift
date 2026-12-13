@@ -30,11 +30,3 @@ extension SQL.Follow.Database {
         }
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Follow.Database")
-    public typealias FollowingDatabase = SQL.Follow.Database
-
-    @available(*, deprecated, renamed: "SQL.Follow.Read")
-    public typealias FollowedRead<Value> = SQL.Follow.Read<Value>
-}

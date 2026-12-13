@@ -80,11 +80,3 @@ extension SQL.Query.Partial where QueryValue: SQL.Table {
         SQL.CTE(tableName: "\(QueryValue.self)", select: query, materialization: materialization)
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.CTE")
-    public typealias CommonTableExpressionClause = SQL.CTE
-
-    @available(*, deprecated, renamed: "SQL.CTE.Builder")
-    public typealias CommonTableExpressionBuilder = SQL.CTE.Builder
-}

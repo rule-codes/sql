@@ -35,8 +35,3 @@ extension SQL.Columns {
         }
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Columns.Generated")
-    public typealias GeneratedColumn<Root: SQL.Table, Value: SQL.Query.Representable & SQL.Query.Bindable> = SQL.Columns.Generated<Root, Value>
-}

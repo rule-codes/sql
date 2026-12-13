@@ -180,8 +180,3 @@ extension SQL.Query.Decodable where Self: RawRepresentable, RawValue: SQL.Query.
         self = rawRepresentable
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Decodable")
-    public typealias QueryDecodable = SQL.Query.Decodable
-}

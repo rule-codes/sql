@@ -10,16 +10,6 @@ extension SQL {
 }
 
 extension SQL.Definition {
-    @available(*, deprecated, renamed: "all")
-    public static var allColumns: [SQL.Column<QueryValue>] {
-        all
-    }
-
-    @available(*, deprecated, renamed: "writable")
-    public static var writableColumns: [SQL.Column<QueryValue>] {
-        writable
-    }
-
     public var queryFragment: ISO.`9075`.Fragment {
         Self.all.map(\.queryFragment).joined(separator: ", ")
     }
@@ -38,9 +28,4 @@ extension SQL.Definition {
     public var _allFragments: [ISO.`9075`.Fragment] {
         Self.all.map(\.queryFragment)
     }
-}
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Definition")
-    public typealias TableDefinition = SQL.Definition
 }

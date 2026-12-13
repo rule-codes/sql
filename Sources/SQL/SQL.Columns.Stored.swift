@@ -6,11 +6,6 @@ extension SQL.Columns.Expression {
     public var returning: ISO.`9075`.Fragment {
         Value.queryFragment(decoding: "\(quote: name)")
     }
-
-    @available(*, deprecated, renamed: "returning")
-    public var returningFragment: ISO.`9075`.Fragment {
-        returning
-    }
 }
 
 extension SQL.Columns {
@@ -134,9 +129,4 @@ extension SQL.Columns.Generated {
     public var _columns: [SQL.Column<Root>] {
         [SQL.Column(name: name, isWritable: false, keyPath: keyPath, as: Value.self)]
     }
-}
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Columns.Stored")
-    public typealias TableColumn<Root: SQL.Table, Value: SQL.Query.Representable & SQL.Query.Bindable> = SQL.Columns.Stored<Root, Value>
 }

@@ -203,8 +203,3 @@ extension SQL.Delete where From: SQL.Draft, From.SourceTable: SQL.Keyed.Table {
         self.where { $0.primaryKey.in(primaryKeys) }
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Keyed.Table")
-    public typealias PrimaryKeyedTable = SQL.Keyed.Table
-}

@@ -28,8 +28,3 @@ extension ISO.`9075`.Error: SQL.Failure {
         self = error
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Failure")
-    public typealias TransactionError = SQL.Failure
-}

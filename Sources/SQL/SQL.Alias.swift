@@ -11,9 +11,4 @@ extension SQL.Alias {
     public static var name: String {
         _typeName(Self.self, qualified: false).lowercased(.word)
     }
-
-    @available(*, deprecated, renamed: "name")
-    public static var aliasName: String {
-        name
-    }
 }

@@ -57,11 +57,6 @@ extension SQL.Column {
         decoding("\(quote: name)")
     }
 
-    @available(*, deprecated, renamed: "returning")
-    public var returningFragment: ISO.`9075`.Fragment {
-        returning
-    }
-
     var fieldOffset: Int? {
         keyPath.flatMap { MemoryLayout<Root>.offset(of: $0) }
     }

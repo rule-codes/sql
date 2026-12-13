@@ -45,8 +45,3 @@ extension _OrderingTerm {
         return "\(operand) \(direction)\(nulls)"
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Nulls")
-    public typealias NullOrdering = SQL.Nulls
-}

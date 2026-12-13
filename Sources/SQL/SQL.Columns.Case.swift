@@ -253,11 +253,3 @@ extension SQL.Aliased.TableColumns {
         )
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Columns.Case")
-    public typealias CaseColumn<Root: SQL.Table, Payload: SQL.Query.Representable & SQL.Query.Bindable> = SQL.Columns.Case<Root, Payload>
-
-    @available(*, deprecated, renamed: "SQL.Columns.Variant")
-    public typealias CaseColumnGroup<Root: SQL.Table, Payload: SQL.Table> = SQL.Columns.Variant<Root, Payload> where Payload.QueryOutput: SQL.Table
-}

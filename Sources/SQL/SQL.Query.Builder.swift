@@ -77,8 +77,3 @@ extension SQL.Query.Builder<_StatementClause> {
         first + rest.flatMap(\.self)
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Builder")
-    public typealias QueryFragmentBuilder<Clause> = SQL.Query.Builder<Clause>
-}

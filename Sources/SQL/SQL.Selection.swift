@@ -7,11 +7,6 @@ extension SQL {
 }
 
 extension SQL.Selection {
-    @available(*, deprecated, renamed: "all")
-    public var allColumns: [ISO.`9075`.Fragment] {
-        all
-    }
-
     public var queryFragment: ISO.`9075`.Fragment {
         guard _isSelecting else { return all.joined(separator: ", ") }
         return zip(all, QueryValue.TableColumns.all)
@@ -30,9 +25,4 @@ extension SQL.Selection {
 
 extension SQL.Table {
     public typealias Columns = Selection
-}
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Selection")
-    public typealias TableExpression = SQL.Selection
 }

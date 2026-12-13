@@ -69,11 +69,6 @@ extension SQL.Query.Expression where QueryValue == String {
     public func octets() -> some SQL.Query.Expression<Int> {
         SQL.Query.Function("octet_length", self)
     }
-
-    @available(*, deprecated, renamed: "octets()")
-    public func octetLength() -> some SQL.Query.Expression<Int> {
-        octets()
-    }
 }
 
 extension SQL.Query.Expression where QueryValue == String {
@@ -132,12 +127,4 @@ extension SQL.Query.Function {
     public var queryFragment: ISO.`9075`.Fragment {
         "\(name)(\(arguments.joined(separator: ", ")))"
     }
-}
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Query.Function")
-    public typealias QueryFunction<QueryValue> = SQL.Query.Function<QueryValue>
-
-    @available(*, deprecated, renamed: "SQL.Query.Coalesce")
-    public typealias CoalesceFunction<QueryValue> = SQL.Query.Coalesce<QueryValue>
 }

@@ -3,8 +3,3 @@ import ISO_9075
 extension SQL.Columns {
     public protocol Writable<Root, Value>: SQL.Columns.Expression {}
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Columns.Writable")
-    public typealias WritableTableColumnExpression = SQL.Columns.Writable
-}

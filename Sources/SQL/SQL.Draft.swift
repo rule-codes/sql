@@ -7,8 +7,3 @@ extension SQL {
         init(_ source: SourceTable)
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Draft")
-    public typealias TableDraft = SQL.Draft
-}

@@ -63,8 +63,3 @@ extension SQL.Seeds {
         }
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Seeds.Builder")
-    public typealias SeedsBuilder = SQL.Seeds.Builder
-}

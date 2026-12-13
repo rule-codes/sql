@@ -5,8 +5,3 @@ extension SQL.Columns {
         case virtual, stored
     }
 }
-
-extension SQL {
-    @available(*, deprecated, renamed: "SQL.Columns.Storage")
-    public typealias GeneratedColumnStorage = SQL.Columns.Storage
-}

@@ -11,7 +11,6 @@ extension SQL {
 }
 
 extension SQL.Recording {
-
     public func script(_ rows: [Row]) {
         state.withLock { $0.results.append(rows) }
     }
@@ -66,11 +65,7 @@ extension SQL.Recording {
 }
 
 extension SQL.Recording {
-
     public var executed: [ISO.`9075`.Rendering] { state.withLock { $0.executed } }
 
     public var scopes: [Scope] { state.withLock { $0.scopes } }
 }
-
-@available(*, deprecated, renamed: "SQL.Recording")
-public typealias TestDatabase = SQL.Recording
