@@ -1,26 +1,30 @@
 public import Cardinal
-import Lock
 public import SQL
+internal import Synchronization
 
 extension SQL.Revision {
     public final class Pin: Sendable {
-        let kept: Lock<Cardinal?>
+        let kept: Atomic<Cardinal>
 
         public init() {
-            self.kept = Lock(nil)
+            self.kept = Atomic(Cardinal.max)
         }
     }
 }
 
 extension SQL.Revision.Pin {
-    public var number: Cardinal? { kept.withLock { $0 } }
+    public var number: Cardinal? {
+        let number = kept.load(ordering: .acquiring)
+        return number == .max ? nil : number
+    }
 
     @discardableResult
     public func keep(_ number: Cardinal) -> Cardinal {
-        kept.withLock { kept in
-            if let pinned = kept { return pinned }
-            kept = number
-            return number
-        }
+        let (exchanged, original) = kept.compareExchange(
+            expected: .max,
+            desired: number,
+            ordering: .acquiringAndReleasing
+        )
+        return exchanged ? number : original
     }
 }

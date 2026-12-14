@@ -1,18 +1,17 @@
 import Cache
 public import Cardinal
 public import ISO_9075_Call_Level_Interface
-import Lock
 public import SQL
 
 extension SQL.Revision {
-    public final class Memo<Key: Hashable & Sendable>: Sendable {
-        public let revision: SQL.Revision
+    public actor Memo<Key: Hashable & Sendable> {
+        nonisolated public let revision: SQL.Revision
 
-        let kept: Lock<Cache<Key, any Sendable>.Versioned<Cardinal>>
+        var kept: Cache<Key, any Sendable>.Versioned<Cardinal>
 
         public init(revision: SQL.Revision, capacity: Cardinal = Cardinal(1024)) {
             self.revision = revision
-            self.kept = Lock(Cache<Key, any Sendable>.Versioned<Cardinal>(capacity: capacity))
+            self.kept = Cache<Key, any Sendable>.Versioned<Cardinal>(capacity: capacity)
         }
     }
 }
@@ -25,9 +24,9 @@ extension SQL.Revision.Memo {
         pinned pin: SQL.Revision.Pin? = nil
     ) async throws(T.Failure) -> T.Value where T.Failure: SQL.Failure {
         let number = try await current(in: database, pinned: pin, failing: T.Failure.self)
-        if let value = kept.withLock({ $0.value(for: key, at: number) }) as? T.Value { return value }
+        if let value = kept.value(for: key, at: number) as? T.Value { return value }
         let read = try await database.read(SQL.Revision.Read(transaction, at: revision))
-        kept.withLock { $0.keep(read.value, for: key, at: read.revision) }
+        kept.keep(read.value, for: key, at: read.revision)
         return read.value
     }
 

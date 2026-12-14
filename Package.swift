@@ -28,7 +28,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/cache", branch: "main"),
         .package(url: "https://github.com/rule-codes/nist-fips-180-4", branch: "main"),
-        .package(url: "https://github.com/rule-codes/lock", branch: "main"),
         .package(url: "https://github.com/rule-codes/order", branch: "main"),
         .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
@@ -95,7 +94,6 @@ let package = Package(
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
                 .product(name: "Cache", package: "cache"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Lock", package: "lock"),
             ]
         ),
         .target(
@@ -108,7 +106,6 @@ let package = Package(
                 .product(name: "ISO 9075 Information Schema", package: "iso-9075"),
                 .product(name: "FIPS 180-4", package: "nist-fips-180-4"),
                 .product(name: "FIPS 180-4 Digest", package: "nist-fips-180-4"),
-                .product(name: "Lock", package: "lock"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
