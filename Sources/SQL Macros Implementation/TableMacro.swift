@@ -123,10 +123,7 @@ extension TableMacro: ExtensionMacro {
             }
         }
 
-        let initAccess =
-            draftTableType != nil
-            ? declaration.accessLevelModifier.map { "\($0.name.text) " } ?? ""
-            : "public "
+        let access = Self.access(of: declaration, in: context)
 
         var initDecoder: DeclSyntax?
         if declaration.is(StructDeclSyntax.self) {
@@ -380,7 +377,7 @@ extension TableMacro: ExtensionMacro {
                     columnsProperties.append(
                         """
                         @\(macrosModuleName)::\(raw: primaryKey ? "_PrimaryKeyDefault" : "_ColumnDefinition") \
-                        public var \(primaryKey ? "primaryKey" : identifier) = \
+                        \(raw: access)var \(primaryKey ? "primaryKey" : identifier) = \
                         \(moduleName)::\(raw: tableColumnType)<\
                         QueryValue, \
                         \(raw: columnQueryValueType?.trimmedDescription ?? "_")\
@@ -434,7 +431,7 @@ extension TableMacro: ExtensionMacro {
             }
             initDecoder = """
 
-                \(raw: initAccess)\(nonisolated)\
+                \(raw: access)\(nonisolated)\
                 init(decoder: inout some \(moduleName)::SQL.Query.Decoder & ~Swift.Escapable) throws(\(moduleName)::SQL.Query.Decoding.Error) {
                 \(raw: (decodings + decodingUnwrappings + decodingAssignments).joined(separator: "\n"))
                 }
@@ -590,7 +587,7 @@ extension TableMacro: ExtensionMacro {
                     columnsProperties.append(
                         """
                         @\(macrosModuleName)::_ColumnDefinition \
-                        public var \(primaryKey ? "primaryKey" : identifier) = \
+                        \(raw: access)var \(primaryKey ? "primaryKey" : identifier) = \
                         \(moduleName)::_CaseColumn<\
                         QueryValue, \
                         \(raw: columnQueryValueType.trimmedDescription)\
@@ -625,7 +622,7 @@ extension TableMacro: ExtensionMacro {
             }
             initDecoder = """
 
-                public \(nonisolated)init(decoder: inout some \(moduleName)::SQL.Query.Decoder & ~Swift.Escapable) throws(\(moduleName)::SQL.Query.Decoding.Error) {
+                \(raw: access)\(nonisolated)init(decoder: inout some \(moduleName)::SQL.Query.Decoder & ~Swift.Escapable) throws(\(moduleName)::SQL.Query.Decoding.Error) {
                 \(raw: decodings.joined(separator: "\n"))
                 \(raw: decodingAssignments.joined(separator: " else ")) else {
                 throw \(moduleName)::SQL.Query.Decoding.Error.missingRequiredColumn
@@ -638,7 +635,7 @@ extension TableMacro: ExtensionMacro {
         if draftTableType != nil {
             initFromOther = """
 
-                \(raw: initAccess)\(nonisolated)init(_ other: SourceTable) {
+                \(raw: access)\(nonisolated)init(_ other: SourceTable) {
                 \(all.map { "self.\($0) = other.\($0)" as ExprSyntax }, separator: "\n")
                 }
                 """
@@ -733,6 +730,7 @@ extension TableMacro: MemberMacro {
             return []
         }
         let type = IdentifierTypeSyntax(name: declarationName.trimmed)
+        let access = Self.access(of: declaration, in: context)
         var all: [(name: TokenSyntax, firstName: TokenSyntax, type: TypeSyntax?, default: ExprSyntax?)] =
             []
         var allColumnNames: [TokenSyntax] = []
@@ -937,7 +935,7 @@ extension TableMacro: MemberMacro {
                     columnsProperties.append(
                         """
                         @\(macrosModuleName)::\(raw: primaryKey ? "_PrimaryKeyDefault" : "_ColumnDefinition") \
-                        public var \(primaryKey ? "primaryKey" : identifier) = \
+                        \(raw: access)var \(primaryKey ? "primaryKey" : identifier) = \
                         \(moduleName)::\(raw: tableColumnType)<\
                         QueryValue, \
                         \(raw: columnQueryValueType?.trimmedDescription ?? "_")\
@@ -1112,16 +1110,16 @@ extension TableMacro: MemberMacro {
                 }
                 let witnesses = witnessColumns.compactMap { column in
                     column.default.map {
-                        "@\(macrosModuleName)::_ColumnDefault\npublic static var \(column.name.text.trimmingBackticks())Default = \($0)"
+                        "@\(macrosModuleName)::_ColumnDefault\n\(access)static var \(column.name.text.trimmingBackticks())Default = \($0)"
                     }
                 }
                 columnTypesDecl = """
-                    public protocol _$ColumnTypes {
+                    \(raw: access)protocol _$ColumnTypes {
                     \(raw: requirements.joined(separator: "\n"))
                     }
                     """
                 columnWitnessDecl = """
-                    public \(nonisolated)enum _$ColumnWitness: _$ColumnTypes {
+                    \(raw: access)\(nonisolated)enum _$ColumnWitness: _$ColumnTypes {
                     \(raw: witnesses.joined(separator: "\n"))
                     }
                     """
@@ -1152,7 +1150,7 @@ extension TableMacro: MemberMacro {
 
             selectionInitializers.append(
                 """
-                public init(
+                \(raw: access)init(
                 \(raw: selectionInitArguments)
                 ) {
                 var all: [ISO.`9075`.Fragment] = []
@@ -1235,7 +1233,7 @@ extension TableMacro: MemberMacro {
 
                 caseAccessors.append(
                     """
-                    public \(nonisolated)var _$\(raw: identifier.text.trimmingBackticks()): \(parameter.type.trimmed)? {
+                    \(raw: access)\(nonisolated)var _$\(raw: identifier.text.trimmingBackticks()): \(parameter.type.trimmed)? {
                     guard case .\(identifier)(let value) = self else { return nil }
                     return value
                     }
@@ -1279,7 +1277,7 @@ extension TableMacro: MemberMacro {
                     columnsProperties.append(
                         """
                         @\(macrosModuleName)::_ColumnDefinition \
-                        public var \(primaryKey ? "primaryKey" : identifier) = \
+                        \(raw: access)var \(primaryKey ? "primaryKey" : identifier) = \
                         \(moduleName)::_CaseColumn<\
                         QueryValue, \
                         \(raw: columnQueryValueType.trimmedDescription)\
@@ -1319,7 +1317,7 @@ extension TableMacro: MemberMacro {
 
                 selectionInitializers.append(
                     """
-                    public static func \(identifier)(
+                    \(raw: access)static func \(identifier)(
                     \(firstName) \(identifier): some \(moduleName)::SQL.Query.Expression<\(valueType)>
                     ) -> Self {
                     var all: [ISO.`9075`.Fragment] = []
@@ -1332,43 +1330,20 @@ extension TableMacro: MemberMacro {
 
         var draft: DeclSyntax?
         if node.attributeName.identifier != "_Draft", primaryKey != nil || draftHasLazyColumn {
-            func isReducedVisibility(_ tokenKind: TokenKind?) -> Bool {
-                tokenKind == .keyword(.private) || tokenKind == .keyword(.fileprivate)
-            }
-            let draftAccess: String
             var draftMembers = draftProperties
-            if isReducedVisibility(declaration.accessLevelModifier?.name.tokenKind)
-                || context.lexicalContext.contains(where: {
-                    isReducedVisibility($0.declGroupAccessLevelModifier?.name.tokenKind)
-                })
+            if case .keyword(let keyword) = declaration.accessLevelModifier?.name.tokenKind,
+                [.public, .package].contains(keyword),
+                access != "fileprivate ",
+                let initializer = MemberwiseInitializer(access: keyword, properties: draftProperties)
             {
-                draftAccess = "fileprivate "
-            } else {
-                switch declaration.accessLevelModifier?.name.tokenKind {
-                case nil, .keyword(.internal):
-                    draftAccess = ""
-
-                case .keyword(let access):
-                    draftAccess = "\(declaration.accessLevelModifier?.name.text ?? "") "
-                    if [.public, .package].contains(access),
-                        let initializer = MemberwiseInitializer(
-                            access: access,
-                            properties: draftProperties
-                        )
-                    {
-                        draftMembers.append(initializer.declaration)
-                    }
-
-                default:
-                    draftAccess = "\(declaration.accessLevelModifier?.name.text ?? "") "
-                }
+                draftMembers.append(initializer.declaration)
             }
             draft = """
 
                 @_Draft(\(type).self)
-                \(raw: draftAccess)struct Draft: \
+                \(raw: access)struct Draft: \
                 \(moduleName)::SQL.Draft, \(moduleName)::SQL.Query.Partial {
-                public typealias SourceTable = \(type)
+                \(raw: access)typealias SourceTable = \(type)
                 \(draftMembers, separator: "\n")
                 }
                 """
@@ -1408,17 +1383,17 @@ extension TableMacro: MemberMacro {
         typeAliases.append(contentsOf: [
             """
 
-            public typealias QueryValue = Self
+            \(raw: access)typealias QueryValue = Self
             """,
             """
-            public typealias From = Swift.Never
+            \(raw: access)typealias From = Swift.Never
             """,
         ])
 
         let primaryKeyTypealias: DeclSyntax? = primaryKey.map {
             """
 
-            public typealias PrimaryKey = \($0.queryValueType)
+            \(raw: access)typealias PrimaryKey = \($0.queryValueType)
             """
         }
 
@@ -1446,11 +1421,11 @@ extension TableMacro: MemberMacro {
         var tableMembers: [DeclSyntax] = []
         if node.attributeName.identifier != "_Draft" {
             tableMembers.append(
-                "public \(nonisolated)static var tableName: Swift.String { \(tableName) }"
+                "\(raw: access)\(nonisolated)static var tableName: Swift.String { \(tableName) }"
             )
             if let schemaName {
                 tableMembers.append(
-                    "public \(nonisolated)static let schemaName: Swift.String? = \(schemaName)"
+                    "\(raw: access)\(nonisolated)static let schemaName: Swift.String? = \(schemaName)"
                 )
             }
         }
@@ -1460,26 +1435,26 @@ extension TableMacro: MemberMacro {
                 columnTypesDecl,
                 columnWitnessDecl,
                 """
-                public \(nonisolated)struct TableColumns: \(schemaConformances, separator: ", ") {
-                public typealias QueryValue = \(type.trimmed)\(primaryKeyTypealias)
+                \(raw: access)\(nonisolated)struct TableColumns: \(schemaConformances, separator: ", ") {
+                \(raw: access)typealias QueryValue = \(type.trimmed)\(primaryKeyTypealias)
                 \(columnsProperties, separator: "\n")
-                \(raw: optimizeNoneWorkaround)public static var all: [\(moduleName)::SQL.Column<QueryValue>] {
+                \(raw: optimizeNoneWorkaround)\(raw: access)static var all: [\(moduleName)::SQL.Column<QueryValue>] {
                 var all: [\(moduleName)::SQL.Column<QueryValue>] = []
                 \(raw: allColumnsAssignment)return all
                 }
-                \(raw: optimizeNoneWorkaround)public static var writable: [\(moduleName)::SQL.Column<QueryValue>] {
+                \(raw: optimizeNoneWorkaround)\(raw: access)static var writable: [\(moduleName)::SQL.Column<QueryValue>] {
                 var writable: [\(moduleName)::SQL.Column<QueryValue>] = []
                 \(raw: writableColumnsAssignment)return writable
                 }
-                public var queryFragment: ISO.`9075`.Fragment {
+                \(raw: access)var queryFragment: ISO.`9075`.Fragment {
                 "\(raw: selectedColumns.map { c, _ in #"\(self.\#(c))"# }.joined(separator: ", "))"
                 }
                 }
                 """,
                 """
-                public \(nonisolated)struct Selection: \(moduleName)::SQL.Selection {
-                public typealias QueryValue = \(type.trimmed)
-                public let all: [ISO.`9075`.Fragment]
+                \(raw: access)\(nonisolated)struct Selection: \(moduleName)::SQL.Selection {
+                \(raw: access)typealias QueryValue = \(type.trimmed)
+                \(raw: access)let all: [ISO.`9075`.Fragment]
                 \(selectionInitializers, separator: "\n")
                 }
                 """,
@@ -1488,8 +1463,8 @@ extension TableMacro: MemberMacro {
             .compactMap { $0 }
             + typeAliases
             + [
-                "public \(nonisolated)static var columns: Self.TableColumns { Self.TableColumns() }",
-                "public \(nonisolated)static var _columnWidth: Swift.Int { \(raw: columnWidth) }",
+                "\(raw: access)\(nonisolated)static var columns: Self.TableColumns { Self.TableColumns() }",
+                "\(raw: access)\(nonisolated)static var _columnWidth: Swift.Int { \(raw: columnWidth) }",
             ]
             + tableMembers
         members += caseAccessors
@@ -1566,6 +1541,32 @@ extension TableMacro: MemberAttributeMacro {
             ["@\(macrosModuleName)::ColumnCheck(\(initializer.value.trimmed))"]
         } else {
             []
+        }
+    }
+}
+
+extension TableMacro {
+    static func access(
+        of declaration: some DeclGroupSyntax,
+        in context: some MacroExpansionContext
+    ) -> String {
+        func isReduced(_ tokenKind: TokenKind?) -> Bool {
+            tokenKind == .keyword(.private) || tokenKind == .keyword(.fileprivate)
+        }
+        let modifier = declaration.accessLevelModifier
+        if isReduced(modifier?.name.tokenKind)
+            || context.lexicalContext.contains(where: {
+                isReduced($0.declGroupAccessLevelModifier?.name.tokenKind)
+            })
+        {
+            return "fileprivate "
+        }
+        switch modifier?.name.tokenKind {
+        case nil, .keyword(.internal):
+            return ""
+
+        default:
+            return "\(modifier?.name.text ?? "") "
         }
     }
 }
