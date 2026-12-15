@@ -362,3 +362,110 @@ extension Laws {
         return collector.violations
     }
 }
+
+extension Laws {
+    public static func search(
+        of database: some ISO.`9075`.Database,
+        engine: SQL.Search.Engine,
+        create: ISO.`9075`.Fragment
+    ) async throws(ISO.`9075`.Error) -> [Violation] {
+        try await database.withRollback { connection throws(ISO.`9075`.Error) in
+            _ = try connection.execute(create)
+            try Searched.insert { Self.searched.map { Searched.Draft(id: $0.id, body: $0.body) } }.execute(connection)
+            return try Self.search(on: connection, engine: engine)
+        }
+    }
+
+    static let searched = [
+        Searched(id: 1, body: "Value types in Swift keep structures fast"),
+        Searched(id: 2, body: "A reducer composes; the Store runs effects"),
+        Searched(id: 3, body: "We test the reducer with a TestStore"),
+        Searched(id: 4, body: "Parsers turn strings into values: @Dependency is code"),
+        Searched(id: 5, body: "Store, store, store: the store holds the state of a store"),
+    ]
+
+    static func search(
+        on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
+        engine: SQL.Search.Engine
+    ) throws(ISO.`9075`.Error) -> [Violation] {
+        let column = SQL.Search.Column(\Searched.TableColumns.body)
+        var violations: [Violation] = []
+        func expect<Value: Equatable>(_ law: String, _ expected: Value, _ actual: Value) {
+            if expected != actual { violations.append(Violation(law: law, expected: "\(expected)", actual: "\(actual)")) }
+        }
+        func query(_ text: String) -> SQL.Search.Query {
+            guard let query = SQL.Search.Query(text) else { preconditionFailure("\(text) asks for something") }
+            return query
+        }
+        func ids(_ condition: ISO.`9075`.Fragment) throws(ISO.`9075`.Error) -> [Int] {
+            try SQL.Expression("SELECT \"id\" FROM \"sql_search_laws\" WHERE \(condition) ORDER BY \"id\"", as: Int.self)
+                .fetch.all(connection)
+        }
+        func matching(_ group: SQL.Search.Query.Group) -> ISO.`9075`.Fragment {
+            engine.matches(column, group).queryFragment
+        }
+
+        let every = query("reducer store")
+        let both: [Int] = try SQL.Expression(
+            """
+            SELECT "id" FROM "sql_search_laws" WHERE \(matching(every.groups[0])) \
+            INTERSECT SELECT "id" FROM "sql_search_laws" WHERE \(matching(every.groups[1])) ORDER BY "id"
+            """,
+            as: Int.self
+        )
+        .fetch.all(connection)
+        expect("every word matches", [2], both)
+
+        expect("either word of an OR group matches", [1, 4], try ids(matching(query("parsers OR structures").groups[0])))
+        expect("a stemmed form matches", [2], try ids(matching(query("composing").groups[0])))
+        expect("a required group matches as its match does", [2, 3], try ids(engine.requires(column, query("reducer").groups[0]).queryFragment))
+
+        let excluding = query("reducer -testing")
+        let kept: [Int] = try SQL.Expression(
+            """
+            SELECT "id" FROM "sql_search_laws" WHERE \(matching(excluding.groups[0])) \
+            EXCEPT SELECT "id" FROM "sql_search_laws" WHERE \(matching(excluding.exclusion!)) ORDER BY "id"
+            """,
+            as: Int.self
+        )
+        .fetch.all(connection)
+        expect("an excluded word removes a row", [2], kept)
+
+        let literal = query("\"@dependency\"")
+        expect("a literal matches in any case", [4], try ids(engine.holds(column, literal: literal.literals[0]).queryFragment))
+
+        let reducer = query("reducer").groups[0]
+        let snippet: String? = try SQL.Expression(
+            "SELECT \(engine.snippet(column, reducer)) FROM \"sql_search_laws\" WHERE \(matching(reducer)) AND \"id\" = 2",
+            as: String.self
+        )
+        .fetch.one(connection)
+        expect("a snippet marks the match", ["reducer"], (snippet.map { SQL.Search.Snippet(marked: $0).highlighted } ?? []).map { $0.lowercased() })
+
+        let around: String? = try SQL.Expression(
+            "SELECT \(engine.snippet(column, literal: "@DEPENDENCY", context: 6)) FROM \"sql_search_laws\" WHERE \"id\" = 4",
+            as: String.self
+        )
+        .fetch.one(connection)
+        expect("a literal snippet marks the literal in the text's case", "lues: ⟪@Dependency⟫ is co", around)
+
+        let store = query("store").groups[0]
+        let ranked: [Int] = try SQL.Expression(
+            "SELECT \"id\" FROM \"sql_search_laws\" WHERE \(matching(store)) ORDER BY \(engine.rank(column, store)) DESC",
+            as: Int.self
+        )
+        .fetch.all(connection)
+        expect("the better match ranks first", [5, 2], ranked)
+
+        let exact: [Int] = try ids(engine.contains(exactly: "Store", in: SQL.Expression(column.reference, as: String.self)).queryFragment)
+        expect("exact containment keeps case", [2, 3, 5], exact)
+
+        let position: Int? = try SQL.Expression(
+            "SELECT \(engine.position(of: SQL.Expression("\(bind: "reducer")", as: String.self), in: SQL.Expression(column.reference, as: String.self))) FROM \"sql_search_laws\" WHERE \"id\" = 2",
+            as: Int.self
+        )
+        .fetch.one(connection)
+        expect("a position counts from 1", 3, position)
+        return violations
+    }
+}
