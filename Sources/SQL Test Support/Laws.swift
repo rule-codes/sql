@@ -64,6 +64,7 @@ extension Laws {
         Text(id: 6, body: "xy"),
         Text(id: 7, body: "plain"),
         Text(id: 8, body: "%_\\"),
+        Text(id: 9, body: "Plain"),
     ]
 
     static let tags = [
@@ -224,7 +225,22 @@ extension Laws {
                 try Text.where { $0.body.contains(literal: literal) }.order(by: \.id).select { $0.id }.fetch.all(connection),
                 texts.filter { $0.body.contains(literal) }.map(\.id)
             )
+            expect(
+                "a text has the prefix \(literal) as a literal exactly where it starts with those characters",
+                try Text.where { $0.body.hasPrefix(literal) }.order(by: \.id).select { $0.id }.fetch.all(connection),
+                texts.filter { $0.body.hasPrefix(literal) }.map(\.id)
+            )
         }
+        expect(
+            "like matches with case",
+            try Text.where { $0.body.like("pla%") }.order(by: \.id).select { $0.id }.fetch.all(connection),
+            [7]
+        )
+        expect(
+            "like ignoring case matches either case",
+            try Text.where { $0.body.like(ignoringCase: "PLA%") }.order(by: \.id).select { $0.id }.fetch.all(connection),
+            [7, 9]
+        )
         do throws(ISO.`9075`.Error) {
             try Sample.insert { samples[0] }.execute(connection)
             violations.append(Violation(law: "a duplicate key is refused", expected: "an error", actual: "the row was inserted"))

@@ -12,6 +12,19 @@ extension ISO.`9075`.Fragment.StringInterpolation {
         appendInterpolation(expression.queryFragment)
     }
 
+    public mutating func appendInterpolation<QueryValue: SQL.Query.Bindable>(bind value: QueryValue?) {
+        appendInterpolation(value?.queryBinding ?? .null)
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "Interpolating a string binds it as a value. Use '\\(bind:)' to bind it, or '\\(raw:)' to append raw SQL."
+    )
+    public mutating func appendInterpolation(_ string: String) {
+        appendInterpolation(bind: string)
+    }
+
     public mutating func appendInterpolation(_ expression: some SQL.Query.Expression) {
         appendInterpolation(expression.queryFragment)
     }

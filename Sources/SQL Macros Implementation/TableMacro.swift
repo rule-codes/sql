@@ -356,7 +356,7 @@ extension TableMacro: ExtensionMacro {
                 guard !isEphemeral
                 else { continue }
 
-                if isPrimaryKey {
+                if isPrimaryKey, primaryKey?.identifier.text != identifier.text {
                     primaryKey = (
                         identifier: identifier,
                         label: nil,

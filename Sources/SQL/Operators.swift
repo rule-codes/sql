@@ -394,15 +394,29 @@ extension SQL.Query.Expression where QueryValue == String {
         _ pattern: some StringProtocol,
         escape: Character? = nil
     ) -> some SQL.Query.Expression<Bool> {
-        LikeOperator(string: self, pattern: "\(pattern)", escape: escape)
+        LikeOperator(string: self, pattern: "\(pattern)", escape: escape, foldsCase: false)
+    }
+
+    public func like(
+        ignoringCase pattern: some StringProtocol,
+        escape: Character? = nil
+    ) -> some SQL.Query.Expression<Bool> {
+        LikeOperator(string: self, pattern: "\(pattern)", escape: escape, foldsCase: true)
     }
 
     public func contains(literal: some StringProtocol) -> some SQL.Query.Expression<Bool> {
-        let escaped = String(literal)
+        like("%\(Self.escaped(literal))%", escape: "\\")
+    }
+
+    public func hasPrefix(_ prefix: some StringProtocol) -> some SQL.Query.Expression<Bool> {
+        like("\(Self.escaped(prefix))%", escape: "\\")
+    }
+
+    private static func escaped(_ literal: some StringProtocol) -> String {
+        String(literal)
             .replacing("\\", with: "\\\\")
             .replacing("%", with: "\\%")
             .replacing("_", with: "\\_")
-        return like("%\(escaped)%", escape: "\\")
     }
 }
 
@@ -497,6 +511,7 @@ private struct LikeOperator<
     let string: LHS
     let pattern: RHS
     let escape: Character?
+    let foldsCase: Bool
 }
 
 extension Sequence where Element: SQL.Query.Expression, Element.QueryValue: SQL.Query.Expression {
@@ -539,7 +554,14 @@ extension LikeOperator {
     typealias QueryValue = Bool
 
     var queryFragment: ISO.`9075`.Fragment {
-        var query: ISO.`9075`.Fragment = "(\(string.queryFragment) LIKE \(pattern.queryFragment)"
+        var query: ISO.`9075`.Fragment =
+            foldsCase
+            ? """
+            (\(ISO.`9075`.Keyword.caseFoldOpen)\(string.queryFragment)\(ISO.`9075`.Keyword.caseFoldClose) \
+            \(ISO.`9075`.Keyword.caseInsensitiveLike) \
+            \(ISO.`9075`.Keyword.caseFoldOpen)\(pattern.queryFragment)\(ISO.`9075`.Keyword.caseFoldClose)
+            """
+            : "(\(string.queryFragment) LIKE \(pattern.queryFragment)"
         if let escape {
             query.append(" ESCAPE \(bind: String(escape))")
         }

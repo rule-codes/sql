@@ -1347,6 +1347,7 @@ extension SQL.Select where From: SQL.Table {
     public func and(_ other: SQL.Where<From>) -> Self {
         var select = self
         select.where = (select.where + other.predicates).removingDuplicates()
+        select.isEmpty = select.isEmpty || other.scope == .empty
         return select
     }
 
