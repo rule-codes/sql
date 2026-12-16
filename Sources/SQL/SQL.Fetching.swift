@@ -23,6 +23,16 @@ extension SQL.Fetching where Base: SQL.Statement, Base.QueryValue: SQL.Query.Rep
     }
 
     @inlinable
+    public func all(
+        _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
+        maximum bound: Cardinal
+    ) throws(ISO.`9075`.Error) -> [Base.QueryValue.QueryOutput] {
+        try connection.fetchAll(base.query(maximum: bound), maximum: bound) { decoder throws(SQL.Query.Decoding.Error) in
+            try Base.QueryValue(decoder: &decoder).queryOutput
+        }
+    }
+
+    @inlinable
     public func one(
         _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.Error) -> Base.QueryValue.QueryOutput? {
@@ -38,6 +48,16 @@ extension SQL.Fetching where Base: SQL.Statement {
         _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.Error) -> [(repeat (each Value).QueryOutput)] where Base.QueryValue == (repeat each Value) {
         try connection.fetchAll(base.query) { decoder throws(SQL.Query.Decoding.Error) in
+            try decoder.decode(columns: (repeat each Value).self)
+        }
+    }
+
+    @inlinable
+    public func all<each Value: SQL.Query.Representable>(
+        _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
+        maximum bound: Cardinal
+    ) throws(ISO.`9075`.Error) -> [(repeat (each Value).QueryOutput)] where Base.QueryValue == (repeat each Value) {
+        try connection.fetchAll(base.query(maximum: bound), maximum: bound) { decoder throws(SQL.Query.Decoding.Error) in
             try decoder.decode(columns: (repeat each Value).self)
         }
     }
@@ -71,6 +91,16 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == (), Base
     }
 
     @inlinable
+    public func all(
+        _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
+        maximum bound: Cardinal
+    ) throws(ISO.`9075`.Error) -> [Base.From.QueryOutput] {
+        try connection.fetchAll(base.query(maximum: bound), maximum: bound) { decoder throws(SQL.Query.Decoding.Error) in
+            try Base.From(decoder: &decoder).queryOutput
+        }
+    }
+
+    @inlinable
     public func one(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Base.From.QueryOutput? {
         try connection.fetchOne(base.select().limit(1).query) { decoder throws(SQL.Query.Decoding.Error) in
             try Base.From(decoder: &decoder).queryOutput
@@ -85,6 +115,17 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == () {
     ) throws(ISO.`9075`.Error) -> [(Base.From.QueryOutput, repeat (each Join).QueryOutput)]
     where Base.Joins == (repeat each Join) {
         try connection.fetchAll(base.query) { decoder throws(SQL.Query.Decoding.Error) in
+            try decoder.decode(columns: (Base.From, repeat each Join).self)
+        }
+    }
+
+    @inlinable
+    public func all<each Join: SQL.Table>(
+        _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
+        maximum bound: Cardinal
+    ) throws(ISO.`9075`.Error) -> [(Base.From.QueryOutput, repeat (each Join).QueryOutput)]
+    where Base.Joins == (repeat each Join) {
+        try connection.fetchAll(base.query(maximum: bound), maximum: bound) { decoder throws(SQL.Query.Decoding.Error) in
             try decoder.decode(columns: (Base.From, repeat each Join).self)
         }
     }

@@ -1,3 +1,6 @@
+internal import Cardinal
+internal import ISO_9075
+
 extension SQL.Query {
     public protocol Select<QueryValue, From, Joins>: SQL.Query.Partial
     where From: SQL.Table {
@@ -59,5 +62,14 @@ extension _SelectClauses {
             && having.isEmpty
             && order.isEmpty
             && limit == nil
+    }
+}
+
+extension SQL.Query.Select {
+    func limited(to bound: Cardinal) -> ISO.`9075`.Fragment {
+        var select = select()
+        guard select.clauses.limit?.maxLength == nil, bound < Cardinal(UInt.max) else { return select.query }
+        select.clauses.limit = _LimitClause(maxLength: "\(raw: (bound + 1).description)", offset: select.clauses.limit?.offset)
+        return select.query
     }
 }

@@ -166,6 +166,40 @@ extension Laws {
             [Joined(sample: 1, tag: "engine"), Joined(sample: 2, tag: "cobol"), Joined(sample: 2, tag: "navy")]
         )
         expect(
+            "the newest row of each group is the one whose order column is greatest",
+            try Tag.newest(per: { $0.sample }, by: { $0.id }).order(by: \.id).fetch.all(connection),
+            [tags[0], tags[2]]
+        )
+        expect(
+            "the rows that go in are narrowed before they are ranked",
+            try Tag.where { $0.id < 3 }.newest(per: { $0.sample }, by: { $0.id }).order(by: \.id).fetch.all(connection),
+            [tags[0], tags[1]]
+        )
+        expect(
+            "a filter on the newest rows applies after they are ranked",
+            try Tag.newest(per: { $0.sample }, by: { $0.id }).where { $0.label.eq("cobol") }.fetch.all(connection),
+            []
+        )
+        expect(
+            "the newest rows count as rows",
+            try Tag.newest(per: { $0.sample }, by: { $0.id }).fetch.count(connection),
+            2
+        )
+        expect(
+            "a window function numbers the rows of each partition",
+            try Tag.order(by: \.id).select {
+                ($0.id, SQL.Window.rowNumber().over { $0.partition(by: Tag.columns.sample).order(by: Tag.columns.id) })
+            }.fetch.all(connection).map { Pair(name: "\($0)", note: "\($1)") },
+            [Pair(name: "1", note: "1"), Pair(name: "2", note: "1"), Pair(name: "3", note: "2")]
+        )
+        expect("a fetch within its bound returns every row", try Tag.order(by: \.id).fetch.all(connection, maximum: 3), tags)
+        do throws(ISO.`9075`.Error) {
+            let rows = try Tag.order(by: \.id).fetch.all(connection, maximum: 2)
+            violations.append(Violation(law: "a fetch past its bound is refused", expected: "a cardinality violation", actual: "\(rows.count) rows"))
+        } catch {
+            expect("a fetch past its bound is refused as a cardinality violation", error.state, .cardinalityViolation)
+        }
+        expect(
             "an update returns what it changed",
             try Sample.where { $0.id.eq(1) }.update { $0.name = "lovelace" }.returning { $0.name }.fetch.all(connection),
             ["lovelace"]
@@ -421,15 +455,19 @@ extension Laws {
         expect("a required group matches as its match does", [2, 3], try ids(engine.requires(column, query("reducer").groups[0]).queryFragment))
 
         let excluding = query("reducer -testing")
-        let kept: [Int] = try SQL.Expression(
-            """
-            SELECT "id" FROM "sql_search_laws" WHERE \(matching(excluding.groups[0])) \
-            EXCEPT SELECT "id" FROM "sql_search_laws" WHERE \(matching(excluding.exclusion!)) ORDER BY "id"
-            """,
-            as: Int.self
-        )
-        .fetch.all(connection)
-        expect("an excluded word removes a row", [2], kept)
+        if let exclusion = excluding.exclusion {
+            let kept: [Int] = try SQL.Expression(
+                """
+                SELECT "id" FROM "sql_search_laws" WHERE \(matching(excluding.groups[0])) \
+                EXCEPT SELECT "id" FROM "sql_search_laws" WHERE \(matching(exclusion)) ORDER BY "id"
+                """,
+                as: Int.self
+            )
+            .fetch.all(connection)
+            expect("an excluded word removes a row", [2], kept)
+        } else {
+            expect("a leading minus is an exclusion", "none", "an exclusion")
+        }
 
         let literal = query("\"@dependency\"")
         expect("a literal matches in any case", [4], try ids(engine.holds(column, literal: literal.literals[0]).queryFragment))

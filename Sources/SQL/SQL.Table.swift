@@ -93,3 +93,12 @@ extension SQL.Table {
     @inlinable
     public static var fetch: SQL.Fetching<DefaultScope> { all.fetch }
 }
+
+extension SQL.Table {
+    public static func newest(
+        @SQL.Query.Builder<()> per partition: (TableColumns) -> [ISO.`9075`.Fragment],
+        @SQL.Query.Builder<()> by order: (TableColumns) -> [ISO.`9075`.Fragment]
+    ) -> SQL.SelectOf<Self> {
+        SQL.Where<Self>().newest(per: partition, by: order)
+    }
+}

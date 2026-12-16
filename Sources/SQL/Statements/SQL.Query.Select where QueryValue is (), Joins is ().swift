@@ -1,0 +1,26 @@
+public import ISO_9075
+
+extension SQL.Query.Select where QueryValue == (), Joins == () {
+    public func newest(
+        @SQL.Query.Builder<()> per partition: (From.TableColumns) -> [ISO.`9075`.Fragment],
+        @SQL.Query.Builder<()> by order: (From.TableColumns) -> [ISO.`9075`.Fragment]
+    ) -> SQL.SelectOf<From> {
+        let window = SQL.Window.Specification(
+            partitions: partition(From.columns),
+            orderings: order(From.columns).map { "\($0) DESC NULLS LAST" },
+            frame: nil
+        )
+        var inner = select()
+        inner.clauses.columns =
+            ($_isSelecting.withValue(true) { From._fromTable.map { [$0.columns] } ?? [] })
+            + ["\(SQL.Window.rowNumber().over { _ in window }) AS \(quote: rank)"]
+        let name = From.tableAlias ?? From.tableName
+        var outer = SQL.SelectOf<From>(clauses: _SelectClauses())
+        outer.clauses.from =
+            From.tableAlias == nil ? "(\(inner.query)) AS \(quote: name)" : "(\(inner.query))"
+        outer.clauses.where = ["\(quote: name).\(quote: rank) = 1"]
+        return outer
+    }
+}
+
+private let rank = "_newest"

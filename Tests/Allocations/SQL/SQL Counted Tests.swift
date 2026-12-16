@@ -1,6 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Byte
+    import Cardinal
     import ISO_9075
     import SQL
     import Testing
@@ -57,6 +58,14 @@
             }
             Self.record("Optional.queryFragment", expected: 2) {
                 Benchmark.consume(optional.queryFragment)
+            }
+        }
+
+        @Test
+        func `SQL Window ntile builds its call`() {
+            let buckets: Cardinal = 1
+            Self.record("SQL.Window.ntile(_:)", expected: 6) {
+                Benchmark.consume(SQL.Window.ntile(buckets))
             }
         }
     }
