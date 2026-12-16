@@ -26,7 +26,9 @@ extension SQL.Fetching where Base: SQL.Statement, Base.QueryValue: SQL.Query.Rep
     public func one(
         _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.Error) -> Base.QueryValue.QueryOutput? {
-        try all(connection).first
+        try connection.fetchOne(base.query) { decoder throws(SQL.Query.Decoding.Error) in
+            try Base.QueryValue(decoder: &decoder).queryOutput
+        }
     }
 }
 
@@ -44,7 +46,9 @@ extension SQL.Fetching where Base: SQL.Statement {
     public func one<each Value: SQL.Query.Representable>(
         _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.Error) -> (repeat (each Value).QueryOutput)? where Base.QueryValue == (repeat each Value) {
-        try all(connection).first
+        try connection.fetchOne(base.query) { decoder throws(SQL.Query.Decoding.Error) in
+            try decoder.decode(columns: (repeat each Value).self)
+        }
     }
 }
 
@@ -68,10 +72,9 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == (), Base
 
     @inlinable
     public func one(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Base.From.QueryOutput? {
-        try connection.fetchAll(base.select().limit(1).query) { decoder throws(SQL.Query.Decoding.Error) in
+        try connection.fetchOne(base.select().limit(1).query) { decoder throws(SQL.Query.Decoding.Error) in
             try Base.From(decoder: &decoder).queryOutput
         }
-        .first
     }
 }
 
@@ -91,9 +94,8 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == () {
         _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.Error) -> (Base.From.QueryOutput, repeat (each Join).QueryOutput)?
     where Base.Joins == (repeat each Join) {
-        try connection.fetchAll(base.select().limit(1).query) { decoder throws(SQL.Query.Decoding.Error) in
+        try connection.fetchOne(base.select().limit(1).query) { decoder throws(SQL.Query.Decoding.Error) in
             try decoder.decode(columns: (Base.From, repeat each Join).self)
         }
-        .first
     }
 }

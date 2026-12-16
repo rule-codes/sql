@@ -10,8 +10,44 @@ import Testing
     @Suite struct `Edge Case` {}
 
     @Table("fetching_samples")
-    struct Sample {
+    struct Sample: Equatable {
         let id: Int
+    }
+
+    struct Numbered: ISO.`9075`.Dialect {
+        func placeholder(_ offset: Int) -> String { "$\(offset)" }
+    }
+
+    final class Tally {
+        var decodes = 0
+    }
+
+    struct Tallied: ISO.`9075`.Connection {
+        let dialect = Numbered()
+        let tally: Tally
+        let rows = (1...4).map { SQL.Recording.Row(["id": .int($0), "other": .int($0)]) }
+
+        func execute(_ statement: ISO.`9075`.Rendering) throws(ISO.`9075`.Error) -> Int { 0 }
+
+        func fetchAll<Value>(
+            _ statement: ISO.`9075`.Rendering,
+            decode: (SQL.Recording.Row) throws(ISO.`9075`.Error) -> Value
+        ) throws(ISO.`9075`.Error) -> [Value] {
+            try rows.map { row throws(ISO.`9075`.Error) in
+                tally.decodes += 1
+                return try decode(row)
+            }
+        }
+
+        func fetchOne<Value>(
+            _ statement: ISO.`9075`.Rendering,
+            decode: (SQL.Recording.Row) throws(ISO.`9075`.Error) -> Value
+        ) throws(ISO.`9075`.Error) -> Value? {
+            try rows.first.map { row throws(ISO.`9075`.Error) in
+                tally.decodes += 1
+                return try decode(row)
+            }
+        }
     }
 }
 
@@ -23,6 +59,20 @@ extension `Fetching Tests`.Unit {
             try `Fetching Tests`.Sample.fetch.count(connection)
         }
         #expect(count == 3)
+    }
+}
+
+extension `Fetching Tests`.Unit {
+    @Test func `fetching one of many rows decodes one row, in every form of one`() throws {
+        typealias Sample = `Fetching Tests`.Sample
+        let tally = `Fetching Tests`.Tally()
+        let connection = `Fetching Tests`.Tallied(tally: tally)
+
+        #expect(try Sample.fetch.one(connection) == Sample(id: 1))
+        #expect(try Sample.select { $0.id }.fetch.one(connection) == 1)
+        #expect(try Sample.select { ($0.id, $0.id) }.fetch.one(connection).map { [$0, $1] } == [1, 1])
+        #expect(try Sample.join(Sample.all) { $0.id.eq($1.id) }.fetch.one(connection).map { [$0.id, $1.id] } == [1, 1])
+        #expect(tally.decodes == 4)
     }
 }
 
