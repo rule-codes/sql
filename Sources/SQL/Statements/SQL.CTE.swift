@@ -21,4 +21,8 @@ extension SQL.CTE {
         guard !select.isEmpty else { return "" }
         return "\(tableName) AS \(materialization?.queryFragment ?? "")(\(.newline)\(select.indented())\(.newline))"
     }
+
+    var isRecursive: Bool {
+        select.debugDescription.contains(tableName.debugDescription)
+    }
 }

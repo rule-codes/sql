@@ -176,8 +176,8 @@ extension SQL.Query.Expression where QueryValue: _OptionalProtocol {
         _ transform: (_UnwrapExpression<Self>) -> some SQL.Query.Expression<T>
     ) -> some SQL.Query.Expression<T?>
     where QueryValue: SQL.Query.Representable & SQL.Query.Expression {
-        SQL.Case(self.is(nil))
-            .when(SQL.Expression("1"), then: SQL.Expression("NULL"))
+        SQL.Case()
+            .when(self.is(nil), then: SQL.Expression("NULL"))
             .else(SQL.Expression(transform(_UnwrapExpression(base: self)).queryFragment))
     }
 

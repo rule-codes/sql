@@ -620,6 +620,23 @@ extension SQL.Insert {
         return returning(fragments: fragments)
     }
 
+    @_disfavoredOverload
+    public func returning<each Value: SQL.Query.Expression>(
+        _ selection: (Into.TableColumns) -> (repeat each Value)
+    ) -> SQL.Insert<Into, (repeat (each Value).QueryValue)>
+    where repeat (each Value).QueryValue: SQL.Query.Representable {
+        returning(
+            fragments: $_isSelecting.withValue(true) {
+                let values = selection(Into.columns)
+                var fragments: [ISO.`9075`.Fragment] = []
+                for value in repeat each values {
+                    fragments.append(value.queryFragment)
+                }
+                return fragments
+            }
+        )
+    }
+
     public func returning(_ selection: (Into.TableColumns) -> Into.TableColumns) -> SQL.Insert<Into, Into> {
         returning(fragments: Into.TableColumns.all.map(\.returning))
     }

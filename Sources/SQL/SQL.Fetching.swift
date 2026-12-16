@@ -72,6 +72,13 @@ extension SQL.Fetching where Base: SQL.Statement {
     }
 }
 
+extension SQL.Fetching where Base: SQL.Query.Partial {
+    @inlinable
+    public func exists(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Bool {
+        try SQL.Expression<Bool>("SELECT \(base.exists())").fetch.one(connection) ?? false
+    }
+}
+
 extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == (), Base.Joins == () {
     @inlinable
     public func count(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Cardinal {

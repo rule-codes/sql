@@ -29,5 +29,10 @@ extension SQL.Statement {
     }
 
     @inlinable
+    public func changed(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Cardinal where QueryValue == () {
+        try connection.execute(query)
+    }
+
+    @inlinable
     public var fetch: SQL.Fetching<Self> { SQL.Fetching(self) }
 }

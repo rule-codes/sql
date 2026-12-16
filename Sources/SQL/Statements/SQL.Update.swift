@@ -148,6 +148,23 @@ extension SQL.Update {
         return returning(fragments: fragments)
     }
 
+    @_disfavoredOverload
+    public func returning<each Value: SQL.Query.Expression>(
+        _ selection: (From.TableColumns) -> (repeat each Value)
+    ) -> SQL.Update<From, (repeat (each Value).QueryValue)>
+    where repeat (each Value).QueryValue: SQL.Query.Representable {
+        returning(
+            fragments: $_isSelecting.withValue(true) {
+                let values = selection(From.columns)
+                var fragments: [ISO.`9075`.Fragment] = []
+                for value in repeat each values {
+                    fragments.append(value.queryFragment)
+                }
+                return fragments
+            }
+        )
+    }
+
     public func returning(_ selection: (From.TableColumns) -> From.TableColumns) -> SQL.Update<From, From> {
         returning(fragments: From.TableColumns.all.map(\.returning))
     }
