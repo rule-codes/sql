@@ -94,13 +94,13 @@ extension SQL.Migrator {
     }
 
     private func apply(_ migration: SQL.Migration<Database.Connection>, to database: Database) async throws(Error) {
-        do throws(ISO.`9075`.Error) {
-            try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+        do throws(ISO.`9075`.Failure<ISO.`9075`.Error>) {
+            try await database.alter { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
                 try migration.up(connection)
                 try record(migration.name, in: connection)
             }
         } catch {
-            throw .migration(name: migration.name, error)
+            throw .migration(name: migration.name, error.error)
         }
     }
 }

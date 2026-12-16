@@ -52,8 +52,9 @@ extension CompoundSelect {
     typealias Joins = Never
 
     var query: ISO.`9075`.Fragment {
-        guard !lhs.isEmpty else { return rhs }
-        guard !rhs.isEmpty else { return lhs }
+        let isUnion = `operator` != Operator.intersect.queryFragment && `operator` != Operator.except.queryFragment
+        guard !lhs.isEmpty else { return isUnion ? rhs : "" }
+        guard !rhs.isEmpty else { return `operator` == Operator.intersect.queryFragment ? "" : lhs }
         return "\(lhs)\(.newline)\(`operator`.indented())\(.newline)\(rhs)"
     }
 }
