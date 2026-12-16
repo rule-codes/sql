@@ -38,10 +38,7 @@ extension SQL {
 
 extension SQL.Where {
     public static func + (lhs: Self, rhs: Self) -> Self {
-        SQL.Where(
-            predicates: (lhs.predicates + rhs.predicates).removingDuplicates(),
-            scope: lhs.scope == .empty || rhs.scope == .empty ? .empty : lhs.scope
-        )
+        SQL.Where(predicates: (lhs.predicates + rhs.predicates).removingDuplicates())
     }
 
     public static subscript(dynamicMember keyPath: KeyPath<From.Type, Self>) -> Self {
@@ -277,7 +274,7 @@ extension SQL.Where: SQL.Query.Select {
     public func not() -> Self {
         var `where` = self
         `where`.predicates = [
-            "NOT (\(predicates.isEmpty ? "TRUE" : predicates.joined(separator: " AND ")))"
+            "NOT (\(predicates.isEmpty ? "1" : predicates.joined(separator: " AND ")))"
         ]
         return `where`
     }

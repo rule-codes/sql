@@ -17,7 +17,7 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Representable {
     }
 
     public func isNot<Other: SQL.Query.Representable>(
-        _ other: some SQL.Query.Expression<Other>
+        _ other: some SQL.Query.Expression<QueryValue._Optionalized>
     ) -> some SQL.Query.Expression<Bool>
     where QueryValue._Optionalized.Wrapped == Other._Optionalized.Wrapped {
         SQL.Query.Binary(lhs: self, operator: "IS DISTINCT FROM", rhs: other)
@@ -435,24 +435,18 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Expression {
     }
 
     public func `in`(_ query: some SQL.Statement<QueryValue>) -> some SQL.Query.Expression<Bool> {
-        guard !query.query.isEmpty else { return SQL.Expression<Bool>("(1 = 0)") }
-        return SQL.Expression<Bool>(
-            SQL.Query.Binary<Bool>(
-                lhs: self,
-                operator: "IN",
-                rhs: SQL.Expression("\(query.query)", as: Void.self)
-            ).queryFragment
+        SQL.Query.Binary(
+            lhs: self,
+            operator: "IN",
+            rhs: SQL.Expression("\(query.query)", as: Void.self)
         )
     }
 
     public func not(in query: some SQL.Statement<QueryValue>) -> some SQL.Query.Expression<Bool> {
-        guard !query.query.isEmpty else { return SQL.Expression<Bool>("(1 = 1)") }
-        return SQL.Expression<Bool>(
-            SQL.Query.Binary<Bool>(
-                lhs: self,
-                operator: "NOT IN",
-                rhs: SQL.Expression("\(query.query)", as: Void.self)
-            ).queryFragment
+        SQL.Query.Binary(
+            lhs: self,
+            operator: "NOT IN",
+            rhs: SQL.Expression("\(query.query)", as: Void.self)
         )
     }
 
@@ -466,9 +460,7 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Expression {
 
 extension SQL.Query.Partial {
     public func exists() -> some SQL.Query.Expression<Bool> {
-        SQL.Expression<Bool>(
-            queryFragment.isEmpty ? ISO.`9075`.Fragment("(1 = 0)") : "EXISTS \(self.queryFragment)"
-        )
+        SQL.Expression("EXISTS \(self.queryFragment)")
     }
 }
 
