@@ -22,8 +22,8 @@ extension `Rows Strategy Tests` {
 
     @Suite(.snapshots(record: .never))
     struct `The rows strategy` {
-        @Test func `draws a tuple row with one column per element`() {
-            snapshot(as: .rows { _ in [(1, "One", Int?.none), (22, "Two", Int?.some(3))] }) {
+        @Test func `draws a tuple row with one column per element`() async {
+            await snapshot(as: .rows { _ in [(1, "One", Int?.none), (22, "Two", Int?.some(3))] }) {
                 Row.all
             } matches: {
                 """
@@ -35,8 +35,8 @@ extension `Rows Strategy Tests` {
             }
         }
 
-        @Test func `draws a struct row with one line per stored property`() {
-            snapshot(as: .rows { _ in [Row(id: 1, title: "One", note: nil)] }) {
+        @Test func `draws a struct row with one line per stored property`() async {
+            await snapshot(as: .rows { _ in [Row(id: 1, title: "One", note: nil)] }) {
                 Row.all
             } matches: {
                 """
@@ -51,8 +51,8 @@ extension `Rows Strategy Tests` {
             }
         }
 
-        @Test func `draws a bindable value without a description as the literal it binds as`() {
-            snapshot(as: .rows { _ in [(1, Time.Instant(secondsSinceUnixEpoch: 42))] }) {
+        @Test func `draws a bindable value without a description as the literal it binds as`() async {
+            await snapshot(as: .rows { _ in [(1, Time.Instant(secondsSinceUnixEpoch: 42))] }) {
                 Row.all
             } matches: {
                 """
@@ -63,8 +63,8 @@ extension `Rows Strategy Tests` {
             }
         }
 
-        @Test func `draws what the drawing returns, in a cell and in a property`() {
-            snapshot(
+        @Test func `draws what the drawing returns, in a cell and in a property`() async {
+            await snapshot(
                 as: .rows(
                     { _ in [(Row(id: 1, title: "One", note: "secret"), "secret")] },
                     drawing: { ($0 as? String) == "secret" ? "<redacted>" : nil }
@@ -84,8 +84,8 @@ extension `Rows Strategy Tests` {
             }
         }
 
-        @Test func `draws no rows as no results`() {
-            snapshot(as: .rows { _ in [Int]() }) {
+        @Test func `draws no rows as no results`() async {
+            await snapshot(as: .rows { _ in [Int]() }) {
                 Row.all
             } matches: {
                 """
@@ -94,8 +94,8 @@ extension `Rows Strategy Tests` {
             }
         }
 
-        @Test func `draws a thrown error as its description`() {
-            snapshot(as: .rows { _ -> [Int] in throw Failure() }) {
+        @Test func `draws a thrown error as its description`() async {
+            await snapshot(as: .rows { _ -> [Int] in throw Failure() }) {
                 Row.all
             } matches: {
                 """

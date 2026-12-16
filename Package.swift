@@ -35,7 +35,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
-        .package(url: "https://github.com/rule-codes/test", branch: "main"),
+        .package(url: "https://github.com/rule-codes/snapshot", branch: "main"),
         .package(url: "https://github.com/rule-codes/tests", branch: "main", traits: ["SwiftSyntax"]),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
     ],
@@ -111,7 +111,7 @@ let package = Package(
                 .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
                 .product(name: "ISO 9075", package: "iso-9075"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
-                .product(name: "Test", package: "test"),
+                .product(name: "Snapshot", package: "snapshot"),
             ]
         ),
         .testTarget(

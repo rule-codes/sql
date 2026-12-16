@@ -1,25 +1,25 @@
 import ISO_9075
 public import SQL
-public import Test
+public import Snapshot
 
-extension Test::Test.Snapshot.Strategy where Value: SQL::SQL.Statement, Format == Swift.String {
+extension Snapshot.Strategy where Input: SQL::SQL.Statement, Output == Swift.String {
     public static var sql: Self {
-        Test::Test.Snapshot.Strategy<Swift.String, Swift.String>.lines.pullback(\.query.debugDescription)
+        Snapshot.Strategy<Swift.String, Swift.String>.lines.pullback { $0.query.debugDescription }
     }
 }
 
-extension Test::Test.Snapshot.Strategy where Value: SQL.Query.Expression, Format == Swift.String {
+extension Snapshot.Strategy where Input: SQL.Query.Expression, Output == Swift.String {
     public static var sql: Self {
-        Test::Test.Snapshot.Strategy<Swift.String, Swift.String>.lines.pullback(\.queryFragment.debugDescription)
+        Snapshot.Strategy<Swift.String, Swift.String>.lines.pullback { $0.queryFragment.debugDescription }
     }
 }
 
-extension Test::Test.Snapshot.Strategy where Format == Swift.String {
+extension Snapshot.Strategy where Output == Swift.String {
     public static func rows<Row, Failure: Swift.Error>(
-        _ execute: @escaping (Value) throws(Failure) -> [Row],
-        drawing: @escaping (Any) -> Swift.String? = { _ in nil }
+        _ execute: @escaping @Sendable (Input) throws(Failure) -> [Row],
+        drawing: @escaping @Sendable (Any) -> Swift.String? = { _ in nil }
     ) -> Self {
-        Test::Test.Snapshot.Strategy<Swift.String, Swift.String>.lines.pullback { value in
+        Snapshot.Strategy<Swift.String, Swift.String>.lines.pullback { (value: Input) in
             do throws(Failure) {
                 return Rows(drawing: drawing).table(try execute(value))
             } catch {
@@ -30,7 +30,7 @@ extension Test::Test.Snapshot.Strategy where Format == Swift.String {
 }
 
 private struct Rows {
-    let drawing: (Any) -> Swift.String?
+    let drawing: @Sendable (Any) -> Swift.String?
 }
 
 extension Rows {
