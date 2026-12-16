@@ -72,6 +72,7 @@ extension SQL.Query {
         var quantifier: SQL.Quantifier
         var arguments: [ISO.`9075`.Fragment]
         var order: ISO.`9075`.Fragment?
+        var group: ISO.`9075`.Fragment?
         var filter: ISO.`9075`.Fragment?
 
         public init<each Argument: SQL.Query.Expression>(
@@ -79,6 +80,7 @@ extension SQL.Query {
             quantifier: SQL.Quantifier = .all,
             _ arguments: repeat each Argument,
             order: (some SQL.Query.Expression)? = Bool?.none,
+            within group: (some SQL.Query.Expression)? = Bool?.none,
             filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
         ) {
             self.init(
@@ -86,6 +88,7 @@ extension SQL.Query {
                 quantifier: quantifier,
                 Array(repeat each arguments),
                 order: order?.queryFragment,
+                within: group?.queryFragment,
                 filter: filter?.queryFragment
             )
         }
@@ -95,12 +98,14 @@ extension SQL.Query {
             quantifier: SQL.Quantifier = .all,
             _ arguments: [ISO.`9075`.Fragment] = [],
             order: ISO.`9075`.Fragment? = nil,
+            within group: ISO.`9075`.Fragment? = nil,
             filter: ISO.`9075`.Fragment? = nil
         ) {
             self.name = name
             self.quantifier = quantifier
             self.arguments = arguments
             self.order = order
+            self.group = group
             self.filter = filter
         }
     }
@@ -117,9 +122,24 @@ extension SQL.Query.Aggregate {
             query.append(" ORDER BY \(order)")
         }
         query.append(")")
+        if let group {
+            query.append(" WITHIN GROUP (ORDER BY \(group))")
+        }
         if let filter {
             query.append(" FILTER (WHERE \(filter))")
         }
         return query
+    }
+}
+
+extension SQL.Query.Aggregate {
+    public func over() -> SQL.Window.Function<QueryValue> {
+        SQL.Window.Function(aggregate: self)
+    }
+
+    public func over(
+        _ specify: (SQL.Window.Specification) -> SQL.Window.Specification
+    ) -> SQL.Window.Function<QueryValue> {
+        SQL.Window.Function(aggregate: self).over(specify)
     }
 }
