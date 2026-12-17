@@ -125,6 +125,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "ISO 9075", package: "iso-9075"),
                 .product(name: "Tests Inline Snapshot", package: "tests"),
                 .product(name: "Tests Apple Testing Bridge", package: "tests"),
             ]

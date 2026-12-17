@@ -1,5 +1,6 @@
 public import Byte
 public import IETF_RFC_4122
+public import ISO_9075
 public import Time
 
 extension SQL.Query {
@@ -20,6 +21,8 @@ extension SQL.Query {
 
         mutating func decode(_ columnType: IETF.RFC.`4122`.UUID.Type) throws(SQL.Query.Decoding.Error) -> IETF.RFC.`4122`.UUID?
 
+        mutating func decode(_ columnType: ISO.`9075`.Value.Type) throws(SQL.Query.Decoding.Error) -> ISO.`9075`.Value?
+
         mutating func decode<T: SQL.Query.Representable>(_ columnType: T.Type) throws(SQL.Query.Decoding.Error) -> T.QueryOutput?
 
         mutating func decode<Column: _TableColumnExpression>(
@@ -29,6 +32,11 @@ extension SQL.Query {
 }
 
 extension SQL.Query.Decoder where Self: ~Escapable {
+    @inlinable
+    public mutating func decode(_ columnType: ISO.`9075`.Value.Type) throws(SQL.Query.Decoding.Error) -> ISO.`9075`.Value? {
+        try decode(String.self).map(ISO.`9075`.Value.text)
+    }
+
     @inlinable
     @inline(__always)
     public mutating func decode<T: SQL.Query.Representable>(

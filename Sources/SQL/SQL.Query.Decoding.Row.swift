@@ -122,6 +122,11 @@ extension SQL.Query.Decoding.Row where Source: ~Escapable {
     }
 
     @inlinable
+    public mutating func decode(_ columnType: ISO.`9075`.Value.Type) throws(SQL.Query.Decoding.Error) -> ISO.`9075`.Value? {
+        try next { $0 }
+    }
+
+    @inlinable
     public mutating func decode(_ columnType: IETF.RFC.`4122`.UUID.Type) throws(SQL.Query.Decoding.Error) -> IETF.RFC.`4122`.UUID? {
         try next { value throws(SQL.Query.Decoding.Error) in
             switch value {
