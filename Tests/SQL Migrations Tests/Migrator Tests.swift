@@ -37,7 +37,7 @@ extension `Migrator Tests` {
         @Test func `applied migrations are skipped`() async throws {
             let database = SQL.Recording()
             database.script([])
-            database.script([SQL.Recording.Row(["name": .text("v1")])])
+            database.script([SQL.Row(["name": .text("v1")])])
             try await SQL.Migrator<SQL.Recording>(["v1", "v2"].map { name in SQL.Migration(name: name) { _ in } }).migrate(database)
             #expect(database.executed.dropFirst(2).map(\.values) == [[.text("v2")]])
         }
@@ -93,7 +93,7 @@ extension `Migrator Tests` {
         @Test func `one transaction holds the bookkeeping table and every pending migration`() async throws {
             let database = SQL.Recording()
             database.script([])
-            database.script([SQL.Recording.Row(["name": .text("v1")])])
+            database.script([SQL.Row(["name": .text("v1")])])
             let migrator = SQL.Migrator<SQL.Recording>(["v1", "v2", "v3"].map { name in SQL.Migration(name: name) { _ in } })
             try await database.write { (connection: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in
                 try migrator.migrate(in: connection)
@@ -124,7 +124,7 @@ extension `Migrator Tests` {
     @Suite struct `Reading the bookkeeping` {
         @Test func `applied reads every recorded name`() async throws {
             let database = SQL.Recording()
-            database.script([SQL.Recording.Row(["name": .text("v1")]), SQL.Recording.Row(["name": .text("v2")])])
+            database.script([SQL.Row(["name": .text("v1")]), SQL.Row(["name": .text("v2")])])
             let applied = try await database.read { (connection: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in
                 try SQL.Migrator<SQL.Recording>().applied(in: connection)
             }

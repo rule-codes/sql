@@ -38,7 +38,7 @@ import Testing
 
     @Test(.timeLimit(.minutes(1))) func `a query asks the engine whether it has a row`() async throws {
         let database = SQL.Recording()
-        database.script([SQL.Recording.Row(["exists": .int(1)])])
+        database.script([SQL.Row(["exists": .int(1)])])
         let found = try await database.read { connection throws(ISO.`9075`.Error) in
             try Reminder.where { $0.isCompleted }.fetch.exists(connection)
         }

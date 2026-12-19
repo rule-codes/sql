@@ -12,18 +12,18 @@ import Time
 
 extension `SQL.Query.Decoding.Row Tests`.`Edge Case` {
     @Test func `a text column that is no instant is corrupted data, not a type mismatch`() {
-        var decoder = SQL.Query.Decoding.Row(row: SQL.Recording.Row(["at": .text("not an instant")]))
+        var decoder = SQL.Query.Decoding.Row(row: SQL.Row(["at": .text("not an instant")]))
         #expect(Self.corrupted { () throws(SQL.Query.Decoding.Error) in _ = try decoder.decode(Time.Instant.self) })
     }
 
     @Test func `a text column that is no UUID is corrupted data, not a type mismatch`() {
-        var decoder = SQL.Query.Decoding.Row(row: SQL.Recording.Row(["reference": .text("not a UUID")]))
+        var decoder = SQL.Query.Decoding.Row(row: SQL.Row(["reference": .text("not a UUID")]))
         #expect(Self.corrupted { () throws(SQL.Query.Decoding.Error) in _ = try decoder.decode(IETF.RFC.`4122`.UUID.self) })
     }
 
     @Test func `a value column gives an array with its nulls as it came`() throws {
         let array = ISO.`9075`.Value.array([.int(1), .null, .int(3)], of: .int)
-        var decoder = SQL.Query.Decoding.Row(row: SQL.Recording.Row(["numbers": array]))
+        var decoder = SQL.Query.Decoding.Row(row: SQL.Row(["numbers": array]))
         #expect(try decoder.decode(ISO.`9075`.Value.self) == array)
     }
 

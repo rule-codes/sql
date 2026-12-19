@@ -25,13 +25,13 @@ import Testing
     struct Tallied: ISO.`9075`.Connection {
         let dialect = Numbered()
         let tally: Tally
-        let rows = (1...4).map { SQL.Recording.Row(["id": .int($0), "other": .int($0)]) }
+        let rows = (1...4).map { SQL.Row(["id": .int($0), "other": .int($0)]) }
 
         func execute(_ statement: ISO.`9075`.Rendering) throws(ISO.`9075`.Error) -> Int { 0 }
 
         func fetchAll<Value>(
             _ statement: ISO.`9075`.Rendering,
-            decode: (SQL.Recording.Row) throws(ISO.`9075`.Error) -> Value
+            decode: (SQL.Row) throws(ISO.`9075`.Error) -> Value
         ) throws(ISO.`9075`.Error) -> [Value] {
             try rows.map { row throws(ISO.`9075`.Error) in
                 tally.decodes += 1
@@ -41,7 +41,7 @@ import Testing
 
         func fetchOne<Value>(
             _ statement: ISO.`9075`.Rendering,
-            decode: (SQL.Recording.Row) throws(ISO.`9075`.Error) -> Value
+            decode: (SQL.Row) throws(ISO.`9075`.Error) -> Value
         ) throws(ISO.`9075`.Error) -> Value? {
             try rows.first.map { row throws(ISO.`9075`.Error) in
                 tally.decodes += 1
@@ -54,7 +54,7 @@ import Testing
 extension `Fetching Tests`.Unit {
     @Test func `a table's count is the cardinal its engine reports`() async throws {
         let database = SQL.Recording()
-        database.script([SQL.Recording.Row(["count": .int(3)])])
+        database.script([SQL.Row(["count": .int(3)])])
         let count = try await database.read { connection throws(ISO.`9075`.Error) in
             try `Fetching Tests`.Sample.fetch.count(connection)
         }
@@ -79,7 +79,7 @@ extension `Fetching Tests`.Unit {
 extension `Fetching Tests`.`Edge Case` {
     @Test func `a negative count is the statement's decoding error, not a cardinal`() async {
         let database = SQL.Recording()
-        database.script([SQL.Recording.Row(["count": .int(-1)])])
+        database.script([SQL.Row(["count": .int(-1)])])
         let error = await #expect(throws: ISO.`9075`.Error.self) {
             try await database.read { connection throws(ISO.`9075`.Error) in
                 try `Fetching Tests`.Sample.fetch.count(connection)

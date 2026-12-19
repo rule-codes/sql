@@ -14,7 +14,7 @@ extension SQL {
 }
 
 extension SQL.Recording {
-    public func script(_ rows: [Row]) {
+    public func script(_ rows: [SQL.Row]) {
         state.withLock { $0.results.append(rows) }
     }
 
@@ -59,7 +59,7 @@ extension SQL.Recording {
         }
     }
 
-    func record(_ statement: ISO.`9075`.Rendering) -> [Row] {
+    func record(_ statement: ISO.`9075`.Rendering) -> [SQL.Row] {
         state.withLock { state in
             state.executed.append(statement)
             return state.results.isEmpty ? [] : state.results.removeFirst()

@@ -22,7 +22,7 @@ extension SQL.Recording.Connection {
 
     public func fetchAll<Value>(
         _ statement: ISO.`9075`.Rendering,
-        decode: (SQL.Recording.Row) throws(ISO.`9075`.Error) -> Value
+        decode: (SQL.Row) throws(ISO.`9075`.Error) -> Value
     ) throws(ISO.`9075`.Error) -> [Value] {
         try database.record(statement).map { row throws(ISO.`9075`.Error) in try decode(row) }
     }
