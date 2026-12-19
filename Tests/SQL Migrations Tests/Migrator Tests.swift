@@ -1,8 +1,11 @@
+import Byte
+import IETF_RFC_4122
 import ISO_9075_Call_Level_Interface
 import SQL
 import SQL_Migrations
 import SQL_Test_Support
 import Testing
+import Time
 
 enum `Migrator Tests` {}
 
@@ -175,6 +178,51 @@ extension `Migrator Tests` {
             let violations = try await Laws.violations(of: grown, locked: lock)
             #expect(violations.map(\.law) == ["every migration is locked"])
             #expect(violations.first?.expected.hasPrefix("b ") == true)
+        }
+
+        static func binding(_ values: [ISO.`9075`.Value]) -> SQL.Migrator<SQL.Recording> {
+            SQL.Migrator<SQL.Recording>([
+                SQL.Migration(name: "a") { (connection: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in
+                    _ = try connection.execute(ISO.`9075`.Rendering(sql: #"INSERT INTO "a" VALUES (?)"#, values: values))
+                }
+            ])
+        }
+
+        static let everyCase: [ISO.`9075`.Value] = [
+            .null,
+            .bool(true),
+            .int(-42),
+            .double(1.5),
+            .text("hé"),
+            .blob([Byte(bitPattern: 0x00), Byte(bitPattern: 0xff)]),
+            .timestamp(Time.Instant(_unchecked: (), secondsSinceUnixEpoch: 1_792_108_800, nanosecondFraction: 123_000_000)),
+            .uuid(IETF.RFC.`4122`.UUID(bytes: (0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef))),
+            .decimal("3.14"),
+            .json([Byte(bitPattern: 0x7b), Byte(bitPattern: 0x7d)]),
+            .array([.int(1), .array([.text("x")], of: .text)], of: .int),
+            .invalid(ISO.`9075`.Value.Failure("bad")),
+        ]
+
+        @Test func `a lock writes each value in this package's own form, whatever its module is named`() async throws {
+            let statement = ISO.`9075`.Rendering(sql: #"INSERT INTO "a" VALUES (?)"#, values: Self.everyCase)
+            #expect(
+                Laws.Lock.text(of: statement) == #"""
+                    INSERT INTO "a" VALUES (?)
+                    [null, bool true, int -42, double 4609434218613702656, text 3:hé, blob 00ff, timestamp 1792108800 s 123000000 ns, \#
+                    uuid 0123456789abcdef0123456789abcdef, decimal 4:3.14, json 7b7d, array int [int 1, array text [text 1:x]], invalid 3:bad]
+                    """#
+            )
+            #expect(
+                try await Laws.lock(of: Self.binding(Self.everyCase))
+                    == "a 379d76b3d7bf3492922f9ca268790b6125cc58869c71f566b625ddcf3b403ba4\n"
+            )
+        }
+
+        @Test func `migrations that bind different values have different locks`() async throws {
+            let one = try await Laws.lock(of: Self.binding([.text("a")]))
+            let other = try await Laws.lock(of: Self.binding([.text("b")]))
+            #expect(one != other)
+            #expect(try await Laws.lock(of: Self.binding([.int(1)])) != Laws.lock(of: Self.binding([.text("1")])))
         }
     }
 }

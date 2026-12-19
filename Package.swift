@@ -141,6 +141,9 @@ let package = Package(
                 .target(name: "SQL Migrations"),
                 .target(name: "SQL Test Support"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Time", package: "time"),
+                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
             ]
         ),
         .testTarget(

@@ -275,7 +275,7 @@ extension Laws {
             try await database.write { (connection: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in
                 try migration.up(connection)
             }
-            let text = database.executed.map { "\($0.sql)\n\($0.values)" }.joined(separator: "\n")
+            let text = database.executed.map(Lock.text(of:)).joined(separator: "\n")
             lines.append("\(migration.name) \(NIST.FIPS.`180`.`4`.SHA256.digest([Byte](utf8: text)).hex)")
         }
         return lines.joined(separator: "\n") + "\n"
