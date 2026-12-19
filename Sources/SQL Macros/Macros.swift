@@ -197,6 +197,13 @@ public macro ColumnCheck<T: SQL.Table>(_ type: T.Type) =
 public macro ColumnCheck<T: SQL.Table & Codable>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckGroupMacro")
 
+/// A table that also has a raw value is a column group; `@Column(as:)` stores its raw value instead.
+@_documentation(visibility: private)
+@attached(peer)
+public macro ColumnCheck<T: SQL.Table & RawRepresentable>(_ type: T.Type) =
+    #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckGroupMacro")
+where T.RawValue: SQL.Query.Bindable
+
 @_documentation(visibility: private)
 @attached(peer)
 public macro ColumnCheck<T>(_ value: T) =
