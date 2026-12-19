@@ -4,11 +4,11 @@ import SQL
 import Testing
 import Time
 
-enum `Time.Instant.ISO8601Representation Tests` {}
+enum `Time.Instant.Text Tests` {}
 
-extension `Time.Instant.ISO8601Representation Tests` {
-    @Suite struct `Time.Instant.ISO8601Representation` {
-        struct Text: SQL.Query.Decoder {
+extension `Time.Instant.Text Tests` {
+    @Suite struct `Time.Instant.Text` {
+        struct Timestamp: SQL.Query.Decoder {
             var text: String?
 
             mutating func decode(_ columnType: String.Type) throws(SQL.Query.Decoding.Error) -> String? { text }
@@ -26,19 +26,19 @@ extension `Time.Instant.ISO8601Representation Tests` {
         @Test func `it binds as the text a timestamp binding writes`() throws {
             let literal = try ISO.`9075`.Literal.timestamp(Self.instant)
             #expect(literal == "2026-10-16 00:00:00.123")
-            #expect(Time.Instant.ISO8601Representation(queryOutput: Self.instant).queryBinding == .text(literal))
+            #expect(Time.Instant.Text(queryOutput: Self.instant).queryBinding == .text(literal))
         }
 
         @Test func `stored text decodes to the instant it was written from`() throws {
-            var decoder = Text(text: "2026-10-16 00:00:00.123")
-            #expect(try Time.Instant.ISO8601Representation(decoder: &decoder).queryOutput == Self.instant)
+            var decoder = Timestamp(text: "2026-10-16 00:00:00.123")
+            #expect(try Time.Instant.Text(decoder: &decoder).queryOutput == Self.instant)
         }
 
         @Test func `text that is not a timestamp is refused, and a missing value is missing`() {
-            var corrupt = Text(text: "yesterday")
-            #expect(throws: SQL.Query.Decoding.Error.self) { try Time.Instant.ISO8601Representation(decoder: &corrupt) }
-            var missing = Text(text: nil)
-            #expect(throws: SQL.Query.Decoding.Error.self) { try Time.Instant.ISO8601Representation(decoder: &missing) }
+            var corrupt = Timestamp(text: "yesterday")
+            #expect(throws: SQL.Query.Decoding.Error.self) { try Time.Instant.Text(decoder: &corrupt) }
+            var missing = Timestamp(text: nil)
+            #expect(throws: SQL.Query.Decoding.Error.self) { try Time.Instant.Text(decoder: &missing) }
         }
     }
 }

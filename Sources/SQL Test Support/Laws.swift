@@ -17,6 +17,7 @@ extension Laws {
         #"CREATE TABLE "sql_execution_laws_samples" ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "ratio" DOUBLE PRECISION NOT NULL, "flag" BOOLEAN NOT NULL, "note" TEXT, "bytes" \#(ISO.9075.Keyword.binaryLargeObject) NOT NULL, "at" TIMESTAMP WITH TIME ZONE NOT NULL, "reference" UUID NOT NULL)"#,
         #"CREATE TABLE "sql_execution_laws_tags" ("id" INTEGER PRIMARY KEY, "sample" INTEGER NOT NULL, "label" TEXT NOT NULL)"#,
         #"CREATE TABLE "sql_execution_laws_texts" ("id" INTEGER PRIMARY KEY, "body" TEXT NOT NULL)"#,
+        #"CREATE TABLE "sql_execution_laws_stamps" ("id" INTEGER PRIMARY KEY, "count" BIGINT NOT NULL, "text" TEXT NOT NULL)"#,
     ]
 
     static let samples = [
@@ -46,6 +47,12 @@ extension Laws {
     static func instant(_ seconds: Int64) -> Time.Instant {
         Time.Instant(secondsSinceUnixEpoch: seconds)
     }
+
+    static let stamped: [Time.Instant] = [
+        instant(0),
+        Time.Instant(_unchecked: (), secondsSinceUnixEpoch: 1_792_108_800, nanosecondFraction: 123_000_000),
+        Time.Instant(_unchecked: (), secondsSinceUnixEpoch: -2, nanosecondFraction: 500_000_000),
+    ]
 
     static func uuid(_ text: String) -> IETF.RFC.`4122`.UUID {
         do throws(IETF.RFC.`4122`.UUID.Error) {
@@ -218,6 +225,14 @@ extension Laws {
             try Sample.order(by: \.id).select { ($0.bytes, $0.at, $0.reference) }.fetch.all(connection).map { Typed(bytes: $0, at: $1, reference: $2) },
             samples.map { Typed(bytes: $0.bytes, at: $0.at, reference: $0.reference) }
         )
+        try Stamp.insert { stamped.enumerated().map { Stamp(id: $0.offset + 1, count: $0.element, text: $0.element) } }.execute(connection)
+        let stamps = try Stamp.order(by: \.id).fetch.all(connection)
+        expect(
+            "an instant stored as whole seconds since the Unix epoch comes back at the start of its second",
+            stamps.map(\.count),
+            stamped.map { instant($0.seconds) }
+        )
+        expect("an instant stored as timestamp text comes back as it was written", stamps.map(\.text), stamped)
         try Text.insert { texts }.execute(connection)
         for literal in ["%", "_", "\\", "50%", "a_b", "x\\y", "plain", "%_\\"] {
             expect(
