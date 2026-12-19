@@ -6,41 +6,25 @@ extension SQL {
 }
 
 extension SQL.Window {
-    // swift-linter:disable:next compound identifier
-    // REASON: ISO 9075's row_number.
     public static func rowNumber() -> Function<Int> {
-        Self.functions.rowNumber
+        Function<Int>("row_number")
     }
 
     public static func rank() -> Function<Int> {
-        Self.functions.rank
+        Function<Int>("rank")
     }
 
-    // swift-linter:disable:next compound identifier
-    // REASON: ISO 9075's dense_rank.
     public static func denseRank() -> Function<Int> {
-        Self.functions.denseRank
+        Function<Int>("dense_rank")
     }
 
-    // swift-linter:disable:next compound identifier
-    // REASON: ISO 9075's percent_rank.
     public static func percentRank() -> Function<Double> {
-        Self.functions.percentRank
+        Function<Double>("percent_rank")
     }
 
-    // swift-linter:disable:next compound identifier
-    // REASON: ISO 9075's cume_dist.
     public static func cumeDist() -> Function<Double> {
-        Self.functions.cumeDist
+        Function<Double>("cume_dist")
     }
-
-    private static let functions = (
-        rowNumber: Function<Int>("row_number"),
-        rank: Function<Int>("rank"),
-        denseRank: Function<Int>("dense_rank"),
-        percentRank: Function<Double>("percent_rank"),
-        cumeDist: Function<Double>("cume_dist")
-    )
 
     public static func ntile(_ buckets: Cardinal) -> Function<Int> {
         precondition(buckets > 0, "ntile buckets must be positive")

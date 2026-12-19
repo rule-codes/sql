@@ -355,12 +355,12 @@ extension Laws {
         do throws(ISO.`9075`.Error) {
             return try await revisions(of: database)
         } catch {
-            // swift-linter:disable:next try optional
-            // REASON: best-effort cleanup after a failed run; the run's own error is the one reported.
-            _ = try? await database.execute("DROP TABLE IF EXISTS \(counter)")
-            // swift-linter:disable:next try optional
-            // REASON: best-effort cleanup after a failed run; the run's own error is the one reported.
-            _ = try? await database.execute("DROP TABLE IF EXISTS \(revision.table)")
+            do throws(ISO.`9075`.Error) {
+                _ = try await database.execute("DROP TABLE IF EXISTS \(counter)")
+            } catch {}
+            do throws(ISO.`9075`.Error) {
+                _ = try await database.execute("DROP TABLE IF EXISTS \(revision.table)")
+            } catch {}
             return [Violation(law: "the revision laws run to the end", expected: "no error", actual: "\(error)")]
         }
     }

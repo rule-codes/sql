@@ -4,8 +4,7 @@ internal import Synchronization
 
 extension SQL {
     public final class Recording: ISO.`9075`.Database {
-        // swift-linter:disable:next lock without reason
-        // REASON: a lock, because scope() runs the synchronous connection body, whose statements reach record(_:)
+        // SAFETY: a lock, because scope() runs the synchronous connection body, whose statements reach record(_:)
         // where no actor can be entered; Mutex, because it owns the state it guards.
         private let state = Mutex(State())
 
