@@ -11,11 +11,13 @@ extension Laws.Collector {
         if actual != expected { record(law, expected: "\(expected)", actual: "\(actual)") }
     }
 
-    public func attempt<Failure: Swift.Error>(_ law: String, _ body: () async throws(Failure) -> Void) async {
+    @discardableResult
+    public func attempt<Value, Failure: Swift.Error>(_ law: String, _ body: () async throws(Failure) -> Value) async -> Value? {
         do throws(Failure) {
-            try await body()
+            return try await body()
         } catch {
             record(law, expected: "no error", actual: "\(error)")
+            return nil
         }
     }
 
