@@ -93,3 +93,21 @@ extension `Fetching Tests`.`Edge Case` {
         return true
     }
 }
+
+extension `Fetching Tests`.Unit {
+    @Test(.timeLimit(.minutes(1))) func `a page reads one row past its limit, to tell whether more are left`() async throws {
+        let database = SQL.Recording()
+        let rows = (1...3).map { SQL.Row(["id": .int($0)]) }
+        database.script(rows)
+        database.script(rows)
+        let pages = try await database.read { connection throws(ISO.`9075`.Error) in
+            (
+                try `Fetching Tests`.Sample.all.fetch.page(connection, limit: 2),
+                try `Fetching Tests`.Sample.all.fetch.page(connection, limit: 3)
+            )
+        }
+        #expect(pages.0 == SQL.Page(rows: [.init(id: 1), .init(id: 2)], more: true))
+        #expect(pages.1 == SQL.Page(rows: [.init(id: 1), .init(id: 2), .init(id: 3)], more: false))
+        #expect(database.executed.map(\.sql).map { $0.hasSuffix("LIMIT 3") } == [true, false])
+    }
+}

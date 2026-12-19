@@ -33,6 +33,17 @@ extension SQL.Fetching where Base: SQL.Statement, Base.QueryValue: SQL.Query.Rep
     }
 
     @inlinable
+    public func page(
+        _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
+        limit: Cardinal
+    ) throws(ISO.`9075`.Error) -> SQL.Page<Base.QueryValue.QueryOutput> {
+        let rows = try connection.fetchAll(base.query(maximum: limit)) { decoder throws(SQL.Query.Decoding.Error) in
+            try Base.QueryValue(decoder: &decoder).queryOutput
+        }
+        return SQL.Page(reading: rows, limit: limit)
+    }
+
+    @inlinable
     public func one(
         _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.Error) -> Base.QueryValue.QueryOutput? {
@@ -105,6 +116,17 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == (), Base
         try connection.fetchAll(base.query(maximum: bound), maximum: bound) { decoder throws(SQL.Query.Decoding.Error) in
             try Base.From(decoder: &decoder).queryOutput
         }
+    }
+
+    @inlinable
+    public func page(
+        _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
+        limit: Cardinal
+    ) throws(ISO.`9075`.Error) -> SQL.Page<Base.From.QueryOutput> {
+        let rows = try connection.fetchAll(base.query(maximum: limit)) { decoder throws(SQL.Query.Decoding.Error) in
+            try Base.From(decoder: &decoder).queryOutput
+        }
+        return SQL.Page(reading: rows, limit: limit)
     }
 
     @inlinable
