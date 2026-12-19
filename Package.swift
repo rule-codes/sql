@@ -21,7 +21,8 @@ let package = Package(
         .library(name: "SQL Test Support", targets: ["SQL Test Support"]),
     ],
     traits: [
-        .trait(name: "Tagged", description: "SQL conformances for Tagged")
+        .trait(name: "Tagged", description: "SQL conformances for Tagged"),
+        .trait(name: "ISO_639", description: "SQL conformances for ISO 639 language codes"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
@@ -32,6 +33,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4122", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
@@ -53,6 +55,7 @@ let package = Package(
                 .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ownership", package: "ownership"),
+                .product(name: "ISO 639", package: "iso-639", condition: .when(traits: ["ISO_639"])),
             ]
         ),
         .macro(
@@ -125,6 +128,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "ISO 639", package: "iso-639", condition: .when(traits: ["ISO_639"])),
                 .product(name: "ISO 9075", package: "iso-9075"),
                 .product(name: "Tests Inline Snapshot", package: "tests"),
                 .product(name: "Tests Apple Testing Bridge", package: "tests"),
