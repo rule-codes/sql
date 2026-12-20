@@ -25,6 +25,7 @@ let package = Package(
         .trait(name: "Tagged", description: "SQL conformances for Tagged"),
         .trait(name: "ISO_639", description: "SQL conformances for ISO 639 language codes"),
         .trait(name: "IETF_RFC_3986", description: "SQL conformances for RFC 3986 URIs"),
+        .trait(name: "Slug", description: "SQL conformances for a slug"),
         .trait(name: "Test", description: "SQL Test: the snapshot strategies of a statement, an expression and the rows a query returns, over the package snapshot"),
     ],
     dependencies: [
@@ -39,6 +40,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-4122", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/slug", branch: "main"),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
@@ -63,6 +65,7 @@ let package = Package(
                 .product(name: "Ownership", package: "ownership"),
                 .product(name: "ISO 639", package: "iso-639", condition: .when(traits: ["ISO_639"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["IETF_RFC_3986"])),
+                .product(name: "Slug", package: "slug", condition: .when(traits: ["Slug"])),
             ]
         ),
         .macro(
@@ -147,6 +150,7 @@ let package = Package(
                 .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
                 .product(name: "ISO 639", package: "iso-639", condition: .when(traits: ["ISO_639"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["IETF_RFC_3986"])),
+                .product(name: "Slug", package: "slug", condition: .when(traits: ["Slug"])),
                 .product(name: "ISO 9075", package: "iso-9075"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
                 .product(name: "Tests Inline Snapshot", package: "tests"),
