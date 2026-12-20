@@ -2,9 +2,9 @@ import SQL
 import SQL_Macros
 import SQL_Test
 import SQL_Test_Support
+import Test_Apple_Testing_Bridge
+import Test_Inline_Snapshot
 import Testing
-import Tests_Apple_Testing_Bridge
-import Tests_Inline_Snapshot
 
 enum `Values Tests` {}
 

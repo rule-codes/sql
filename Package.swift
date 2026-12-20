@@ -45,7 +45,7 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/snapshot", branch: "main"),
-        .package(url: "https://github.com/rule-codes/tests", branch: "main", traits: ["SwiftSyntax"]),
+        .package(url: "https://github.com/rule-codes/test", branch: "main", traits: ["SwiftSyntax"]),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
     ],
     targets: [
@@ -153,8 +153,8 @@ let package = Package(
                 .product(name: "Slug", package: "slug", condition: .when(traits: ["Slug"])),
                 .product(name: "ISO 9075", package: "iso-9075"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
-                .product(name: "Tests Inline Snapshot", package: "tests"),
-                .product(name: "Tests Apple Testing Bridge", package: "tests"),
+                .product(name: "Test Inline Snapshot", package: "test"),
+                .product(name: "Test Apple Testing Bridge", package: "test"),
             ]
         ),
         .testTarget(
