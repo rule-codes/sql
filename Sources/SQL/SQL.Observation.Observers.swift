@@ -3,8 +3,7 @@ internal import Synchronization
 
 extension SQL.Observation {
     public final class Observers: Sendable {
-        // swift-linter:disable:next lock without reason
-        // REASON: guards the table of observers while one is added, removed or copied out; no await inside.
+        // SAFETY: guards the table of observers while one is added, removed or copied out; no await inside.
         private let state = Mutex<State>(State())
         private let stopwatch: @Sendable () -> @Sendable () -> Duration
 
