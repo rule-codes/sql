@@ -1,6 +1,6 @@
 import Byte
-import FIPS_180_4
 public import ISO_9075_Call_Level_Interface
+import NIST_FIPS_180_4
 public import SQL
 
 extension SQL {

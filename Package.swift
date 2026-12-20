@@ -100,7 +100,7 @@ let package = Package(
             dependencies: [
                 .target(name: "SQL"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
-                .product(name: "FIPS 180-4", package: "nist-fips-180-4"),
+                .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
