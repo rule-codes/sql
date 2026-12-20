@@ -4,9 +4,7 @@ extension SQL.Columns {
     @dynamicMemberLookup
     public struct Group<Root: SQL.Table, Values: SQL.Table>: _TableColumnExpression
     where Values.QueryOutput: SQL.Table {
-        // swift-linter:disable:next compound identifier
-        // REASON: a column group looks up its nested columns by dynamic member; a bare `name` would hide a nested column named `name`.
-        public let groupName: String
+        public let field: String
 
         private let _defaultValue: () -> Values.QueryOutput?
 
@@ -17,7 +15,7 @@ extension SQL.Columns {
             keyPath: @autoclosure @escaping () -> KeyPath<Root, Values.QueryOutput>,
             default defaultValue: @autoclosure @escaping () -> Values.QueryOutput? = nil
         ) {
-            self.groupName = name
+            self.field = name
             self._defaultValue = defaultValue
             self._keyPath = keyPath
         }
@@ -35,8 +33,8 @@ extension SQL.Columns.Group {
 
     public var keyPath: KeyPath<Root, Values.QueryOutput> { _keyPath() }
 
-    public var queryFragment: ISO.`9075`.Fragment {
-        _columns.map(\.queryFragment).joined(separator: ", ")
+    public var fragment: ISO.`9075`.Fragment {
+        _columns.map(\.fragment).joined(separator: ", ")
     }
 
     public subscript<Member>(
@@ -68,7 +66,7 @@ extension SQL.Columns.Group {
     ) -> SQL.Columns.Group<Root, Member> {
         let column = Values.columns[keyPath: keyPath]
         return SQL.Columns.Group<Root, Member>(
-            column.groupName,
+            column.field,
             keyPath: self.keyPath.appending(path: column.keyPath),
             default: column.defaultValue
         )
@@ -82,7 +80,7 @@ extension SQL.Columns.Group {
         let column = Values.columns[keyPath: keyPath]
         return SQL.Columns.Nullable(
             base: SQL.Columns.Group<Root, Member?>(
-                column.groupName,
+                column.field,
                 keyPath: self.keyPath.appending(path: column.keyPath)
             )
         )

@@ -2,15 +2,15 @@ public import ISO_9075
 public import Time
 
 extension Time.Instant.Offset: SQL.Query.Representable {
-    public var queryOutput: Time.Instant { instant }
+    public var output: Time.Instant { instant }
 
-    public init(queryOutput: Time.Instant) {
-        self.init(queryOutput)
+    public init(output: Time.Instant) {
+        self.init(output)
     }
 }
 
 extension Time.Instant.Offset: SQL.Query.Bindable {
-    public var queryBinding: ISO.`9075`.Value {
+    public var parameter: ISO.`9075`.Value {
         do throws(Time.Instant.Error) {
             return .int(try value)
         } catch {

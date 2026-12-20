@@ -9,7 +9,7 @@ extension Snapshot.Strategy where Input: SQL::SQL.Statement, Output == Swift.Str
 
 extension Snapshot.Strategy where Input: SQL.Query.Expression, Output == Swift.String {
     public static var sql: Self {
-        Snapshot.Strategy<Swift.String, Swift.String>.lines.pullback { $0.queryFragment.debugDescription }
+        Snapshot.Strategy<Swift.String, Swift.String>.lines.pullback { $0.fragment.debugDescription }
     }
 }
 
@@ -101,7 +101,7 @@ extension Rows {
             return Swift.String(reflecting: string)
         }
         if !(value is any CustomStringConvertible), let value = value as? any SQL.Query.Bindable {
-            return value.queryFragment.debugDescription
+            return value.fragment.debugDescription
         }
         return Swift.String(describing: value)
     }

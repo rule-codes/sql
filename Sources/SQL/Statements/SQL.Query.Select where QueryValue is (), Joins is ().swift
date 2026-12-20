@@ -14,10 +14,10 @@ extension SQL.Query.Select where QueryValue == (), Joins == () {
         inner.clauses.columns =
             ($_isSelecting.withValue(true) { From._fromTable.map { [$0.columns] } ?? [] })
             + ["\(SQL.Window.rowNumber().over { _ in window }) AS \(quote: rank)"]
-        let name = From.tableAlias ?? From.tableName
+        let name = From.primary.correlation ?? From.primary.name
         var outer = SQL.SelectOf<From>(clauses: _SelectClauses())
         outer.clauses.from =
-            From.tableAlias == nil ? "(\(inner.query)) AS \(quote: name)" : "(\(inner.query))"
+            From.primary.correlation == nil ? "(\(inner.query)) AS \(quote: name)" : "(\(inner.query))"
         outer.clauses.where = ["\(quote: name).\(quote: rank) = 1"]
         return outer
     }

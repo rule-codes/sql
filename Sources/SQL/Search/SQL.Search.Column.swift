@@ -7,7 +7,7 @@ extension SQL.Search {
         public let name: String
 
         public init<On: SQL.Table>(_ column: KeyPath<On.Definition, SQL.Columns.Stored<On, String>>) {
-            self.table = On.tableName
+            self.table = On.primary.name
             self.name = On.columns[keyPath: column].name
         }
     }

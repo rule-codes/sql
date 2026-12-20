@@ -26,12 +26,12 @@ extension `Time.Instant.Text Tests` {
         @Test func `it binds as the text a timestamp binding writes`() throws {
             let literal = try ISO.`9075`.Literal.timestamp(Self.instant)
             #expect(literal == "2026-10-16 00:00:00.123")
-            #expect(Time.Instant.Text(queryOutput: Self.instant).queryBinding == .text(literal))
+            #expect(Time.Instant.Text(output: Self.instant).parameter == .text(literal))
         }
 
         @Test func `stored text decodes to the instant it was written from`() throws {
             var decoder = Timestamp(text: "2026-10-16 00:00:00.123")
-            #expect(try Time.Instant.Text(decoder: &decoder).queryOutput == Self.instant)
+            #expect(try Time.Instant.Text(decoder: &decoder).output == Self.instant)
         }
 
         @Test func `text that is not a timestamp is refused, and a missing value is missing`() {

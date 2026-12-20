@@ -17,7 +17,7 @@ extension SQL.Updates.Group {
         dynamicMember keyPath: KeyPath<Values.Definition, SQL.Columns.Stored<Values.QueryOutput, Member>>
     ) -> any SQL.Query.Expression<Member> {
         get { group[dynamicMember: keyPath] }
-        set { updates.append((group[dynamicMember: keyPath].name, newValue.queryFragment)) }
+        set { updates.append((group[dynamicMember: keyPath].name, newValue.fragment)) }
     }
 
     @_disfavoredOverload
@@ -25,7 +25,7 @@ extension SQL.Updates.Group {
         dynamicMember keyPath: KeyPath<Values.Definition, SQL.Columns.Stored<Values.QueryOutput, Member>>
     ) -> SQL.Expression<Member> {
         get { SQL.Expression(group[dynamicMember: keyPath]) }
-        set { updates.append((group[dynamicMember: keyPath].name, newValue.queryFragment)) }
+        set { updates.append((group[dynamicMember: keyPath].name, newValue.fragment)) }
     }
 
     @_disfavoredOverload
@@ -72,7 +72,7 @@ extension SQL.Updates.Group {
         )
         get { fatalError("An update only writes this column; it never reads it.") }
         set {
-            let row = Member(queryOutput: newValue)
+            let row = Member(output: newValue)
             updates.append(
                 contentsOf: Member.Definition.writable.map { ($0.name, $0.render(row)) }
             )

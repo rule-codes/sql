@@ -2,26 +2,26 @@ public import ISO_9075
 
 extension SQL {
     public struct Expression<QueryValue>: Sendable, SQL.Statement {
-        public let queryFragment: ISO.`9075`.Fragment
+        public let fragment: ISO.`9075`.Fragment
 
         public init(
-            _ queryFragment: ISO.`9075`.Fragment,
+            _ fragment: ISO.`9075`.Fragment,
             as queryValueType: QueryValue.Type = QueryValue.self
         ) {
-            self.queryFragment = queryFragment
+            self.fragment = fragment
         }
 
-        public init(_ queryFragment: ISO.`9075`.Fragment) where QueryValue == () {
-            self.queryFragment = queryFragment
+        public init(_ fragment: ISO.`9075`.Fragment) where QueryValue == () {
+            self.fragment = fragment
         }
 
         @_disfavoredOverload
         public init(_ expression: some SQL.Query.Expression<QueryValue>) {
-            self.queryFragment = expression.queryFragment
+            self.fragment = expression.fragment
         }
 
         public init(_ statement: some SQL.Statement<QueryValue>) {
-            self.queryFragment = statement.query
+            self.fragment = statement.query
         }
     }
 }
@@ -29,5 +29,5 @@ extension SQL {
 extension SQL.Expression {
     public typealias From = Never
 
-    public var query: ISO.`9075`.Fragment { queryFragment }
+    public var query: ISO.`9075`.Fragment { fragment }
 }

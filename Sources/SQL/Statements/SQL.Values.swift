@@ -38,7 +38,7 @@ extension SQL.Select where Joins == () {
 
     public init(_ values: SQL.Values<Columns>)
     where From == SQL.Values<Columns>, Columns: SQL.Table {
-        self.init(values: values, alias: Columns.tableName)
+        self.init(values: values, alias: Columns.primary.name)
     }
 
     private init(values: SQL.Values<Columns>, alias: String?)
@@ -51,7 +51,7 @@ extension SQL.Select where Joins == () {
         self.init(
             valuesColumns: names,
             elements: elements,
-            from: alias.map { "\(values.queryFragment) AS \(quote: $0)" } ?? values.queryFragment,
+            from: alias.map { "\(values.fragment) AS \(quote: $0)" } ?? values.fragment,
             isEmpty: values.query.isEmpty
         )
     }
@@ -60,7 +60,7 @@ extension SQL.Select where Joins == () {
         _ keyPath: KeyPath<Columns, Predicate>
     ) -> Self
     where From == SQL.Values<Columns>, Predicate: SQL.Query.Representable & SQL.Query.Bindable {
-        _where(_valuesNamedColumns()[dynamicMember: keyPath].queryFragment)
+        _where(_valuesNamedColumns()[dynamicMember: keyPath].fragment)
     }
 
     public func `where`(
@@ -92,7 +92,7 @@ extension SQL.Select where Joins == () {
         by ordering: KeyPath<Columns, Member>
     ) -> Self
     where From == SQL.Values<Columns> {
-        _order(_valuesNamedColumns()[dynamicMember: ordering].queryFragment)
+        _order(_valuesNamedColumns()[dynamicMember: ordering].fragment)
     }
 
     public func order(

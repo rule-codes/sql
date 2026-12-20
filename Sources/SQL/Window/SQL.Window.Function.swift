@@ -15,7 +15,7 @@ extension SQL.Window {
         }
 
         public init(aggregate: some SQL.Query.Expression<QueryValue>) {
-            self.init(call: aggregate.queryFragment, window: "()")
+            self.init(call: aggregate.fragment, window: "()")
         }
     }
 }
@@ -23,7 +23,7 @@ extension SQL.Window {
 extension SQL.Window.Function: Sendable {}
 
 extension SQL.Window.Function: SQL.Query.Expression {
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         "\(call) OVER \(window)"
     }
 }
@@ -34,7 +34,7 @@ extension SQL.Window.Function {
     }
 
     public func over(_ specify: (SQL.Window.Specification) -> SQL.Window.Specification) -> Self {
-        Self(call: call, window: "(\(specify(SQL.Window.Specification()).queryFragment))")
+        Self(call: call, window: "(\(specify(SQL.Window.Specification()).fragment))")
     }
 
     public func over(_ name: String) -> Self {
@@ -47,6 +47,6 @@ extension SQL.Select {
         _ name: String,
         _ specify: (SQL.Window.Specification) -> SQL.Window.Specification
     ) -> Self {
-        window(name, as: specify(SQL.Window.Specification()).queryFragment)
+        window(name, as: specify(SQL.Window.Specification()).fragment)
     }
 }

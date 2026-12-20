@@ -10,7 +10,7 @@ extension Never: SQL.Table {
         Definition()
     }
 
-    public static let tableName = "nevers"
+    public static let primary = SQL.Primary(name: "nevers")
 
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
         throw .typeMismatch(expected: "Never")

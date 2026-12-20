@@ -29,13 +29,13 @@ extension SQL.Query.Builder<Bool> {
     public static func buildExpression(
         _ expression: some SQL.Query.Expression<Bool>
     ) -> [ISO.`9075`.Fragment] {
-        [expression.queryFragment]
+        [expression.fragment]
     }
 
     public static func buildExpression(
         _ expression: some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> [ISO.`9075`.Fragment] {
-        [expression.queryFragment]
+        [expression.fragment]
     }
 
     public static func buildExpression(_ expression: Never?) -> [ISO.`9075`.Fragment] {
@@ -47,7 +47,7 @@ extension SQL.Query.Builder<Int> {
     public static func buildExpression(
         _ expression: some SQL.Query.Expression<Int>
     ) -> [ISO.`9075`.Fragment] {
-        [expression.queryFragment]
+        [expression.fragment]
     }
 
     public static func buildExpression(_ expression: Never?) -> [ISO.`9075`.Fragment] {

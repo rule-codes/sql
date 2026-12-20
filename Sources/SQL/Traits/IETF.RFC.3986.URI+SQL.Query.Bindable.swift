@@ -3,7 +3,7 @@
     public import ISO_9075
 
     extension IETF.RFC.`3986`.URI: SQL.Query.Bindable {
-        public var queryBinding: ISO.`9075`.Value { description.queryBinding }
+        public var parameter: ISO.`9075`.Value { description.parameter }
     }
 
     extension IETF.RFC.`3986`.URI: SQL.Query.Decodable {

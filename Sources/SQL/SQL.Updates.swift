@@ -27,7 +27,7 @@ extension SQL.Updates {
         dynamicMember keyPath: KeyPath<Base.Definition, SQL.Columns.Stored<Base, Value>>
     ) -> any SQL.Query.Expression<Value> {
         get { Base.columns[keyPath: keyPath] }
-        set { updates.append((Base.columns[keyPath: keyPath].name, newValue.queryFragment)) }
+        set { updates.append((Base.columns[keyPath: keyPath].name, newValue.fragment)) }
     }
 
     @_disfavoredOverload
@@ -35,7 +35,7 @@ extension SQL.Updates {
         dynamicMember keyPath: KeyPath<Base.Definition, SQL.Columns.Stored<Base, Value>>
     ) -> SQL.Expression<Value> {
         get { SQL.Expression(Base.columns[keyPath: keyPath]) }
-        set { updates.append((Base.columns[keyPath: keyPath].name, newValue.queryFragment)) }
+        set { updates.append((Base.columns[keyPath: keyPath].name, newValue.fragment)) }
     }
 
     @_disfavoredOverload
@@ -80,7 +80,7 @@ extension SQL.Updates {
         )
         get { fatalError("An update only writes this column; it never reads it.") }
         set {
-            let row = Value?(queryOutput: newValue)
+            let row = Value?(output: newValue)
             updates.append(
                 contentsOf: Value?.Definition.writable.map { ($0.name, $0.render(row)) }
             )
@@ -100,7 +100,7 @@ extension SQL.Updates {
         )
         get { fatalError("An update only writes this column; it never reads it.") }
         set {
-            let row = Value(queryOutput: newValue)
+            let row = Value(output: newValue)
             updates.append(
                 contentsOf: Value.Definition.writable.map { ($0.name, $0.render(row)) }
             )
@@ -111,7 +111,7 @@ extension SQL.Updates {
 extension SQL.Updates: SQL.Query.Expression {
     public typealias QueryValue = Never
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         "SET \(updates.map { "\(quote: $0) = \($1)" }.joined(separator: ", "))"
     }
 }

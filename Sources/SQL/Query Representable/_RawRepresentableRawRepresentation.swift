@@ -3,10 +3,10 @@ public import ISO_9075
 public struct _RawRepresentableRawRepresentation<QueryOutput: RawRepresentable>:
     SQL.Query.Representable
 where QueryOutput.RawValue: SQL.Query.Bindable {
-    public var queryOutput: QueryOutput
+    public var output: QueryOutput
 
-    public init(queryOutput: QueryOutput) {
-        self.queryOutput = queryOutput
+    public init(output: QueryOutput) {
+        self.output = output
     }
 }
 
@@ -24,20 +24,20 @@ extension Optional where Wrapped: RawRepresentable, Wrapped.RawValue: SQL.Query.
 }
 
 extension _RawRepresentableRawRepresentation: SQL.Query.Bindable {
-    public var queryBinding: ISO.`9075`.Value {
+    public var parameter: ISO.`9075`.Value {
         // swift-linter:disable:next raw value access
         // REASON: this type is the RawRepresentable column representation; binding its raw value is its purpose.
         // swift-linter:disable:next chained rawvalue access
         // REASON: this type is the RawRepresentable column representation; binding its raw value is its purpose.
-        queryOutput.rawValue.queryBinding
+        output.rawValue.parameter
     }
 }
 
 extension _RawRepresentableRawRepresentation: SQL.Query.Decodable {
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
         let rawValue = try QueryOutput.RawValue(decoder: &decoder)
-        guard let queryOutput = QueryOutput(rawValue: rawValue)
+        guard let output = QueryOutput(rawValue: rawValue)
         else { throw .dataCorrupted("\(rawValue) as \(QueryOutput.self)") }
-        self.init(queryOutput: queryOutput)
+        self.init(output: output)
     }
 }

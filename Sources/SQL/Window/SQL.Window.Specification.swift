@@ -21,11 +21,11 @@ extension SQL.Window {
 extension SQL.Window.Specification: Sendable {}
 
 extension SQL.Window.Specification {
-    var queryFragment: ISO.`9075`.Fragment {
+    var fragment: ISO.`9075`.Fragment {
         ([
             partitions.isEmpty ? nil : "PARTITION BY \(partitions.joined(separator: ", "))",
             orderings.isEmpty ? nil : "ORDER BY \(orderings.joined(separator: ", "))",
-            frame?.queryFragment,
+            frame?.fragment,
         ] as [ISO.`9075`.Fragment?])
         .compactMap(\.self)
         .joined(separator: " ")
@@ -34,7 +34,7 @@ extension SQL.Window.Specification {
 
 extension SQL.Window.Specification {
     public func partition(by expression: some SQL.Query.Expression) -> Self {
-        Self(partitions: partitions + [expression.queryFragment], orderings: orderings, frame: frame)
+        Self(partitions: partitions + [expression.fragment], orderings: orderings, frame: frame)
     }
 
     public func partition(
@@ -45,7 +45,7 @@ extension SQL.Window.Specification {
     }
 
     public func order(by expression: some SQL.Query.Expression) -> Self {
-        Self(partitions: partitions, orderings: orderings + [expression.queryFragment], frame: frame)
+        Self(partitions: partitions, orderings: orderings + [expression.fragment], frame: frame)
     }
 
     public func order(

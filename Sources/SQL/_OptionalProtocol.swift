@@ -24,8 +24,8 @@ extension [Byte]: _OptionalPromotable {}
 extension Optional: SQL.Query.Bindable where Wrapped: SQL.Query.Bindable {
     public typealias QueryValue = Wrapped.QueryValue?
 
-    public var queryBinding: ISO.`9075`.Value {
-        self?.queryBinding ?? .null
+    public var parameter: ISO.`9075`.Value {
+        self?.parameter ?? .null
     }
 }
 
@@ -43,7 +43,7 @@ extension Optional: SQL.Query.Decodable where Wrapped: SQL.Query.Decodable {
 extension Optional: SQL.Query.Expression where Wrapped: SQL.Query.Expression {
     public typealias QueryValue = Wrapped.QueryValue?
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         _allFragments.joined(separator: ", ")
     }
 
@@ -60,43 +60,39 @@ extension Optional: SQL.Query.Representable where Wrapped: SQL.Query.Representab
     public typealias QueryOutput = Wrapped.QueryOutput?
 
     @inlinable
-    public init(queryOutput: Wrapped.QueryOutput?) {
+    public init(output: Wrapped.QueryOutput?) {
         self =
-            if let queryOutput {
-                Wrapped(queryOutput: queryOutput)
+            if let output {
+                Wrapped(output: output)
             } else {
                 nil
             }
     }
 
     @inlinable
-    public var queryOutput: Wrapped.QueryOutput? {
-        self?.queryOutput
+    public var output: Wrapped.QueryOutput? {
+        self?.output
     }
 
     @inlinable
-    public static func queryFragment(decoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
-        Wrapped.queryFragment(decoding: queryFragment)
+    public static func fragment(decoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+        Wrapped.fragment(decoding: fragment)
     }
 
-    public static func _queryFragment(jsonEncoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
-        Wrapped._queryFragment(jsonEncoding: queryFragment)
+    public static func _queryFragment(jsonEncoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+        Wrapped._queryFragment(jsonEncoding: fragment)
     }
 
-    public static func _queryFragment(jsonDecoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
-        Wrapped._queryFragment(jsonDecoding: queryFragment)
+    public static func _queryFragment(jsonDecoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+        Wrapped._queryFragment(jsonDecoding: fragment)
     }
 }
 
 extension Optional: SQL.Table, SQL.Query.Partial, SQL.Statement where Wrapped: SQL.Table {
     public typealias Draft = Wrapped.Draft?
 
-    public static var tableName: String {
-        Wrapped.tableName
-    }
-
-    public static var tableAlias: String? {
-        Wrapped.tableAlias
+    public static var primary: SQL.Primary {
+        SQL.Primary(name: Wrapped.primary.name, correlation: Wrapped.primary.correlation)
     }
 
     public static var columns: Definition {
@@ -150,8 +146,8 @@ extension Optional.Definition.Primary {
         \.[member: \Wrapped.PrimaryKey.self, column: Wrapped.columns.primaryKey.keyPath]
     }
 
-    public var queryFragment: ISO.`9075`.Fragment {
-        Wrapped.columns.primaryKey.queryFragment
+    public var fragment: ISO.`9075`.Fragment {
+        Wrapped.columns.primaryKey.fragment
     }
 }
 
@@ -179,18 +175,18 @@ extension SQL.Query.Expression where QueryValue: _OptionalProtocol {
     where QueryValue: SQL.Query.Representable & SQL.Query.Expression {
         SQL.Case()
             .when(self.is(nil), then: SQL.Expression("NULL"))
-            .else(SQL.Expression(transform(_UnwrapExpression(base: self)).queryFragment))
+            .else(SQL.Expression(transform(_UnwrapExpression(base: self)).fragment))
     }
 
     public func flatMap<T>(
         _ transform: (_UnwrapExpression<Self>) -> some SQL.Query.Expression<T?>
     ) -> some SQL.Query.Expression<T?> {
-        SQL.Expression(transform(_UnwrapExpression(base: self)).queryFragment)
+        SQL.Expression(transform(_UnwrapExpression(base: self)).fragment)
     }
 }
 
 extension _UnwrapExpression {
     public typealias QueryValue = Base.QueryValue.Wrapped
 
-    public var queryFragment: ISO.`9075`.Fragment { base.queryFragment }
+    public var fragment: ISO.`9075`.Fragment { base.fragment }
 }

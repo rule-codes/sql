@@ -154,6 +154,10 @@ extension TableMacro: ExtensionMacro {
                     )
                     continue
                 }
+                if let reserved = reservedColumnDiagnostic(identifier, node: Syntax(property)) {
+                    diagnostics.append(reserved)
+                    continue
+                }
 
                 var columnName = ExprSyntax(
                     StringLiteralExprSyntax(content: identifier.text.trimmingBackticks())
@@ -463,6 +467,10 @@ extension TableMacro: ExtensionMacro {
                 }
 
                 let identifier = caseElement.name
+                if let reserved = reservedColumnDiagnostic(identifier, node: Syntax(caseElement)) {
+                    diagnostics.append(reserved)
+                    continue
+                }
                 var columnName = ExprSyntax(
                     StringLiteralExprSyntax(content: identifier.text.trimmingBackticks())
                 )
@@ -1131,12 +1139,12 @@ extension TableMacro: MemberMacro {
                         query.append("<\(type)>")
                         if let `default` {
                             query.append(
-                                " = \(type.asDesugaredOptionalType())(queryOutput: \(`default`))"
+                                " = \(type.asDesugaredOptionalType())(output: \(`default`))"
                             )
                         }
                     } else if let `default` {
                         query.append("<_$ColumnWitness.\(name)>")
-                        query.append(" = _$ColumnWitness.\(name)(queryOutput: \(`default`))")
+                        query.append(" = _$ColumnWitness.\(name)(output: \(`default`))")
                     }
                     return query
                 }
@@ -1304,10 +1312,10 @@ extension TableMacro: MemberMacro {
                     \(firstName) \(identifier): some \(moduleName)::SQL.Query.Expression<\(type)>
                     """
                 if let defaultValue {
-                    argument.append(" = \(type)(queryOutput: \(defaultValue))")
+                    argument.append(" = \(type)(output: \(defaultValue))")
                 }
                 let staticColumns = selectedColumns.map {
-                    $0 == identifier ? "\($0)" : "\($1)?(queryOutput: nil)" as ExprSyntax
+                    $0 == identifier ? "\($0)" : "\($1)?(output: nil)" as ExprSyntax
                 }
                 let staticInitialization =
                     staticColumns
@@ -1417,15 +1425,21 @@ extension TableMacro: MemberMacro {
             """
 
         var tableMembers: [DeclSyntax] = []
-        if node.attributeName.identifier != "_Draft" {
-            tableMembers.append(
-                "\(raw: access)\(nonisolated)static var tableName: Swift.String { \(tableName) }"
-            )
-            if let schemaName {
-                tableMembers.append(
-                    "\(raw: access)\(nonisolated)static let schemaName: Swift.String? = \(schemaName)"
-                )
+        let declaresPrimary = declaration.memberBlock.members.contains { member in
+            guard let property = member.decl.as(VariableDeclSyntax.self), property.isStatic else { return false }
+            return property.bindings.contains {
+                $0.pattern.as(IdentifierPatternSyntax.self)?.identifier.text == "primary"
             }
+        }
+        if node.attributeName.identifier != "_Draft", !declaresPrimary {
+            let schemaArgument: ExprSyntax = schemaName.map { ", schema: \($0)" } ?? ""
+            tableMembers.append(
+                """
+                \(raw: access)\(nonisolated)static var primary: \(moduleName)::SQL.Primary {
+                \(moduleName)::SQL.Primary(name: \(tableName)\(schemaArgument))
+                }
+                """
+            )
         }
 
         var members =
@@ -1444,7 +1458,7 @@ extension TableMacro: MemberMacro {
                 var writable: [\(moduleName)::SQL.Column<QueryValue>] = []
                 \(raw: writableColumnsAssignment)return writable
                 }
-                \(raw: access)var queryFragment: ISO.`9075`.Fragment {
+                \(raw: access)var fragment: ISO.`9075`.Fragment {
                 "\(raw: selectedColumns.map { c, _ in #"\(self.\#(c))"# }.joined(separator: ", "))"
                 }
                 }
@@ -1567,4 +1581,20 @@ extension TableMacro {
             return "\(modifier?.name.text ?? "") "
         }
     }
+}
+
+private let reservedColumnNames: Set<String> = ["primary", "field", "fragment", "output"]
+
+private func reservedColumnDiagnostic(_ identifier: TokenSyntax, node: Syntax) -> Diagnostic? {
+    let name = identifier.text.trimmingBackticks()
+    guard reservedColumnNames.contains(name) else { return nil }
+    return Diagnostic(
+        node: node,
+        message: MacroExpansionErrorMessage(
+            """
+            '\(name)' is a member of every table and column; give the column another Swift name \
+            and keep its SQL name with @Column("\(name)")
+            """
+        )
+    )
 }

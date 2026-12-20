@@ -18,7 +18,7 @@ extension SQL.Fetching where Base: SQL.Statement, Base.QueryValue: SQL.Query.Rep
         _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.Error) -> [Base.QueryValue.QueryOutput] {
         try connection.fetchAll(base.query) { decoder throws(SQL.Query.Decoding.Error) in
-            try Base.QueryValue(decoder: &decoder).queryOutput
+            try Base.QueryValue(decoder: &decoder).output
         }
     }
 
@@ -28,7 +28,7 @@ extension SQL.Fetching where Base: SQL.Statement, Base.QueryValue: SQL.Query.Rep
         maximum bound: Cardinal
     ) throws(ISO.`9075`.Error) -> [Base.QueryValue.QueryOutput] {
         try connection.fetchAll(base.query(maximum: bound), maximum: bound) { decoder throws(SQL.Query.Decoding.Error) in
-            try Base.QueryValue(decoder: &decoder).queryOutput
+            try Base.QueryValue(decoder: &decoder).output
         }
     }
 
@@ -38,7 +38,7 @@ extension SQL.Fetching where Base: SQL.Statement, Base.QueryValue: SQL.Query.Rep
         limit: Cardinal
     ) throws(ISO.`9075`.Error) -> SQL.Page<Base.QueryValue.QueryOutput> {
         let rows = try connection.fetchAll(base.query(maximum: limit)) { decoder throws(SQL.Query.Decoding.Error) in
-            try Base.QueryValue(decoder: &decoder).queryOutput
+            try Base.QueryValue(decoder: &decoder).output
         }
         return SQL.Page(reading: rows, limit: limit)
     }
@@ -48,7 +48,7 @@ extension SQL.Fetching where Base: SQL.Statement, Base.QueryValue: SQL.Query.Rep
         _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.Error) -> Base.QueryValue.QueryOutput? {
         try connection.fetchOne(base.query) { decoder throws(SQL.Query.Decoding.Error) in
-            try Base.QueryValue(decoder: &decoder).queryOutput
+            try Base.QueryValue(decoder: &decoder).output
         }
     }
 }
@@ -104,7 +104,7 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == (), Base
     @inlinable
     public func all(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Base.From.QueryOutput] {
         try connection.fetchAll(base.query) { decoder throws(SQL.Query.Decoding.Error) in
-            try Base.From(decoder: &decoder).queryOutput
+            try Base.From(decoder: &decoder).output
         }
     }
 
@@ -114,7 +114,7 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == (), Base
         maximum bound: Cardinal
     ) throws(ISO.`9075`.Error) -> [Base.From.QueryOutput] {
         try connection.fetchAll(base.query(maximum: bound), maximum: bound) { decoder throws(SQL.Query.Decoding.Error) in
-            try Base.From(decoder: &decoder).queryOutput
+            try Base.From(decoder: &decoder).output
         }
     }
 
@@ -124,7 +124,7 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == (), Base
         limit: Cardinal
     ) throws(ISO.`9075`.Error) -> SQL.Page<Base.From.QueryOutput> {
         let rows = try connection.fetchAll(base.query(maximum: limit)) { decoder throws(SQL.Query.Decoding.Error) in
-            try Base.From(decoder: &decoder).queryOutput
+            try Base.From(decoder: &decoder).output
         }
         return SQL.Page(reading: rows, limit: limit)
     }
@@ -132,7 +132,7 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == (), Base
     @inlinable
     public func one(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Base.From.QueryOutput? {
         try connection.fetchOne(base.select().limit(1).query) { decoder throws(SQL.Query.Decoding.Error) in
-            try Base.From(decoder: &decoder).queryOutput
+            try Base.From(decoder: &decoder).output
         }
     }
 }

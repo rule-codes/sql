@@ -12,7 +12,7 @@ extension SQL.Window {
 }
 
 extension SQL.Window.Bound {
-    var queryFragment: ISO.`9075`.Fragment {
+    var fragment: ISO.`9075`.Fragment {
         switch self {
         case .unboundedPreceding: "UNBOUNDED PRECEDING"
         case .preceding(let offset): "\(raw: offset.description) PRECEDING"

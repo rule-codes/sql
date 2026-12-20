@@ -34,7 +34,7 @@ extension SQL.Layout {
 
 extension SQL.Query.Representable {
     public static var _valuesColumns: [SQL.Layout.Column] {
-        [SQL.Layout.Column(name: nil, decoding: { Self.queryFragment(decoding: $0) })]
+        [SQL.Layout.Column(name: nil, decoding: { Self.fragment(decoding: $0) })]
     }
 
     public static var _valuesFieldOffsets: [Int] { [] }

@@ -30,7 +30,7 @@ extension _OrderingTerm {
         SQL.Expression(operand)
     }
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         let direction: ISO.`9075`.Fragment =
             switch direction {
             case .ascending: "ASC"

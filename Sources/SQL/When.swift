@@ -8,7 +8,7 @@ struct When: SQL.Query.Expression {
 extension When {
     typealias QueryValue = Never
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         "WHEN \(predicate) THEN \(expression)"
     }
 }

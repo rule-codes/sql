@@ -5,16 +5,16 @@ extension SQL.Query {
         public let base: QueryValue
 
         public init(
-            _ queryOutput: QueryValue.QueryOutput,
+            _ output: QueryValue.QueryOutput,
             as queryValueType: QueryValue.Type = QueryValue.self
         ) {
-            self.base = QueryValue(queryOutput: queryOutput)
+            self.base = QueryValue(output: output)
         }
     }
 }
 
 extension SQL.Query.Binding {
-    public var queryFragment: ISO.`9075`.Fragment {
-        base.queryFragment
+    public var fragment: ISO.`9075`.Fragment {
+        base.fragment
     }
 }

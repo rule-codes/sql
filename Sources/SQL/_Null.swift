@@ -105,8 +105,8 @@ public struct _Null<Wrapped: SQL.Query.Expression>: SQL.Query.Expression {}
 extension _Null {
     public typealias QueryValue = Wrapped?
 
-    public var queryFragment: ISO.`9075`.Fragment {
-        Wrapped?.none.queryFragment
+    public var fragment: ISO.`9075`.Fragment {
+        Wrapped?.none.fragment
     }
 }
 
@@ -455,7 +455,7 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Expression {
                 lhs: self,
                 operator: "IN",
                 rhs: SQL.Expression("\(query.query)", as: Void.self)
-            ).queryFragment
+            ).fragment
         )
     }
 
@@ -466,7 +466,7 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Expression {
                 lhs: self,
                 operator: "NOT IN",
                 rhs: SQL.Expression("\(query.query)", as: Void.self)
-            ).queryFragment
+            ).fragment
         )
     }
 
@@ -481,7 +481,7 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Expression {
 extension SQL.Query.Partial {
     public func exists() -> some SQL.Query.Expression<Bool> {
         SQL.Expression<Bool>(
-            query.isEmpty ? ISO.`9075`.Fragment("(1 = 0)") : "EXISTS \(self.queryFragment)"
+            query.isEmpty ? ISO.`9075`.Fragment("(1 = 0)") : "EXISTS \(self.fragment)"
         )
     }
 }
@@ -499,7 +499,7 @@ private struct UnaryOperator<QueryValue>: SQL.Query.Expression {
 
     init(operator: ISO.`9075`.Fragment, base: some SQL.Query.Expression, separator: ISO.`9075`.Fragment = " ") {
         self.operator = `operator`
-        self.base = base.queryFragment
+        self.base = base.fragment
         self.separator = separator
     }
 }
@@ -519,33 +519,33 @@ extension Sequence where Element: SQL.Query.Expression, Element.QueryValue: SQL.
 }
 
 private struct Membership: SQL.Query.Expression {
-    let queryFragment: ISO.`9075`.Fragment
+    let fragment: ISO.`9075`.Fragment
 
     init<Element: SQL.Query.Expression>(lhs: some SQL.Query.Expression, negated: Bool, elements: [Element])
     where Element.QueryValue: SQL.Query.Expression {
         guard !elements.isEmpty else {
-            queryFragment = negated ? "(1 = 1)" : "(1 = 0)"
+            fragment = negated ? "(1 = 1)" : "(1 = 0)"
             return
         }
-        queryFragment =
+        fragment =
             SQL.Query.Binary<Bool>(
                 lhs: lhs,
                 operator: negated ? "NOT IN" : "IN",
                 rhs: [Element].Expression(elements: elements)
-            ).queryFragment
+            ).fragment
     }
 }
 
 private struct _SequenceExpression<S: Swift.Sequence>: SQL.Query.Expression
 where S.Element: SQL.Query.Expression, S.Element.QueryValue: SQL.Query.Expression {
-    let queryFragment: ISO.`9075`.Fragment
+    let fragment: ISO.`9075`.Fragment
     init(elements: S) {
-        queryFragment = elements.map { "(\($0.queryFragment))" }.joined(separator: ", ")
+        fragment = elements.map { "(\($0.fragment))" }.joined(separator: ", ")
     }
 }
 
 extension UnaryOperator {
-    var queryFragment: ISO.`9075`.Fragment {
+    var fragment: ISO.`9075`.Fragment {
         "\(`operator`)\(separator)(\(base))"
     }
 }
@@ -553,15 +553,15 @@ extension UnaryOperator {
 extension LikeOperator {
     typealias QueryValue = Bool
 
-    var queryFragment: ISO.`9075`.Fragment {
+    var fragment: ISO.`9075`.Fragment {
         var query: ISO.`9075`.Fragment =
             foldsCase
             ? """
-            (\(ISO.`9075`.Keyword.caseFoldOpen)\(string.queryFragment)\(ISO.`9075`.Keyword.caseFoldClose) \
+            (\(ISO.`9075`.Keyword.caseFoldOpen)\(string.fragment)\(ISO.`9075`.Keyword.caseFoldClose) \
             \(ISO.`9075`.Keyword.caseInsensitiveLike) \
-            \(ISO.`9075`.Keyword.caseFoldOpen)\(pattern.queryFragment)\(ISO.`9075`.Keyword.caseFoldClose)
+            \(ISO.`9075`.Keyword.caseFoldOpen)\(pattern.fragment)\(ISO.`9075`.Keyword.caseFoldClose)
             """
-            : "(\(string.queryFragment) LIKE \(pattern.queryFragment)"
+            : "(\(string.fragment) LIKE \(pattern.fragment)"
         if let escape {
             query.append(" ESCAPE \(bind: String(escape))")
         }

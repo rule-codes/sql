@@ -42,7 +42,7 @@ extension SQL.Query.Decoder where Self: ~Escapable {
     public mutating func decode<T: SQL.Query.Representable>(
         _ columnType: T.Type
     ) throws(SQL.Query.Decoding.Error) -> T.QueryOutput? {
-        try T?(decoder: &self)?.queryOutput
+        try T?(decoder: &self)?.output
     }
 
     @inlinable
@@ -50,7 +50,7 @@ extension SQL.Query.Decoder where Self: ~Escapable {
     public mutating func decode<each T: SQL.Query.Representable>(
         columns columnTypes: (repeat each T).Type
     ) throws(SQL.Query.Decoding.Error) -> (repeat (each T).QueryOutput) {
-        try (repeat (each T)(decoder: &self).queryOutput)
+        try (repeat (each T)(decoder: &self).output)
     }
 
     @inlinable
@@ -58,7 +58,7 @@ extension SQL.Query.Decoder where Self: ~Escapable {
     public mutating func decode<Column: _TableColumnExpression>(
         _ column: Column
     ) throws(SQL.Query.Decoding.Error) -> Column.Value.QueryOutput? {
-        try Column.Value?(decoder: &self)?.queryOutput
+        try Column.Value?(decoder: &self)?.output
     }
 
     @_disfavoredOverload

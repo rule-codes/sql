@@ -6,14 +6,14 @@ extension SQL.Table {
     public static func `where`(
         _ keyPath: KeyPath<Definition, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
     ) -> SQL.Where<Self> {
-        SQL.Where(predicates: [columns[keyPath: keyPath].queryFragment])
+        SQL.Where(predicates: [columns[keyPath: keyPath].fragment])
     }
 
     @_disfavoredOverload
     public static func `where`(
         _ predicate: (Definition) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> SQL.Where<Self> {
-        SQL.Where(predicates: [predicate(columns).queryFragment])
+        SQL.Where(predicates: [predicate(columns).fragment])
     }
 
     public static func `where`(
@@ -129,7 +129,7 @@ extension SQL.Where: SQL.Query.Select {
         select()._join(
             other.select(),
             constraint: SQL.Expression<Bool>(
-                constraint((From.columns, F.columns, repeat (each J).columns)).queryFragment
+                constraint((From.columns, F.columns, repeat (each J).columns)).fragment
             )
         )
     }
@@ -209,7 +209,7 @@ extension SQL.Where: SQL.Query.Select {
         _ keyPath: KeyPath<From.Definition, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
     ) -> Self {
         var `where` = self
-        `where`.predicates.append(From.columns[keyPath: keyPath].queryFragment)
+        `where`.predicates.append(From.columns[keyPath: keyPath].fragment)
         return `where`
     }
 
@@ -218,7 +218,7 @@ extension SQL.Where: SQL.Query.Select {
         _ predicate: (From.Definition) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> Self {
         var `where` = self
-        `where`.predicates.append(predicate(From.columns).queryFragment)
+        `where`.predicates.append(predicate(From.columns).fragment)
         return `where`
     }
 

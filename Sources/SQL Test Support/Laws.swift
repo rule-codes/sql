@@ -456,7 +456,7 @@ extension Laws {
                 .fetch.all(connection)
         }
         func matching(_ group: SQL.Search.Query.Group) -> ISO.`9075`.Fragment {
-            engine.matches(column, group).queryFragment
+            engine.matches(column, group).fragment
         }
 
         let every = query("reducer store")
@@ -472,7 +472,7 @@ extension Laws {
 
         expect("either word of an OR group matches", [1, 4], try ids(matching(query("parsers OR structures").groups[0])))
         expect("a stemmed form matches", [2], try ids(matching(query("composing").groups[0])))
-        expect("a required group matches as its match does", [2, 3], try ids(engine.requires(column, query("reducer").groups[0]).queryFragment))
+        expect("a required group matches as its match does", [2, 3], try ids(engine.requires(column, query("reducer").groups[0]).fragment))
 
         let excluding = query("reducer -testing")
         if let exclusion = excluding.exclusion {
@@ -490,7 +490,7 @@ extension Laws {
         }
 
         let literal = query("\"@dependency\"")
-        expect("a literal matches in any case", [4], try ids(engine.holds(column, literal: literal.literals[0]).queryFragment))
+        expect("a literal matches in any case", [4], try ids(engine.holds(column, literal: literal.literals[0]).fragment))
 
         let reducer = query("reducer").groups[0]
         let snippet: String? = try SQL.Expression(
@@ -515,7 +515,7 @@ extension Laws {
         .fetch.all(connection)
         expect("the better match ranks first", [5, 2], ranked)
 
-        let exact: [Int] = try ids(engine.contains(exactly: "Store", in: SQL.Expression(column.reference, as: String.self)).queryFragment)
+        let exact: [Int] = try ids(engine.contains(exactly: "Store", in: SQL.Expression(column.reference, as: String.self)).fragment)
         expect("exact containment keeps case", [2, 3, 5], exact)
 
         let position: Int? = try SQL.Expression(

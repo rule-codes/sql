@@ -8,7 +8,7 @@ extension SQL.CTE {
 }
 
 extension SQL.CTE.Materialization {
-    var queryFragment: ISO.`9075`.Fragment {
+    var fragment: ISO.`9075`.Fragment {
         switch self {
         case .materialized: "MATERIALIZED "
         case .notMaterialized: "NOT MATERIALIZED "

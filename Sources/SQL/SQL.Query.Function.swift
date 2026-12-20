@@ -41,14 +41,14 @@ extension SQL.Query.Expression where QueryValue: _OptionalProtocol {
         lhs: Self,
         rhs: some SQL.Query.Expression<QueryValue.Wrapped>
     ) -> SQL.Query.Coalesce<QueryValue.Wrapped> {
-        SQL.Query.Coalesce([lhs.queryFragment, rhs.queryFragment])
+        SQL.Query.Coalesce([lhs.fragment, rhs.fragment])
     }
 
     public static func ?? (
         lhs: Self,
         rhs: some SQL.Query.Expression<QueryValue>
     ) -> SQL.Query.Coalesce<QueryValue> {
-        SQL.Query.Coalesce([lhs.queryFragment, rhs.queryFragment])
+        SQL.Query.Coalesce([lhs.fragment, rhs.fragment])
     }
 }
 
@@ -134,7 +134,7 @@ extension SQL.Query {
 }
 
 extension SQL.Query.Function {
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         "\(name)(\(arguments.joined(separator: ", ")))"
     }
 }

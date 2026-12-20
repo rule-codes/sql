@@ -36,7 +36,7 @@ private struct CompoundSelect<QueryValue>: SQL.Query.Partial {
 
     init(lhs: some SQL.Query.Partial, operator: Operator, rhs: some SQL.Query.Partial) {
         self.lhs = lhs.query
-        self.operator = `operator`.queryFragment
+        self.operator = `operator`.fragment
         self.rhs = rhs.query
         hasUpsertParsingAmbiguity =
             self.rhs.isEmpty ? lhs._hasUpsertParsingAmbiguity : rhs._hasUpsertParsingAmbiguity
@@ -52,22 +52,22 @@ extension CompoundSelect {
     typealias Joins = Never
 
     var query: ISO.`9075`.Fragment {
-        let isUnion = `operator` != Operator.intersect.queryFragment && `operator` != Operator.except.queryFragment
+        let isUnion = `operator` != Operator.intersect.fragment && `operator` != Operator.except.fragment
         guard !lhs.isEmpty else { return isUnion ? rhs : "" }
-        guard !rhs.isEmpty else { return `operator` == Operator.intersect.queryFragment ? "" : lhs }
+        guard !rhs.isEmpty else { return `operator` == Operator.intersect.fragment ? "" : lhs }
         return "\(lhs)\(.newline)\(`operator`.indented())\(.newline)\(rhs)"
     }
 }
 
 extension CompoundSelect {
     struct Operator {
-        let queryFragment: ISO.`9075`.Fragment
+        let fragment: ISO.`9075`.Fragment
     }
 }
 
 extension CompoundSelect.Operator {
-    fileprivate static var except: Self { Self(queryFragment: "EXCEPT") }
-    fileprivate static var intersect: Self { Self(queryFragment: "INTERSECT") }
-    fileprivate static var union: Self { Self(queryFragment: "UNION") }
-    fileprivate static var unionAll: Self { Self(queryFragment: "UNION ALL") }
+    fileprivate static var except: Self { Self(fragment: "EXCEPT") }
+    fileprivate static var intersect: Self { Self(fragment: "INTERSECT") }
+    fileprivate static var union: Self { Self(fragment: "UNION") }
+    fileprivate static var unionAll: Self { Self(fragment: "UNION ALL") }
 }

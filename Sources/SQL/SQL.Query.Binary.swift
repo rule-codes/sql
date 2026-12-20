@@ -11,15 +11,15 @@ extension SQL.Query {
             operator: ISO.`9075`.Fragment,
             rhs: some SQL.Query.Expression
         ) {
-            self.lhs = lhs.queryFragment
+            self.lhs = lhs.fragment
             self.operator = `operator`
-            self.rhs = rhs.queryFragment
+            self.rhs = rhs.fragment
         }
     }
 }
 
 extension SQL.Query.Binary {
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         "(\(lhs)) \(`operator`) (\(rhs))"
     }
 }

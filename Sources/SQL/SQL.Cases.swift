@@ -14,8 +14,8 @@ extension SQL.Cases {
     ) -> Self {
         var cases = self
         cases.cases.append(
-            When(predicate: condition.queryFragment, expression: expression.queryFragment)
-                .queryFragment
+            When(predicate: condition.fragment, expression: expression.fragment)
+                .fragment
         )
         return cases
     }
@@ -26,8 +26,8 @@ extension SQL.Cases {
     ) -> Self {
         var cases = self
         cases.cases.append(
-            When(predicate: condition.queryFragment, expression: expression.queryFragment)
-                .queryFragment
+            When(predicate: condition.fragment, expression: expression.fragment)
+                .fragment
         )
         return cases
     }
@@ -37,10 +37,10 @@ extension SQL.Cases {
     ) -> some SQL.Query.Expression<QueryValue.Wrapped> {
         var cases = self
         cases.cases.append("ELSE \(expression)")
-        return SQL.Expression(cases.queryFragment)
+        return SQL.Expression(cases.fragment)
     }
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         var query: ISO.`9075`.Fragment = "CASE"
         if let base {
             query.append(" \(base)")

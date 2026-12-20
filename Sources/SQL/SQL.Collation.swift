@@ -7,7 +7,7 @@ extension SQL {
 }
 
 extension SQL.Collation {
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         "\(quote: name)"
     }
 }

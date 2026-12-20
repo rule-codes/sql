@@ -12,7 +12,7 @@ extension SQL.Keyed.Table {
     public static func delete(_ row: Self) -> SQL.DeleteOf<Self> {
         delete()
             .where {
-                $0.primaryKey.eq(PrimaryKey(queryOutput: row[keyPath: $0.primaryKey.keyPath]))
+                $0.primaryKey.eq(PrimaryKey(output: row[keyPath: $0.primaryKey.keyPath]))
             }
     }
 }
@@ -34,7 +34,7 @@ extension SQL.Delete {
         _ keyPath: KeyPath<From.Definition, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
     ) -> Self {
         var update = self
-        update.where.append(From.columns[keyPath: keyPath].queryFragment)
+        update.where.append(From.columns[keyPath: keyPath].fragment)
         return update
     }
 
@@ -43,7 +43,7 @@ extension SQL.Delete {
         _ predicate: (From.Definition) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> Self {
         var update = self
-        update.where.append(predicate(From.columns).queryFragment)
+        update.where.append(predicate(From.columns).fragment)
         return update
     }
 
@@ -66,12 +66,12 @@ extension SQL.Delete: SQL.Statement {
     public var query: ISO.`9075`.Fragment {
         guard !isEmpty else { return "" }
         var query: ISO.`9075`.Fragment = "DELETE FROM "
-        if let schemaName = From.schemaName {
-            query.append("\(quote: schemaName).")
+        if let schema = From.primary.schema {
+            query.append("\(quote: schema).")
         }
-        query.append("\(quote: From.tableName)")
-        if let tableAlias = From.tableAlias {
-            query.append(" AS \(quote: tableAlias)")
+        query.append("\(quote: From.primary.name)")
+        if let correlation = From.primary.correlation {
+            query.append(" AS \(quote: correlation)")
         }
         if !`where`.isEmpty {
             let `where`: ISO.`9075`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
@@ -113,7 +113,7 @@ extension SQL.Delete {
                 let values = selection(From.columns)
                 var fragments: [ISO.`9075`.Fragment] = []
                 for value in repeat each values {
-                    fragments.append(value.queryFragment)
+                    fragments.append(value.fragment)
                 }
                 return fragments
             }

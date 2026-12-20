@@ -7,7 +7,7 @@ extension SQL {
         public init(
             _ base: some SQL.Query.Expression<Base>
         ) {
-            self.base = base.queryFragment
+            self.base = base.fragment
         }
 
         public init() where Base == Bool {}
@@ -22,8 +22,8 @@ extension SQL.Case {
         SQL.Cases(
             base: base,
             cases: [
-                When(predicate: condition.queryFragment, expression: expression.queryFragment)
-                    .queryFragment
+                When(predicate: condition.fragment, expression: expression.fragment)
+                    .fragment
             ]
         )
     }
@@ -35,8 +35,8 @@ extension SQL.Case {
         SQL.Cases(
             base: base,
             cases: [
-                When(predicate: condition.queryFragment, expression: expression.queryFragment)
-                    .queryFragment
+                When(predicate: condition.fragment, expression: expression.fragment)
+                    .fragment
             ]
         )
     }

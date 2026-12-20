@@ -43,7 +43,7 @@ extension Optional.Definition {
         let column = Wrapped.columns[keyPath: keyPath]
         return SQL.Columns.Nullable(
             base: SQL.Columns.Group<Optional, Member?>(
-                column.groupName,
+                column.field,
                 keyPath: \.[member: \Member.self, column: column.keyPath]
             )
         )
@@ -57,7 +57,7 @@ extension Optional.Definition {
         let column = Wrapped.columns[keyPath: keyPath]
         return SQL.Columns.Nullable(
             base: SQL.Columns.Group<Optional, Member?>(
-                column.groupName,
+                column.field,
                 keyPath: \.[flattenedMember: \Member.self, column: column.keyPath]
             )
         )
@@ -80,7 +80,7 @@ extension Optional.Definition {
     ) -> SQL.Columns.Group<Optional, Member??> {
         let column = Wrapped.columns[keyPath: keyPath].base
         return SQL.Columns.Group<Optional, Member??>(
-            column.groupName,
+            column.field,
             keyPath: \.[member: \Member?.self, column: column.keyPath]
         )
     }

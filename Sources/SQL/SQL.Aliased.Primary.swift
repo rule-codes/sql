@@ -22,7 +22,7 @@ extension SQL.Aliased.Primary {
         \.[member: \Base.PrimaryKey.self, column: Base.columns.primaryKey.keyPath]
     }
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         Base.columns.primaryKey._names
             .map { "\(SQL.Aliased<Base, Name>.self).\(quote: $0)" }
             .joined(separator: ", ")

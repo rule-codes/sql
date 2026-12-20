@@ -33,9 +33,9 @@ extension SQL.Draft {
         SQL.SelectOf<Self>(clauses: SourceTable.all.select().clauses)
     }
 
-    public static var schemaName: String? { SourceTable.schemaName }
-
-    public static var tableName: String { SourceTable.tableName }
+    public static var primary: SQL.Primary {
+        SQL.Primary(name: SourceTable.primary.name, schema: SourceTable.primary.schema)
+    }
 }
 
 package func project<Root, Value>(

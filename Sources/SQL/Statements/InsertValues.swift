@@ -429,7 +429,7 @@ extension SQL.Keyed.Table {
                     SQL.Aliased<Self, _ExcludedName>.Definition.writable
                 )
                 where !columns.primaryKey._names.contains(column.name) {
-                    updates.updates.append((column.name, excluded.queryFragment))
+                    updates.updates.append((column.name, excluded.fragment))
                 }
             }
         )
@@ -480,12 +480,12 @@ extension SQL.Insert: SQL.Statement {
             query.append(" \(conflictResolution)")
         }
         query.append(" INTO ")
-        if let schemaName = Into.schemaName {
-            query.append("\(quote: schemaName).")
+        if let schema = Into.primary.schema {
+            query.append("\(quote: schema).")
         }
-        query.append("\(quote: Into.tableName)")
-        if let tableAlias = Into.tableAlias {
-            query.append(" AS \(quote: tableAlias)")
+        query.append("\(quote: Into.primary.name)")
+        if let correlation = Into.primary.correlation {
+            query.append(" AS \(quote: correlation)")
         }
         if !columnNames.isEmpty {
             query.append(
@@ -630,7 +630,7 @@ extension SQL.Insert {
                 let values = selection(Into.columns)
                 var fragments: [ISO.`9075`.Fragment] = []
                 for value in repeat each values {
-                    fragments.append(value.queryFragment)
+                    fragments.append(value.fragment)
                 }
                 return fragments
             }

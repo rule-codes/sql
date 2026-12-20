@@ -24,7 +24,7 @@
             }
 
             @Test func `it binds as the URI's text`() throws {
-                #expect(try IETF.RFC.`3986`.URI("https://example.com/a").queryBinding == .text("https://example.com/a"))
+                #expect(try IETF.RFC.`3986`.URI("https://example.com/a").parameter == .text("https://example.com/a"))
             }
 
             @Test func `stored text decodes to the URI it was written from`() throws {

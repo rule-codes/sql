@@ -25,8 +25,8 @@
             Self.record("ISO.`9075`.Fragment.indented()", expected: 1) {
                 Benchmark.consume(newline.indented())
             }
-            Self.record("_Null.queryFragment", expected: 3) {
-                Benchmark.consume(none.queryFragment)
+            Self.record("_Null.fragment", expected: 3) {
+                Benchmark.consume(none.fragment)
             }
             Self.record("SQL.Expression<Bool>.toggle()", expected: 4) {
                 var toggled = condition
@@ -38,17 +38,17 @@
                 negated.negate()
                 Benchmark.consume(negated)
             }
-            Self.record("SQL.Collation.queryFragment", expected: 2) {
-                Benchmark.consume(collation.queryFragment)
+            Self.record("SQL.Collation.fragment", expected: 2) {
+                Benchmark.consume(collation.fragment)
             }
             Self.record("SQL.Query.Expression.count(filter:)", expected: 3) {
                 Benchmark.consume(SQL.Query.Aggregate<Int>.count())
             }
-            Self.record("SQL.Query.Aggregate.queryFragment", expected: 4) {
-                Benchmark.consume(aggregate.queryFragment)
+            Self.record("SQL.Query.Aggregate.fragment", expected: 4) {
+                Benchmark.consume(aggregate.fragment)
             }
-            Self.record("SQL.Query.Bindable.queryFragment", expected: 1) {
-                Benchmark.consume(bytes.queryFragment)
+            Self.record("SQL.Query.Bindable.fragment", expected: 1) {
+                Benchmark.consume(bytes.fragment)
             }
             Self.record("SQL.Query.Builder<Bool>.buildArray(_:)", expected: 2) {
                 Benchmark.consume(SQL.Query.Builder<Bool>.buildArray(blocks))
@@ -56,8 +56,8 @@
             Self.record("SQL.Query.Builder<_StatementClause>.buildBlock(_:_:)", expected: 2) {
                 Benchmark.consume(SQL.Query.Builder<_StatementClause>.buildBlock(fragments, fragments))
             }
-            Self.record("Optional.queryFragment", expected: 2) {
-                Benchmark.consume(optional.queryFragment)
+            Self.record("Optional.fragment", expected: 2) {
+                Benchmark.consume(optional.fragment)
             }
         }
 

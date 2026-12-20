@@ -8,7 +8,7 @@ public struct _LimitClause: SQL.Query.Expression, Sendable {
 extension _LimitClause {
     public typealias QueryValue = Never
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         var query: ISO.`9075`.Fragment = "LIMIT \(maxLength ?? "\(ISO.`9075`.Keyword.unboundedLimit)")"
         if let offset {
             query.append(" OFFSET \(offset)")

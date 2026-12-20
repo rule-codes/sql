@@ -4,7 +4,7 @@ public import SQL
 import Time
 
 extension Date: SQL.Query.Bindable {
-    public var queryBinding: ISO.`9075`.Value {
+    public var parameter: ISO.`9075`.Value {
         let seconds = timeIntervalSince1970.rounded(.down)
         return .timestamp(
             Time.Instant(

@@ -33,12 +33,8 @@ extension SQL.Aliased: SQL.Table, SQL.Query.Partial, SQL.Statement where Base: S
         Definition()
     }
 
-    public static var tableName: String {
-        Base.tableName
-    }
-
-    public static var tableAlias: String? {
-        Name.name
+    public static var primary: SQL.Primary {
+        SQL.Primary(name: Base.primary.name, correlation: Name.name)
     }
 
     public static var all: SQL.SelectOf<Self> {
@@ -61,8 +57,8 @@ extension SQL.Aliased: SQL.Draft where Base: SQL.Draft {
 extension SQL.Aliased: SQL.Query.Expression where Base: SQL.Query.Expression {
     public typealias QueryValue = Self
 
-    public var queryFragment: ISO.`9075`.Fragment {
-        base.queryFragment
+    public var fragment: ISO.`9075`.Fragment {
+        base.fragment
     }
 
     public static var _columnWidth: Cardinal {
@@ -75,8 +71,8 @@ extension SQL.Aliased: SQL.Query.Expression where Base: SQL.Query.Expression {
 }
 
 extension SQL.Aliased: SQL.Query.Bindable where Base: SQL.Query.Bindable {
-    public var queryBinding: ISO.`9075`.Value {
-        base.queryBinding
+    public var parameter: ISO.`9075`.Value {
+        base.parameter
     }
 }
 
@@ -89,12 +85,12 @@ extension SQL.Aliased: SQL.Query.Decodable where Base: SQL.Query.Decodable {
 extension SQL.Aliased: SQL.Query.Representable where Base: SQL.Query.Representable {
     public typealias QueryOutput = Base.QueryOutput
 
-    public init(queryOutput: Base.QueryOutput) {
-        self.init(base: Base(queryOutput: queryOutput))
+    public init(output: Base.QueryOutput) {
+        self.init(base: Base(output: output))
     }
 
-    public var queryOutput: Base.QueryOutput {
-        base.queryOutput
+    public var output: Base.QueryOutput {
+        base.output
     }
 }
 

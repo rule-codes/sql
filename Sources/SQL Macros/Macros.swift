@@ -26,8 +26,7 @@ public import SQL
     named(Definition),
     named(_columnWidth),
     named(columns),
-    named(schemaName),
-    named(tableName),
+    named(primary),
     named(CodingKeys),
     named(_$ColumnChecks),
     named(init(from:)),
@@ -70,8 +69,7 @@ public macro Table(
     named(Definition),
     named(_columnWidth),
     named(columns),
-    named(schemaName),
-    named(tableName),
+    named(primary),
     named(CodingKeys),
     named(_$ColumnChecks),
     named(init(from:)),
@@ -127,7 +125,7 @@ public macro bind<QueryValue: SQL.Query.Bindable>(
 
 @freestanding(expression)
 public macro sql<QueryValue>(
-    _ queryFragment: ISO.`9075`.Fragment,
+    _ fragment: ISO.`9075`.Fragment,
     as queryValueType: QueryValue.Type = QueryValue.self
 ) -> SQL.Expression<QueryValue> =
     #externalMacro(module: "SQL_Macros_Implementation", type: "SQLMacro")

@@ -5,7 +5,7 @@ extension RangeReplaceableCollection {
     where Element == ISO.`9075`.Fragment {
         self.init()
         for element in repeat each elements {
-            append(element.queryFragment)
+            append(element.fragment)
         }
     }
 

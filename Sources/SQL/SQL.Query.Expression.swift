@@ -5,9 +5,7 @@ extension SQL.Query {
     public protocol Expression<QueryValue> {
         associatedtype QueryValue
 
-        // swift-linter:disable:next compound identifier
-        // REASON: every table, table-columns and selection type has this member beside the members @Table makes from the column names; the `query` word keeps it apart from a column named `fragment` or `output`.
-        var queryFragment: ISO.`9075`.Fragment { get }
+        var fragment: ISO.`9075`.Fragment { get }
 
         static var _columnWidth: Cardinal { get }
 
@@ -21,7 +19,7 @@ extension SQL.Query.Expression {
     }
 
     public var _allFragments: [ISO.`9075`.Fragment] {
-        [queryFragment]
+        [fragment]
     }
 }
 

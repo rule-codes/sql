@@ -72,7 +72,7 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.id._writableColumns)
                       return writable
                     }
-                    var queryFragment: ISO.`9075`.Fragment {
+                    var fragment: ISO.`9075`.Fragment {
                       "\(self.id)"
                     }
                   }
@@ -109,8 +109,8 @@ extension `SQL Macros Tests` {
                     return columnWidth
                   }
 
-                  nonisolated static var tableName: Swift.String {
-                    "reminder"
+                  nonisolated static var primary: SQL::SQL.Primary {
+                    SQL::SQL.Primary(name: "reminder")
                   }
                 }
 
@@ -192,7 +192,7 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.isCompleted._writableColumns)
                       return writable
                     }
-                    public var queryFragment: ISO.`9075`.Fragment {
+                    public var fragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.listID), \(self.title), \(self.notes), \(self.priority), \(self.isCompleted)"
                     }
                   }
@@ -203,10 +203,10 @@ extension `SQL Macros Tests` {
                     public init(
                       id: some SQL::SQL.Query.Expression<Int>,
                       listID: some SQL::SQL.Query.Expression<Int>,
-                      title: some SQL::SQL.Query.Expression<String> = String(queryOutput: "Untitled"),
-                      notes: some SQL::SQL.Query.Expression<String?> = Optional<String>(queryOutput: nil),
-                      priority: some SQL::SQL.Query.Expression<Optional<Int>> = Optional<Int>(queryOutput: nil),
-                      isCompleted: some SQL::SQL.Query.Expression<Swift.Bool> = Swift.Bool(queryOutput: false)
+                      title: some SQL::SQL.Query.Expression<String> = String(output: "Untitled"),
+                      notes: some SQL::SQL.Query.Expression<String?> = Optional<String>(output: nil),
+                      priority: some SQL::SQL.Query.Expression<Optional<Int>> = Optional<Int>(output: nil),
+                      isCompleted: some SQL::SQL.Query.Expression<Swift.Bool> = Swift.Bool(output: false)
                     ) {
                       var all: [ISO.`9075`.Fragment] = []
                       all.append(contentsOf: id._allFragments)
@@ -264,8 +264,8 @@ extension `SQL Macros Tests` {
                     return columnWidth
                   }
 
-                  public nonisolated static var tableName: Swift.String {
-                    "reminder"
+                  public nonisolated static var primary: SQL::SQL.Primary {
+                    SQL::SQL.Primary(name: "reminder")
                   }
                 }
 
@@ -342,7 +342,7 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.notes._writableColumns)
                       return writable
                     }
-                    var queryFragment: ISO.`9075`.Fragment {
+                    var fragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.title), \(self.notes)"
                     }
                   }
@@ -352,8 +352,8 @@ extension `SQL Macros Tests` {
                     let all: [ISO.`9075`.Fragment]
                     init(
                       id: some SQL::SQL.Query.Expression<Int>,
-                      title: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(queryOutput: ""),
-                      notes: some SQL::SQL.Query.Expression<String?> = Optional<String>(queryOutput: nil)
+                      title: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(output: ""),
+                      notes: some SQL::SQL.Query.Expression<String?> = Optional<String>(output: nil)
                     ) {
                       var all: [ISO.`9075`.Fragment] = []
                       all.append(contentsOf: id._allFragments)
@@ -387,8 +387,8 @@ extension `SQL Macros Tests` {
                     return columnWidth
                   }
 
-                  nonisolated static var tableName: Swift.String {
-                    "reminder"
+                  nonisolated static var primary: SQL::SQL.Primary {
+                    SQL::SQL.Primary(name: "reminder")
                   }
                 }
 
@@ -460,7 +460,7 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.isActive._writableColumns)
                       return writable
                     }
-                    package var queryFragment: ISO.`9075`.Fragment {
+                    package var fragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.label), \(self.ratio), \(self.isActive)"
                     }
                   }
@@ -469,10 +469,10 @@ extension `SQL Macros Tests` {
                     package typealias QueryValue = Counter
                     package let all: [ISO.`9075`.Fragment]
                     package init(
-                      id: some SQL::SQL.Query.Expression<Swift.Int> = Swift.Int(queryOutput: 1),
-                      label: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(queryOutput: "count"),
-                      ratio: some SQL::SQL.Query.Expression<Swift.Double> = Swift.Double(queryOutput: 0.5),
-                      isActive: some SQL::SQL.Query.Expression<Swift.Bool> = Swift.Bool(queryOutput: true)
+                      id: some SQL::SQL.Query.Expression<Swift.Int> = Swift.Int(output: 1),
+                      label: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(output: "count"),
+                      ratio: some SQL::SQL.Query.Expression<Swift.Double> = Swift.Double(output: 0.5),
+                      isActive: some SQL::SQL.Query.Expression<Swift.Bool> = Swift.Bool(output: true)
                     ) {
                       var all: [ISO.`9075`.Fragment] = []
                       all.append(contentsOf: id._allFragments)
@@ -520,8 +520,8 @@ extension `SQL Macros Tests` {
                     return columnWidth
                   }
 
-                  package nonisolated static var tableName: Swift.String {
-                    "counter"
+                  package nonisolated static var primary: SQL::SQL.Primary {
+                    SQL::SQL.Primary(name: "counter")
                   }
                 }
 
@@ -602,7 +602,7 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.title._writableColumns)
                       return writable
                     }
-                    public var queryFragment: ISO.`9075`.Fragment {
+                    public var fragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.title)"
                     }
                   }
@@ -612,7 +612,7 @@ extension `SQL Macros Tests` {
                     public let all: [ISO.`9075`.Fragment]
                     public init(
                       id: some SQL::SQL.Query.Expression<Int>,
-                      title: some SQL::SQL.Query.Expression<_$ColumnWitness.title> = _$ColumnWitness.title(queryOutput: String(repeating: "a", count: 2))
+                      title: some SQL::SQL.Query.Expression<_$ColumnWitness.title> = _$ColumnWitness.title(output: String(repeating: "a", count: 2))
                     ) {
                       var all: [ISO.`9075`.Fragment] = []
                       all.append(contentsOf: id._allFragments)
@@ -643,8 +643,8 @@ extension `SQL Macros Tests` {
                     return columnWidth
                   }
 
-                  public nonisolated static var tableName: Swift.String {
-                    "reminder"
+                  public nonisolated static var primary: SQL::SQL.Primary {
+                    SQL::SQL.Primary(name: "reminder")
                   }
                 }
 
@@ -703,7 +703,7 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.title._writableColumns)
                       return writable
                     }
-                    public var queryFragment: ISO.`9075`.Fragment {
+                    public var fragment: ISO.`9075`.Fragment {
                       "\(self.id), \(self.title)"
                     }
                   }
@@ -713,7 +713,7 @@ extension `SQL Macros Tests` {
                     public let all: [ISO.`9075`.Fragment]
                     public init(
                       id: some SQL::SQL.Query.Expression<Int>,
-                      title: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(queryOutput: "")
+                      title: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(output: "")
                     ) {
                       var all: [ISO.`9075`.Fragment] = []
                       all.append(contentsOf: id._allFragments)
@@ -744,8 +744,8 @@ extension `SQL Macros Tests` {
                     return columnWidth
                   }
 
-                  public nonisolated static var tableName: Swift.String {
-                    "reminder"
+                  public nonisolated static var primary: SQL::SQL.Primary {
+                    SQL::SQL.Primary(name: "reminder")
                   }
                 }
 
@@ -796,7 +796,7 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.title._writableColumns)
                       return writable
                     }
-                    package var queryFragment: ISO.`9075`.Fragment {
+                    package var fragment: ISO.`9075`.Fragment {
                       "\(self.title)"
                     }
                   }
@@ -827,8 +827,8 @@ extension `SQL Macros Tests` {
                     return columnWidth
                   }
 
-                  package nonisolated static var tableName: Swift.String {
-                    "tag"
+                  package nonisolated static var primary: SQL::SQL.Primary {
+                    SQL::SQL.Primary(name: "tag")
                   }
                 }
 
@@ -895,7 +895,7 @@ extension `SQL Macros Tests` {
                           writable.append(contentsOf: QueryValue.columns.date._writableColumns)
                           return writable
                         }
-                        var queryFragment: ISO.`9075`.Fragment {
+                        var fragment: ISO.`9075`.Fragment {
                           "\(self.id), \(self.date)"
                         }
                       }
@@ -904,8 +904,8 @@ extension `SQL Macros Tests` {
                         typealias QueryValue = Draft
                         let all: [ISO.`9075`.Fragment]
                         init(
-                          id: some SQL::SQL.Query.Expression<Int?> = Optional<Int>(queryOutput: nil),
-                          date: some SQL::SQL.Query.Expression<_$ColumnWitness.date> = _$ColumnWitness.date(queryOutput: Time.Instant(secondsSinceUnixEpoch: 42))
+                          id: some SQL::SQL.Query.Expression<Int?> = Optional<Int>(output: nil),
+                          date: some SQL::SQL.Query.Expression<_$ColumnWitness.date> = _$ColumnWitness.date(output: Time.Instant(secondsSinceUnixEpoch: 42))
                         ) {
                           var all: [ISO.`9075`.Fragment] = []
                           all.append(contentsOf: id._allFragments)

@@ -6,8 +6,8 @@
     where Tag: ~Copyable & ~Escapable, Underlying: _OptionalPromotable {}
 
     extension Tagged: SQL.Query.Bindable where Tag: ~Copyable & ~Escapable, Underlying: SQL.Query.Bindable {
-        public var queryBinding: ISO.`9075`.Value {
-            underlying.queryBinding
+        public var parameter: ISO.`9075`.Value {
+            underlying.parameter
         }
     }
 
@@ -18,8 +18,8 @@
     }
 
     extension Tagged: SQL.Query.Expression where Tag: ~Copyable & ~Escapable, Underlying: SQL.Query.Expression {
-        public var queryFragment: ISO.`9075`.Fragment {
-            underlying.queryFragment
+        public var fragment: ISO.`9075`.Fragment {
+            underlying.fragment
         }
     }
 
@@ -27,24 +27,24 @@
     where Tag: ~Copyable & ~Escapable, Underlying: SQL.Query.Representable {
         public typealias QueryOutput = Tagged<Tag, Underlying.QueryOutput>
 
-        public var queryOutput: QueryOutput {
-            QueryOutput(_unchecked: underlying.queryOutput)
+        public var output: QueryOutput {
+            QueryOutput(_unchecked: underlying.output)
         }
 
-        public init(queryOutput: QueryOutput) {
-            self.init(_unchecked: Underlying(queryOutput: queryOutput.underlying))
+        public init(output: QueryOutput) {
+            self.init(_unchecked: Underlying(output: output.underlying))
         }
 
-        public static func queryFragment(decoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
-            Underlying.queryFragment(decoding: queryFragment)
+        public static func fragment(decoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+            Underlying.fragment(decoding: fragment)
         }
 
-        public static func _queryFragment(jsonEncoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
-            Underlying._queryFragment(jsonEncoding: queryFragment)
+        public static func _queryFragment(jsonEncoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+            Underlying._queryFragment(jsonEncoding: fragment)
         }
 
-        public static func _queryFragment(jsonDecoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
-            Underlying._queryFragment(jsonDecoding: queryFragment)
+        public static func _queryFragment(jsonDecoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+            Underlying._queryFragment(jsonDecoding: fragment)
         }
 
     }

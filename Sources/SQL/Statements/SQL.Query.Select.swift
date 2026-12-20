@@ -37,7 +37,7 @@ extension SQL.Query.Select {
         _ predicate: (From.Definition) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> Self
     where Self == SQL.Where<From> {
-        Self(predicates: [predicate(From.columns).queryFragment])
+        Self(predicates: [predicate(From.columns).fragment])
     }
 }
 

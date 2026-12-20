@@ -4,7 +4,7 @@ extension SQL.Columns.Expression {
     public var _names: [String] { [name] }
 
     public var returning: ISO.`9075`.Fragment {
-        Value.queryFragment(decoding: "\(quote: name)")
+        Value.fragment(decoding: "\(quote: name)")
     }
 }
 
@@ -51,9 +51,9 @@ extension SQL.Columns.Stored {
 
     public var keyPath: KeyPath<Root, Value.QueryOutput> { _keyPath() }
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         let column: ISO.`9075`.Fragment = "\(Root.self).\(quote: name)"
-        return _isSelecting ? Value.queryFragment(decoding: column) : column
+        return _isSelecting ? Value.fragment(decoding: column) : column
     }
 
     public var _columns: [SQL.Column<Root>] {
@@ -121,9 +121,9 @@ extension SQL.Columns.Generated {
 
     public var keyPath: KeyPath<Root, Value.QueryOutput> { _keyPath() }
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         let column: ISO.`9075`.Fragment = "\(Root.self).\(quote: name)"
-        return _isSelecting ? Value.queryFragment(decoding: column) : column
+        return _isSelecting ? Value.fragment(decoding: column) : column
     }
 
     public var _columns: [SQL.Column<Root>] {

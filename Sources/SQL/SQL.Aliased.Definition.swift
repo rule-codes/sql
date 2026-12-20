@@ -42,7 +42,7 @@ extension SQL.Aliased.Definition {
     ) -> SQL.Columns.Group<SQL.Aliased<Base, Name>, Member> {
         let column = Base.columns[keyPath: keyPath]
         return SQL.Columns.Group<SQL.Aliased<Base, Name>, Member>(
-            column.groupName,
+            column.field,
             keyPath: \.[member: \Member.self, column: column.keyPath]
         )
     }
@@ -53,7 +53,7 @@ extension SQL.Aliased.Definition {
         let column = Base.columns[keyPath: keyPath]
         return SQL.Columns.Nullable(
             base: SQL.Columns.Group<SQL.Aliased<Base, Name>, Member?>(
-                column.groupName,
+                column.field,
                 keyPath: \.[member: \Member?.self, column: column.keyPath]
             )
         )

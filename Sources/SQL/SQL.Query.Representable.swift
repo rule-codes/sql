@@ -8,19 +8,15 @@ extension SQL.Query {
     public protocol Representable<QueryOutput>: SQL.Query.Decodable {
         associatedtype QueryOutput
 
-        init(queryOutput: QueryOutput)
+        init(output: QueryOutput)
 
-        // swift-linter:disable:next compound identifier
-        // REASON: every table, table-columns and selection type has this member beside the members @Table makes from the column names; the `query` word keeps it apart from a column named `fragment` or `output`.
-        var queryOutput: QueryOutput { get }
+        var output: QueryOutput { get }
 
-        // swift-linter:disable:next compound identifier
-        // REASON: every table, table-columns and selection type has this member beside the members @Table makes from the column names; the `query` word keeps it apart from a column named `fragment` or `output`.
-        static func queryFragment(decoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
+        static func fragment(decoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
 
-        static func _queryFragment(jsonEncoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
+        static func _queryFragment(jsonEncoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
 
-        static func _queryFragment(jsonDecoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
+        static func _queryFragment(jsonDecoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
 
         static var _valuesColumns: [SQL.Layout.Column] { get }
 
@@ -32,20 +28,18 @@ extension SQL.Query {
 }
 
 extension SQL.Query.Representable {
-    public static func _queryFragment(jsonEncoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
-        queryFragment
+    public static func _queryFragment(jsonEncoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+        fragment
     }
 
-    public static func _queryFragment(jsonDecoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
-        queryFragment
+    public static func _queryFragment(jsonDecoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+        fragment
     }
 
     @inlinable
     @inline(__always)
-    // swift-linter:disable:next compound identifier
-    // REASON: every table, table-columns and selection type has this member beside the members @Table makes from the column names; the `query` word keeps it apart from a column named `fragment` or `output`.
-    public static func queryFragment(decoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
-        queryFragment
+    public static func fragment(decoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+        fragment
     }
 
 }
@@ -53,15 +47,13 @@ extension SQL.Query.Representable {
 extension SQL.Query.Representable where Self: SQL.Query.Decodable, Self == QueryOutput {
     @inlinable
     @inline(__always)
-    public init(queryOutput: QueryOutput) {
-        self = queryOutput
+    public init(output: QueryOutput) {
+        self = output
     }
 
     @inlinable
     @inline(__always)
-    // swift-linter:disable:next compound identifier
-    // REASON: every table, table-columns and selection type has this member beside the members @Table makes from the column names; the `query` word keeps it apart from a column named `fragment` or `output`.
-    public var queryOutput: QueryOutput {
+    public var output: QueryOutput {
         self
     }
 }
@@ -69,8 +61,8 @@ extension SQL.Query.Representable where Self: SQL.Query.Decodable, Self == Query
 extension [Byte]: SQL.Query.Representable {}
 
 extension Bool: SQL.Query.Representable {
-    public static func _queryFragment(jsonEncoding queryFragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
-        "\(ISO.`9075`.Keyword.jsonBooleanOpen)\(queryFragment)\(ISO.`9075`.Keyword.jsonBooleanClose)"
+    public static func _queryFragment(jsonEncoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+        "\(ISO.`9075`.Keyword.jsonBooleanOpen)\(fragment)\(ISO.`9075`.Keyword.jsonBooleanClose)"
     }
 }
 

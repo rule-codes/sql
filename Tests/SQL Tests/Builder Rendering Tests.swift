@@ -40,14 +40,14 @@ extension `SQL Tests` {
             let aggregate = SQL.Query.Aggregate<Int?>(
                 "percentile_disc",
                 [ISO.`9075`.Fragment("0.5")],
-                within: Reminder.columns.id.queryFragment,
-                filter: Reminder.columns.isCompleted.queryFragment
+                within: Reminder.columns.id.fragment,
+                filter: Reminder.columns.isCompleted.fragment
             )
             #expect(
-                try sql(aggregate.queryFragment)
+                try sql(aggregate.fragment)
                     == #"percentile_disc(0.5) WITHIN GROUP (ORDER BY "reminder"."id") FILTER (WHERE "reminder"."isCompleted")"#
             )
-            #expect(try sql(aggregate.over().queryFragment).hasSuffix(" OVER ()"))
+            #expect(try sql(aggregate.over().fragment).hasSuffix(" OVER ()"))
         }
 
         @Test func `intersect and except join two selects`() throws {

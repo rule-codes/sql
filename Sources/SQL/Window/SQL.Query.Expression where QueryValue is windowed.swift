@@ -17,19 +17,19 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Bindable {
     }
 
     public func firstValue() -> SQL.Window.Function<QueryValue> {
-        SQL.Window.Function("first_value", [queryFragment])
+        SQL.Window.Function("first_value", [fragment])
     }
 
     public func lastValue() -> SQL.Window.Function<QueryValue> {
-        SQL.Window.Function("last_value", [queryFragment])
+        SQL.Window.Function("last_value", [fragment])
     }
 
     public func nthValue(_ position: Cardinal) -> SQL.Window.Function<QueryValue._Optionalized> {
         precondition(position > 0, "nth_value position must be positive (1-indexed)")
-        return SQL.Window.Function("nth_value", [queryFragment, "\(raw: position.description)"])
+        return SQL.Window.Function("nth_value", [fragment, "\(raw: position.description)"])
     }
 
     private func shifted(by offset: Cardinal, default defaultValue: QueryValue?) -> [ISO.`9075`.Fragment] {
-        [queryFragment, "\(raw: offset.description)"] + (defaultValue.map { [$0.queryFragment] } ?? [])
+        [fragment, "\(raw: offset.description)"] + (defaultValue.map { [$0.fragment] } ?? [])
     }
 }

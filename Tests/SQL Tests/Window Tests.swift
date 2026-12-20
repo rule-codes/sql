@@ -11,13 +11,13 @@ extension `Window Tests` {
         let score = Fixtures.Score.columns
 
         @Test func `an empty specification renders an empty window`() throws {
-            #expect(try Numbered().render(SQL.Window.rowNumber().queryFragment).sql == "row_number() OVER ()")
-            #expect(try Numbered().render(SQL.Window.rowNumber().over().queryFragment).sql == "row_number() OVER ()")
+            #expect(try Numbered().render(SQL.Window.rowNumber().fragment).sql == "row_number() OVER ()")
+            #expect(try Numbered().render(SQL.Window.rowNumber().over().fragment).sql == "row_number() OVER ()")
         }
 
         @Test func `an ordering renders inside the window`() throws {
             let rendering = try Numbered().render(
-                SQL.Window.rank().over { $0.order(by: score.points.desc()) }.queryFragment
+                SQL.Window.rank().over { $0.order(by: score.points.desc()) }.fragment
             )
             #expect(
                 rendering
@@ -32,25 +32,25 @@ extension `Window Tests` {
             let rendering = try Numbered().render(
                 SQL.Window.denseRank()
                     .over { $0.partition(by: score.playerID).order(by: score.points.desc()) }
-                    .queryFragment
+                    .fragment
             )
             #expect(rendering.sql == #"dense_rank() OVER (PARTITION BY "scores"."playerID" ORDER BY "scores"."points" DESC)"#)
         }
 
         @Test func `distribution functions render their names`() throws {
             #expect(
-                try Numbered().render(SQL.Window.percentRank().over { $0.order(by: score.points) }.queryFragment).sql
+                try Numbered().render(SQL.Window.percentRank().over { $0.order(by: score.points) }.fragment).sql
                     == #"percent_rank() OVER (ORDER BY "scores"."points")"#
             )
             #expect(
-                try Numbered().render(SQL.Window.cumeDist().over { $0.order(by: score.points) }.queryFragment).sql
+                try Numbered().render(SQL.Window.cumeDist().over { $0.order(by: score.points) }.fragment).sql
                     == #"cume_dist() OVER (ORDER BY "scores"."points")"#
             )
         }
 
         @Test func `ntile inlines its bucket count`() throws {
             let rendering = try Numbered().render(
-                SQL.Window.ntile(4).over { $0.order(by: score.points.asc()) }.queryFragment
+                SQL.Window.ntile(4).over { $0.order(by: score.points.asc()) }.fragment
             )
             #expect(rendering.sql == #"ntile(4) OVER (ORDER BY "scores"."points" ASC)"#)
         }
@@ -70,7 +70,7 @@ extension `Window Tests` {
 
         @Test func `lag inlines its offset`() throws {
             let rendering = try Numbered().render(
-                price.price.lag().over { $0.order(by: price.day.asc()) }.queryFragment
+                price.price.lag().over { $0.order(by: price.day.asc()) }.fragment
             )
             #expect(
                 rendering
@@ -83,7 +83,7 @@ extension `Window Tests` {
 
         @Test func `lag binds its default`() throws {
             let rendering = try Numbered().render(
-                price.price.lag(offset: 2, default: 0.0).over { $0.order(by: price.day.asc()) }.queryFragment
+                price.price.lag(offset: 2, default: 0.0).over { $0.order(by: price.day.asc()) }.fragment
             )
             #expect(
                 rendering
@@ -96,26 +96,26 @@ extension `Window Tests` {
 
         @Test func `lead renders its offset`() throws {
             let rendering = try Numbered().render(
-                price.price.lead().over { $0.order(by: price.day.asc()) }.queryFragment
+                price.price.lead().over { $0.order(by: price.day.asc()) }.fragment
             )
             #expect(rendering.sql == #"lead("stock_prices"."price", 1) OVER (ORDER BY "stock_prices"."day" ASC)"#)
         }
 
         @Test func `first, last and nth values render their arguments`() throws {
             #expect(
-                try Numbered().render(price.price.firstValue().over { $0.order(by: price.price.desc()) }.queryFragment).sql
+                try Numbered().render(price.price.firstValue().over { $0.order(by: price.price.desc()) }.fragment).sql
                     == #"first_value("stock_prices"."price") OVER (ORDER BY "stock_prices"."price" DESC)"#
             )
             #expect(
                 try Numbered().render(
                     price.price.lastValue()
                         .over { $0.partition(by: price.symbol).order(by: price.price.desc()) }
-                        .queryFragment
+                        .fragment
                 ).sql
                     == #"last_value("stock_prices"."price") OVER (PARTITION BY "stock_prices"."symbol" ORDER BY "stock_prices"."price" DESC)"#
             )
             #expect(
-                try Numbered().render(price.price.nthValue(2).over { $0.order(by: price.price.desc()) }.queryFragment).sql
+                try Numbered().render(price.price.nthValue(2).over { $0.order(by: price.price.desc()) }.fragment).sql
                     == #"nth_value("stock_prices"."price", 2) OVER (ORDER BY "stock_prices"."price" DESC)"#
             )
         }
@@ -134,7 +134,7 @@ extension `Window Tests` {
                             .order(by: score.id)
                             .rows(between: .unboundedPreceding, and: .currentRow)
                     }
-                    .queryFragment
+                    .fragment
             )
             #expect(rendering.sql == #"row_number() OVER (PARTITION BY "scores"."playerID" ORDER BY "scores"."id" ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)"#)
         }
@@ -143,14 +143,14 @@ extension `Window Tests` {
             let rendering = try Numbered().render(
                 SQL.Window.rank()
                     .over { $0.order(by: score.id).rows(between: .preceding(2), and: .following(3)) }
-                    .queryFragment
+                    .fragment
             )
             #expect(rendering.sql == #"rank() OVER (ORDER BY "scores"."id" ROWS BETWEEN 2 PRECEDING AND 3 FOLLOWING)"#)
         }
 
         @Test func `a single bound renders without between`() throws {
             let rendering = try Numbered().render(
-                SQL.Window.rank().over { $0.order(by: score.id).rows(.preceding(5)) }.queryFragment
+                SQL.Window.rank().over { $0.order(by: score.id).rows(.preceding(5)) }.fragment
             )
             #expect(rendering.sql == #"rank() OVER (ORDER BY "scores"."id" ROWS 5 PRECEDING)"#)
         }
@@ -160,13 +160,13 @@ extension `Window Tests` {
                 try Numbered().render(
                     SQL.Window.rank()
                         .over { $0.order(by: score.id).range(between: .unboundedPreceding, and: .unboundedFollowing) }
-                        .queryFragment
+                        .fragment
                 ).sql
                     == #"rank() OVER (ORDER BY "scores"."id" RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)"#
             )
             #expect(
                 try Numbered().render(
-                    SQL.Window.rank().over { $0.order(by: score.points).groups(.currentRow) }.queryFragment
+                    SQL.Window.rank().over { $0.order(by: score.points).groups(.currentRow) }.fragment
                 ).sql
                     == #"rank() OVER (ORDER BY "scores"."points" GROUPS CURRENT ROW)"#
             )
@@ -176,7 +176,7 @@ extension `Window Tests` {
             let rendering = try Numbered().render(
                 SQL.Window.rowNumber()
                     .over { $0.framed(SQL.Window.Frame(.rows, from: .unboundedPreceding)) }
-                    .queryFragment
+                    .fragment
             )
             #expect(rendering.sql == "row_number() OVER (ROWS UNBOUNDED PRECEDING)")
         }
@@ -191,7 +191,7 @@ extension `Window Tests` {
             let rendering = try Numbered().render(
                 SQL.Window.Function(aggregate: score.points.sum())
                     .over { $0.partition(by: score.playerID).order(by: score.id) }
-                    .queryFragment
+                    .fragment
             )
             #expect(rendering.sql.hasSuffix(#" OVER (PARTITION BY "scores"."playerID" ORDER BY "scores"."id")"#))
             #expect(rendering.sql.contains(#""scores"."points""#))
@@ -209,14 +209,14 @@ extension `Window Tests` {
                     .over {
                         $0.order(by: score.id).rows(between: .preceding(1), and: .following(1), excluding: .currentRow)
                     }
-                    .queryFragment
+                    .fragment
             )
             #expect(rendering.sql == #"rank() OVER (ORDER BY "scores"."id" ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING EXCLUDE CURRENT ROW)"#)
         }
 
         @Test func `a zero offset is the current row`() throws {
             let rendering = try Numbered().render(
-                SQL.Window.rank().over { $0.order(by: score.id).groups(.preceding(0), excluding: .ties) }.queryFragment
+                SQL.Window.rank().over { $0.order(by: score.id).groups(.preceding(0), excluding: .ties) }.fragment
             )
             #expect(rendering.sql == #"rank() OVER (ORDER BY "scores"."id" GROUPS 0 PRECEDING EXCLUDE TIES)"#)
         }

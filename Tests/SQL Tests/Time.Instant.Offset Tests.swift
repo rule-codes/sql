@@ -23,12 +23,12 @@ extension `Time.Instant.Offset Tests` {
     @Suite struct Test {
         @Test func `It binds as the whole seconds since the Unix epoch, without the fraction`() {
             let instant = Time.Instant(_unchecked: (), secondsSinceUnixEpoch: 1_792_108_800, nanosecondFraction: 123_000_000)
-            #expect(Time.Instant.Offset<Time.Epoch.Unix, Time.Second>(queryOutput: instant).queryBinding == .int(1_792_108_800))
+            #expect(Time.Instant.Offset<Time.Epoch.Unix, Time.Second>(output: instant).parameter == .int(1_792_108_800))
         }
 
         @Test func `An instant whose count does not fit binds as invalid`() {
             let instant = Time.Instant(secondsSinceUnixEpoch: Int64.max)
-            guard case .invalid = Time.Instant.Offset<Time.Epoch.Unix, Time.Nanosecond>(queryOutput: instant).queryBinding else {
+            guard case .invalid = Time.Instant.Offset<Time.Epoch.Unix, Time.Nanosecond>(output: instant).parameter else {
                 Issue.record("a count past Int64 is bound")
                 return
             }
@@ -36,12 +36,12 @@ extension `Time.Instant.Offset Tests` {
 
         @Test func `A stored integer counts from its own epoch`() throws {
             var decoder = Whole(seconds: 0)
-            #expect(try Time.Instant.Offset<Time.Epoch.NTP, Time.Second>(decoder: &decoder).queryOutput == Time.Epoch.NTP.instant)
+            #expect(try Time.Instant.Offset<Time.Epoch.NTP, Time.Second>(decoder: &decoder).output == Time.Epoch.NTP.instant)
         }
 
         @Test func `A stored integer decodes to the instant at that second`() throws {
             var decoder = Whole(seconds: 1_792_108_800)
-            #expect(try Time.Instant.Offset<Time.Epoch.Unix, Time.Second>(decoder: &decoder).queryOutput == Time.Instant(secondsSinceUnixEpoch: 1_792_108_800))
+            #expect(try Time.Instant.Offset<Time.Epoch.Unix, Time.Second>(decoder: &decoder).output == Time.Instant(secondsSinceUnixEpoch: 1_792_108_800))
         }
 
         @Test func `A missing value is missing, and text is no integer`() {

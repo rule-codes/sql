@@ -2,16 +2,16 @@ public import ISO_9075
 
 extension _JoinClause {
     struct Operator {
-        let queryFragment: ISO.`9075`.Fragment
+        let fragment: ISO.`9075`.Fragment
     }
 }
 
 extension _JoinClause.Operator {
-    static let full = Self(queryFragment: "FULL")
+    static let full = Self(fragment: "FULL")
 
-    static let inner = Self(queryFragment: "INNER")
+    static let inner = Self(fragment: "INNER")
 
-    static let left = Self(queryFragment: "LEFT")
+    static let left = Self(fragment: "LEFT")
 
-    static let right = Self(queryFragment: "RIGHT")
+    static let right = Self(fragment: "RIGHT")
 }

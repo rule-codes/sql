@@ -23,7 +23,7 @@ extension SQL.Columns.Case {
 
     public var keyPath: KeyPath<Root, Payload.QueryOutput?> { base.keyPath }
 
-    public var queryFragment: ISO.`9075`.Fragment { base.queryFragment }
+    public var fragment: ISO.`9075`.Fragment { base.fragment }
 
     public var _columns: [SQL.Column<Root>] { base._columns }
 
@@ -55,7 +55,7 @@ extension SQL.Columns.Nullable {
         let column = Values.QueryOutput.columns[keyPath: keyPath].base
         return SQL.Columns.Variant(
             base: SQL.Columns.Group<Root, Member?>(
-                column.groupName,
+                column.field,
                 keyPath: base.keyPath.appending(
                     path: \.[flattenedMember: \Member.self, column: column.keyPath]
                 )
@@ -87,7 +87,7 @@ extension SQL.Columns.Group {
         let column = Values.columns[keyPath: keyPath]
         return SQL.Columns.Variant(
             base: SQL.Columns.Group<Root, Member?>(
-                column.groupName,
+                column.field,
                 keyPath: self.keyPath.appending(path: column.keyPath)
             )
         )
@@ -104,10 +104,10 @@ extension SQL.Updates {
     public subscript<Payload>(
         dynamicMember keyPath: KeyPath<Base.Definition, SQL.Columns.Case<Base, Payload>>
     ) -> any SQL.Query.Expression<Payload> {
-        get { SQL.Expression(Base.columns[keyPath: keyPath].queryFragment) }
+        get { SQL.Expression(Base.columns[keyPath: keyPath].fragment) }
         set {
             let column = Base.columns[keyPath: keyPath]
-            updates.append((column.name, newValue.queryFragment))
+            updates.append((column.name, newValue.fragment))
             for other in Base.Definition.all where other.name != column.name {
                 updates.append((other.name, "NULL"))
             }
@@ -132,7 +132,7 @@ extension SQL.Updates {
     public subscript<Payload>(
         dynamicMember keyPath: KeyPath<Base.Definition, SQL.Columns.Variant<Base, Payload>>
     ) -> any SQL.Query.Expression<Payload> {
-        get { SQL.Expression(Base.columns[keyPath: keyPath].queryFragment) }
+        get { SQL.Expression(Base.columns[keyPath: keyPath].fragment) }
         set {
             let group = Base.columns[keyPath: keyPath]
             let writableNames = Set(group._writableColumns.map(\.name))
@@ -169,10 +169,10 @@ extension SQL.Updates.Group {
             Values.Definition, SQL.Columns.Case<Values.QueryOutput, Member>
         >
     ) -> any SQL.Query.Expression<Member> {
-        get { SQL.Expression(group[dynamicMember: keyPath].queryFragment) }
+        get { SQL.Expression(group[dynamicMember: keyPath].fragment) }
         set {
             let column = group[dynamicMember: keyPath]
-            updates.append((column.name, newValue.queryFragment))
+            updates.append((column.name, newValue.fragment))
             for other in Values.QueryOutput.Definition.all
             where other.name != column.name {
                 updates.append((other.name, "NULL"))
@@ -202,7 +202,7 @@ extension SQL.Updates.Group {
             Values.Definition, SQL.Columns.Variant<Values.QueryOutput, Member>
         >
     ) -> any SQL.Query.Expression<Member> {
-        get { SQL.Expression(group[dynamicMember: keyPath].queryFragment) }
+        get { SQL.Expression(group[dynamicMember: keyPath].fragment) }
         set {
             let caseGroup = group[dynamicMember: keyPath]
             let writableNames = Set(caseGroup._writableColumns.map(\.name))
@@ -247,7 +247,7 @@ extension SQL.Aliased.Definition {
         let column = Base.columns[keyPath: keyPath]
         return SQL.Columns.Variant(
             base: SQL.Columns.Group(
-                column.groupName,
+                column.field,
                 keyPath: \.[member: \Member?.self, column: column.keyPath]
             )
         )

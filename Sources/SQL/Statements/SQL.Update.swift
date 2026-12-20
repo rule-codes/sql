@@ -21,7 +21,7 @@ extension SQL.Keyed.Table {
             }
         }
         .where {
-            $0.primaryKey.eq(PrimaryKey(queryOutput: row[keyPath: $0.primaryKey.keyPath]))
+            $0.primaryKey.eq(PrimaryKey(output: row[keyPath: $0.primaryKey.keyPath]))
         }
     }
 }
@@ -65,7 +65,7 @@ extension SQL.Update {
         _ keyPath: KeyPath<From.Definition, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
     ) -> Self {
         var update = self
-        update.where.append(From.columns[keyPath: keyPath].queryFragment)
+        update.where.append(From.columns[keyPath: keyPath].fragment)
         return update
     }
 
@@ -74,7 +74,7 @@ extension SQL.Update {
         _ predicate: (From.Definition) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> Self {
         var update = self
-        update.where.append(predicate(From.columns).queryFragment)
+        update.where.append(predicate(From.columns).fragment)
         return update
     }
 
@@ -102,12 +102,12 @@ extension SQL.Update: SQL.Statement {
         if let conflictResolution {
             query.append("\(conflictResolution) ")
         }
-        if let schemaName = From.schemaName {
-            query.append("\(quote: schemaName).")
+        if let schema = From.primary.schema {
+            query.append("\(quote: schema).")
         }
-        query.append("\(quote: From.tableName)")
-        if let tableAlias = From.tableAlias {
-            query.append(" AS \(quote: tableAlias)")
+        query.append("\(quote: From.primary.name)")
+        if let correlation = From.primary.correlation {
+            query.append(" AS \(quote: correlation)")
         }
         query.append("\(.newline)\(updates)")
         if !`where`.isEmpty {
@@ -158,7 +158,7 @@ extension SQL.Update {
                 let values = selection(From.columns)
                 var fragments: [ISO.`9075`.Fragment] = []
                 for value in repeat each values {
-                    fragments.append(value.queryFragment)
+                    fragments.append(value.fragment)
                 }
                 return fragments
             }

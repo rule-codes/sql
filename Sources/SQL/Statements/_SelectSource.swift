@@ -12,8 +12,8 @@ extension SQL.Table {
     public static var _fromTable: _FromTable? {
         _FromTable(
             columns: _allColumnsFragment,
-            reference: schemaName.map { "\(quote: $0).\(tableFragment)" } ?? tableFragment,
-            alias: tableAlias
+            reference: primary.schema.map { "\(quote: $0).\(primary.fragment)" } ?? primary.fragment,
+            alias: primary.correlation
         )
     }
 }

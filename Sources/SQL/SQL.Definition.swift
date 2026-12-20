@@ -11,8 +11,8 @@ extension SQL {
 }
 
 extension SQL.Definition {
-    public var queryFragment: ISO.`9075`.Fragment {
-        Self.all.map(\.queryFragment).joined(separator: ", ")
+    public var fragment: ISO.`9075`.Fragment {
+        Self.all.map(\.fragment).joined(separator: ", ")
     }
 
     @_disfavoredOverload
@@ -27,6 +27,6 @@ extension SQL.Definition {
     }
 
     public var _allFragments: [ISO.`9075`.Fragment] {
-        Self.all.map(\.queryFragment)
+        Self.all.map(\.fragment)
     }
 }

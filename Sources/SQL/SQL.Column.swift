@@ -37,9 +37,9 @@ extension SQL {
             self.init(
                 name: name,
                 isWritable: isWritable,
-                render: { Value(queryOutput: $0[keyPath: keyPath]).queryFragment },
-                isNull: { Value(queryOutput: $0[keyPath: keyPath]).queryBinding == .null },
-                decoding: { Value.queryFragment(decoding: $0) },
+                render: { Value(output: $0[keyPath: keyPath]).fragment },
+                isNull: { Value(output: $0[keyPath: keyPath]).parameter == .null },
+                decoding: { Value.fragment(decoding: $0) },
                 jsonEncoding: { Value._queryFragment(jsonEncoding: $0) },
                 keyPath: keyPath
             )
@@ -48,7 +48,7 @@ extension SQL {
 }
 
 extension SQL.Column {
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         let column: ISO.`9075`.Fragment = "\(Root.self).\(quote: name)"
         return _isSelecting ? decoding(column) : column
     }

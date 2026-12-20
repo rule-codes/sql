@@ -185,13 +185,13 @@ extension `SQL Tests` {
 extension `SQL Tests` {
     @Suite struct `Rounding` {
         @Test func `renders the standard round`() throws {
-            #expect(try Numbered().render(2.5.round().queryFragment) == ISO.`9075`.Rendering(sql: "round($1)", values: [.double(2.5)]))
-            #expect(try Numbered().render(2.5.round(1).queryFragment) == ISO.`9075`.Rendering(sql: "round($1, $2)", values: [.double(2.5), .int(1)]))
+            #expect(try Numbered().render(2.5.round().fragment) == ISO.`9075`.Rendering(sql: "round($1)", values: [.double(2.5)]))
+            #expect(try Numbered().render(2.5.round(1).fragment) == ISO.`9075`.Rendering(sql: "round($1, $2)", values: [.double(2.5), .int(1)]))
         }
 
         @Test func `asks the dialect to convert the operand, the precision and the result`() throws {
-            #expect(try Unbounded().render(2.5.round().queryFragment).sql == "CAST(round(CAST(? AS NUMERIC)) AS DOUBLE PRECISION)")
-            #expect(try Unbounded().render(2.5.round(1).queryFragment).sql == "CAST(round(CAST(? AS NUMERIC), CAST(? AS INTEGER)) AS DOUBLE PRECISION)")
+            #expect(try Unbounded().render(2.5.round().fragment).sql == "CAST(round(CAST(? AS NUMERIC)) AS DOUBLE PRECISION)")
+            #expect(try Unbounded().render(2.5.round(1).fragment).sql == "CAST(round(CAST(? AS NUMERIC), CAST(? AS INTEGER)) AS DOUBLE PRECISION)")
         }
     }
 }

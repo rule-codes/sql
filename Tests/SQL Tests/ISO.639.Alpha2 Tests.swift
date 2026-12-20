@@ -24,7 +24,7 @@
             }
 
             @Test func `it binds as the code's text`() throws {
-                #expect(try ISO.`639`.Alpha2("nl").queryBinding == .text("nl"))
+                #expect(try ISO.`639`.Alpha2("nl").parameter == .text("nl"))
             }
 
             @Test func `stored text decodes to the code it was written from`() throws {

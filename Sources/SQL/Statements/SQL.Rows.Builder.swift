@@ -31,7 +31,7 @@ extension SQL.Rows {
             V.QueryValue: SQL.Query.Representable & SQL.Query.Bindable
         {
             SQL.Rows(
-                rows: expression.map { [$0.queryFragment] },
+                rows: expression.map { [$0.fragment] },
                 elements: SQL.Layout.elements(for: Value.self)
             )
         }
@@ -42,7 +42,7 @@ extension SQL.Rows {
         ) -> SQL.Rows<Value>
         where Value: SQL.Query.Representable & SQL.Query.Bindable {
             SQL.Rows(
-                rows: expression.map { [Value(queryOutput: $0).queryFragment] },
+                rows: expression.map { [Value(output: $0).fragment] },
                 elements: SQL.Layout.elements(for: Value.self)
             )
         }
@@ -90,7 +90,7 @@ extension SQL.Rows {
         {
             var valueFragment: [ISO.`9075`.Fragment] = []
             for column in repeat each expression {
-                valueFragment.append(column.queryFragment)
+                valueFragment.append(column.fragment)
             }
             return SQL.Rows(
                 rows: [valueFragment],
@@ -104,7 +104,7 @@ extension SQL.Rows {
         where Value == (repeat each V) {
             var valueFragment: [ISO.`9075`.Fragment] = []
             for (columnType, column) in repeat ((each V).self, each expression) {
-                valueFragment.append(columnType.init(queryOutput: column).queryFragment)
+                valueFragment.append(columnType.init(output: column).fragment)
             }
             return SQL.Rows(
                 rows: [valueFragment],

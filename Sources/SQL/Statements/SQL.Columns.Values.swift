@@ -29,7 +29,7 @@ extension SQL.Columns.Values where Value: SQL.Query.Representable {
 extension SQL.Columns.Values {
     public typealias QueryValue = Value
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         columns.joined(separator: ", ")
     }
 

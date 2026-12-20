@@ -8,8 +8,8 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Bindable {
         SQL.Query.Aggregate(
             "count",
             quantifier: quantifier,
-            [queryFragment],
-            filter: filter?.queryFragment
+            [fragment],
+            filter: filter?.fragment
         )
     }
 }
@@ -18,13 +18,13 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Bindable & _OptionalP
     public func max(
         filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
     ) -> some SQL.Query.Expression<QueryValue._Optionalized.Wrapped?> {
-        SQL.Query.Aggregate("max", [queryFragment], filter: filter?.queryFragment)
+        SQL.Query.Aggregate("max", [fragment], filter: filter?.fragment)
     }
 
     public func min(
         filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
     ) -> some SQL.Query.Expression<QueryValue._Optionalized.Wrapped?> {
-        SQL.Query.Aggregate("min", [queryFragment], filter: filter?.queryFragment)
+        SQL.Query.Aggregate("min", [fragment], filter: filter?.fragment)
     }
 }
 
@@ -37,8 +37,8 @@ where QueryValue: _OptionalPromotable, QueryValue._Optionalized.Wrapped: Numeric
         SQL.Query.Aggregate(
             "avg",
             quantifier: quantifier,
-            [queryFragment],
-            filter: filter?.queryFragment
+            [fragment],
+            filter: filter?.fragment
         )
     }
 
@@ -50,10 +50,10 @@ where QueryValue: _OptionalPromotable, QueryValue._Optionalized.Wrapped: Numeric
             SQL.Query.Aggregate<QueryValue._Optionalized>(
                 "sum",
                 quantifier: quantifier,
-                [queryFragment],
-                filter: filter?.queryFragment
+                [fragment],
+                filter: filter?.fragment
             )
-            .queryFragment
+            .fragment
         )
     }
 }
@@ -62,7 +62,7 @@ extension SQL.Query.Expression where Self == SQL.Query.Aggregate<Int> {
     public static func count(
         filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
     ) -> Self {
-        SQL.Query.Aggregate("count", ["*"], filter: filter?.queryFragment)
+        SQL.Query.Aggregate("count", ["*"], filter: filter?.fragment)
     }
 }
 
@@ -87,9 +87,9 @@ extension SQL.Query {
                 ISO.`9075`.Fragment(quote: name),
                 quantifier: quantifier,
                 Array(repeat each arguments),
-                order: order?.queryFragment,
-                within: group?.queryFragment,
-                filter: filter?.queryFragment
+                order: order?.fragment,
+                within: group?.fragment,
+                filter: filter?.fragment
             )
         }
 
@@ -112,7 +112,7 @@ extension SQL.Query {
 }
 
 extension SQL.Query.Aggregate {
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         var query: ISO.`9075`.Fragment = "\(name)("
         if quantifier == .distinct {
             query.append("DISTINCT ")

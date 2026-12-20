@@ -17,9 +17,9 @@ extension SQL {
 extension SQL.CTE {
     public typealias QueryValue = ()
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         guard !select.isEmpty else { return "" }
-        return "\(tableName) AS \(materialization?.queryFragment ?? "")(\(.newline)\(select.indented())\(.newline))"
+        return "\(tableName) AS \(materialization?.fragment ?? "")(\(.newline)\(select.indented())\(.newline))"
     }
 
     var isRecursive: Bool {

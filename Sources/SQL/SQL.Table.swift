@@ -18,21 +18,7 @@ extension SQL {
 
         static var columns: Definition { get }
 
-        // swift-linter:disable:next compound identifier
-        // REASON: a table's static members share its dynamic member lookup with the column names; the `table` and `schema` words keep `Table.name`, `Table.alias` and `Table.fragment` free for columns of those names.
-        static var tableName: String { get }
-
-        // swift-linter:disable:next compound identifier
-        // REASON: a table's static members share its dynamic member lookup with the column names; the `table` and `schema` words keep `Table.name`, `Table.alias` and `Table.fragment` free for columns of those names.
-        static var tableAlias: String? { get }
-
-        // swift-linter:disable:next compound identifier
-        // REASON: a table's static members share its dynamic member lookup with the column names; the `table` and `schema` words keep `Table.name`, `Table.alias` and `Table.fragment` free for columns of those names.
-        static var schemaName: String? { get }
-
-        // swift-linter:disable:next compound identifier
-        // REASON: a table's static members share its dynamic member lookup with the column names; the `table` and `schema` words keep `Table.name`, `Table.alias` and `Table.fragment` free for columns of those names.
-        static var tableFragment: ISO.`9075`.Fragment { get }
+        static var primary: SQL.Primary { get }
 
         static var all: DefaultScope { get }
     }
@@ -48,20 +34,8 @@ extension SQL.Table {
         SQL.Where(scope: .empty)
     }
 
-    public static var tableAlias: String? {
-        nil
-    }
-
-    public static var schemaName: String? {
-        nil
-    }
-
-    public static var tableFragment: ISO.`9075`.Fragment {
-        ISO.`9075`.Fragment(quote: tableName)
-    }
-
     static var _allColumnsFragment: ISO.`9075`.Fragment {
-        columns.queryFragment
+        columns.fragment
     }
 
     public static subscript<Member: _TableColumnExpression>(
@@ -74,7 +48,7 @@ extension SQL.Table {
         "SELECT \(Definition.all.map { "\($0.render(self)) AS \(quote: $0.name)" }.joined(separator: ", "))"
     }
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         _allFragments.joined(separator: ", ")
     }
 

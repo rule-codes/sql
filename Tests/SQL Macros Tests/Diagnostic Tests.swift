@@ -23,6 +23,19 @@ private func messages(
     return context.diagnostics.map(\.message)
 }
 
+private func expansion(of source: String) -> String {
+    let file = Parser.parse(source: source)
+    let context = BasicMacroExpansionContext(
+        sourceFiles: [file: .init(moduleName: "TestModule", fullFilePath: "test.swift")]
+    )
+    return file.expand(
+        macros: ["Table": TableMacro.self],
+        contextGenerator: { syntax in
+            BasicMacroExpansionContext(sharingWith: context, lexicalContext: syntax.allMacroLexicalContexts())
+        }
+    ).description
+}
+
 extension `SQL Macros Tests` {
     @Suite
     struct `Table macro diagnostics` {
@@ -50,6 +63,21 @@ extension `SQL Macros Tests` {
         @Test func `a property with two bindings is refused`() {
             let found = messages(of: "@Table struct Box { let id: Int; let a: Int, b: Int }")
             #expect(found.contains("Table property must contain a single value representing one or more columns"))
+        }
+
+        @Test func `a table that declares its primary keeps it`() {
+            let declared = expansion(of: #"@Table struct Box { static var primary: SQL.Primary { SQL.Primary(name: "b") }; let id: Int }"#)
+            #expect(declared.split(separator: "static var primary", omittingEmptySubsequences: false).count == 2)
+            let derived = expansion(of: "@Table struct Box { let id: Int }")
+            #expect(derived.contains(#"SQL.Primary(name: "box")"#))
+        }
+
+        @Test func `a column whose Swift name is a member of every table is refused`() {
+            for name in ["primary", "field", "fragment", "output"] {
+                let found = messages(of: "@Table struct Box { let id: Int; let \(name): Int }")
+                #expect(found.contains { $0.hasPrefix("'\(name)' is a member of every table and column") })
+            }
+            #expect(messages(of: "@Table enum Kind { case primary(Int) }").contains { $0.hasPrefix("'primary' is a member") })
         }
 
         @Test func `a column name that is not a non-empty string literal is refused`() {

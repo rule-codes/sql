@@ -50,14 +50,14 @@ extension SQL.Search.Engine {
     }
 
     public func contains(exactly needle: String, in text: some SQL.Query.Expression<String>) -> some SQL.Query.Expression<Bool> {
-        SQL.Expression(containing(text.queryFragment, needle), as: Bool.self)
+        SQL.Expression(containing(text.fragment, needle), as: Bool.self)
     }
 
     public func position(
         of needle: some SQL.Query.Expression<String>,
         in text: some SQL.Query.Expression<String>
     ) -> some SQL.Query.Expression<Int> {
-        SQL.Expression(locating(needle.queryFragment, text.queryFragment), as: Int.self)
+        SQL.Expression(locating(needle.fragment, text.fragment), as: Int.self)
     }
 }
 

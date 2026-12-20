@@ -3,7 +3,7 @@
     public import ISO_9075
 
     extension ISO.`639`.Alpha2: SQL.Query.Bindable {
-        public var queryBinding: ISO.`9075`.Value { value.queryBinding }
+        public var parameter: ISO.`9075`.Value { value.parameter }
     }
 
     extension ISO.`639`.Alpha2: SQL.Query.Decodable {

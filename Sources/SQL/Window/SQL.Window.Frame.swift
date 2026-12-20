@@ -26,11 +26,11 @@ extension SQL.Window.Frame: Sendable {}
 extension SQL.Window.Frame: Hashable {}
 
 extension SQL.Window.Frame {
-    var queryFragment: ISO.`9075`.Fragment {
+    var fragment: ISO.`9075`.Fragment {
         let extent: ISO.`9075`.Fragment =
             switch end {
-            case let end?: "BETWEEN \(start.queryFragment) AND \(end.queryFragment)"
-            case nil: start.queryFragment
+            case let end?: "BETWEEN \(start.fragment) AND \(end.fragment)"
+            case nil: start.fragment
             }
         let exclusion: ISO.`9075`.Fragment = self.exclusion.map { " \(raw: $0.clause)" } ?? ""
         return "\(raw: unit.keyword) \(extent)\(exclusion)"

@@ -13,11 +13,11 @@ public struct _JoinClause: SQL.Query.Expression, Sendable {
         table: T.Type,
         constraint: some SQL.Query.Expression<Bool>
     ) {
-        self.constraint = constraint.queryFragment
-        self.operator = `operator`?.queryFragment
-        tableAlias = table.tableAlias
-        tableColumns = $_isSelecting.withValue(true) { table.columns.queryFragment }
-        self.tableReference = tableReference ?? table.tableFragment
+        self.constraint = constraint.fragment
+        self.operator = `operator`?.fragment
+        tableAlias = table.primary.correlation
+        tableColumns = $_isSelecting.withValue(true) { table.columns.fragment }
+        self.tableReference = tableReference ?? table.primary.fragment
     }
 
     private init(
@@ -38,7 +38,7 @@ public struct _JoinClause: SQL.Query.Expression, Sendable {
 extension _JoinClause {
     public typealias QueryValue = Never
 
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         var query: ISO.`9075`.Fragment = ""
         if let `operator` {
             query.append("\(`operator`) ")

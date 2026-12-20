@@ -11,7 +11,7 @@ extension SQL.Query {
 }
 
 extension SQL.Query.Coalesce {
-    public var queryFragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.Fragment {
         "coalesce(\(arguments.joined(separator: ", ")))"
     }
 
@@ -19,7 +19,7 @@ extension SQL.Query.Coalesce {
         lhs: some SQL.Query.Expression<T>,
         rhs: Self
     ) -> SQL.Query.Coalesce<QueryValue> {
-        Self([lhs.queryFragment] + rhs.arguments)
+        Self([lhs.fragment] + rhs.arguments)
     }
 }
 
@@ -28,6 +28,6 @@ extension SQL.Query.Coalesce where QueryValue: _OptionalProtocol {
         lhs: some SQL.Query.Expression<QueryValue>,
         rhs: Self
     ) -> Self {
-        Self([lhs.queryFragment] + rhs.arguments)
+        Self([lhs.fragment] + rhs.arguments)
     }
 }

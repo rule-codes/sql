@@ -2,18 +2,18 @@ public import ISO_9075
 
 extension ISO.`9075`.Fragment.StringInterpolation {
     public mutating func appendInterpolation<QueryValue: SQL.Query.Bindable>(
-        _ queryOutput: QueryValue.QueryOutput,
+        _ output: QueryValue.QueryOutput,
         as representableType: QueryValue.Type
     ) {
-        appendInterpolation(QueryValue(queryOutput: queryOutput))
+        appendInterpolation(QueryValue(output: output))
     }
 
     public mutating func appendInterpolation(bind expression: some SQL.Query.Expression) {
-        appendInterpolation(expression.queryFragment)
+        appendInterpolation(expression.fragment)
     }
 
     public mutating func appendInterpolation<QueryValue: SQL.Query.Bindable>(bind value: QueryValue?) {
-        appendInterpolation(value?.queryBinding ?? .null)
+        appendInterpolation(value?.parameter ?? .null)
     }
 
     @available(
@@ -26,7 +26,7 @@ extension ISO.`9075`.Fragment.StringInterpolation {
     }
 
     public mutating func appendInterpolation(_ expression: some SQL.Query.Expression) {
-        appendInterpolation(expression.queryFragment)
+        appendInterpolation(expression.fragment)
     }
 
     public mutating func appendInterpolation(_ statement: some SQL.Query.Partial) {
@@ -34,10 +34,11 @@ extension ISO.`9075`.Fragment.StringInterpolation {
     }
 
     public mutating func appendInterpolation<T: SQL.Table>(_ table: T.Type) {
-        if let schemaName = table.schemaName {
-            appendInterpolation(quote: schemaName)
+        let primary = table.primary
+        if let schema = primary.schema {
+            appendInterpolation(quote: schema)
             appendLiteral(".")
         }
-        appendInterpolation(ISO.`9075`.Identifier(table.tableAlias ?? table.tableName, key: ObjectIdentifier(T.self)))
+        appendInterpolation(ISO.`9075`.Identifier(primary.correlation ?? primary.name, key: ObjectIdentifier(T.self)))
     }
 }

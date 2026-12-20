@@ -59,7 +59,7 @@ extension SQL.With {
 
     public var query: ISO.`9075`.Fragment {
         guard !statement.isEmpty else { return "" }
-        let cteFragments = ctes.compactMap(\.queryFragment.presence)
+        let cteFragments = ctes.compactMap(\.fragment.presence)
         guard !cteFragments.isEmpty else { return "" }
         var query: ISO.`9075`.Fragment = ctes.contains(where: \.isRecursive) ? "WITH RECURSIVE " : "WITH "
         query.append(

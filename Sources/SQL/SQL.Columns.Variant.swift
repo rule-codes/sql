@@ -17,7 +17,7 @@ extension SQL.Columns.Variant {
 
     public typealias Value = Payload?
 
-    public var groupName: String { base.groupName }
+    public var field: String { base.field }
 
     public var _names: [String] { base._names }
 
@@ -25,7 +25,7 @@ extension SQL.Columns.Variant {
 
     public var keyPath: KeyPath<Root, Payload.QueryOutput?> { base.keyPath }
 
-    public var queryFragment: ISO.`9075`.Fragment { base.queryFragment }
+    public var fragment: ISO.`9075`.Fragment { base.fragment }
 
     public var _columns: [SQL.Column<Root>] { base._columns }
 
@@ -55,7 +55,7 @@ extension SQL.Columns.Variant {
         let column = Payload.QueryOutput.columns[keyPath: keyPath]
         return SQL.Columns.Nullable(
             base: SQL.Columns.Group<Root, Member?>(
-                column.groupName,
+                column.field,
                 keyPath: base.keyPath.appending(
                     path: \.[flattenedMember: \Member.self, column: column.keyPath]
                 )

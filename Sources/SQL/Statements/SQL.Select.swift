@@ -250,7 +250,7 @@ extension SQL.Select where Joins == () {
     public init(_ value: Columns)
     where Columns: SQL.Query.Expression, Columns.QueryValue: SQL.Query.Representable, From == SQL.Columns.Values<Columns> {
         self.init(clauses: _SelectClauses())
-        columns = $_isSelecting.withValue(true) { [value.queryFragment] }
+        columns = $_isSelecting.withValue(true) { [value.fragment] }
         clauses.valuesElements = SQL.Layout.elements(for: Columns.QueryValue.self)
     }
 
@@ -267,7 +267,7 @@ extension SQL.Select where Joins == () {
         columns = $_isSelecting.withValue(true) {
             var columns: [ISO.`9075`.Fragment] = []
             for value in repeat each values {
-                columns.append(value.queryFragment)
+                columns.append(value.fragment)
             }
             return columns
         }
@@ -362,12 +362,12 @@ extension SQL.Select {
 
     public func limit<each J: SQL.Table>(_ maxLength: (some SQL.Query.Expression<Int>)?) -> Self
     where Joins == (repeat each J) {
-        _limit(maxLength?.queryFragment)
+        _limit(maxLength?.fragment)
     }
 
     public func offset<each J: SQL.Table>(_ offset: (some SQL.Query.Expression<Int>)?) -> Self
     where Joins == (repeat each J) {
-        _offset(offset?.queryFragment)
+        _offset(offset?.fragment)
     }
 
     fileprivate func _limit(_ maxLength: ISO.`9075`.Fragment?) -> Self {
@@ -1296,7 +1296,7 @@ extension SQL.Select where From: SQL.Table {
     ) -> Self
     where Joins == () {
         var select = self
-        select.where.append(From.columns[keyPath: keyPath].queryFragment)
+        select.where.append(From.columns[keyPath: keyPath].fragment)
         return select
     }
 
@@ -1308,7 +1308,7 @@ extension SQL.Select where From: SQL.Table {
     ) -> Self
     where Joins == (repeat each J) {
         var select = self
-        select.where.append(predicate(From.columns, repeat (each J).columns).queryFragment)
+        select.where.append(predicate(From.columns, repeat (each J).columns).fragment)
         return select
     }
 
@@ -1330,7 +1330,7 @@ extension SQL.Select where From: SQL.Table {
     ) -> Self
     where Joins: SQL.Table {
         var select = self
-        select.where.append(predicate(From.columns, Joins.columns).queryFragment)
+        select.where.append(predicate(From.columns, Joins.columns).fragment)
         return select
     }
 
@@ -1435,7 +1435,7 @@ extension SQL.Select where From: SQL.Table {
     ) -> Self
     where Joins == (repeat each J) {
         var select = self
-        select.having.append(predicate(From.columns, repeat (each J).columns).queryFragment)
+        select.having.append(predicate(From.columns, repeat (each J).columns).fragment)
         return select
     }
 
@@ -1457,7 +1457,7 @@ extension SQL.Select where From: SQL.Table {
     ) -> Self
     where Joins: SQL.Table {
         var select = self
-        select.having.append(predicate(From.columns, Joins.columns).queryFragment)
+        select.having.append(predicate(From.columns, Joins.columns).fragment)
         return select
     }
 
@@ -1474,7 +1474,7 @@ extension SQL.Select where From: SQL.Table {
     public func order(by ordering: KeyPath<From.Definition, some SQL.Query.Expression>) -> Self
     where Joins == () {
         var select = self
-        select.order.append(From.columns[keyPath: ordering].queryFragment)
+        select.order.append(From.columns[keyPath: ordering].fragment)
         return select
     }
 
