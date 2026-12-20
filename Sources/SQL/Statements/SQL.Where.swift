@@ -4,20 +4,20 @@ public import ISO_9075
 
 extension SQL.Table {
     public static func `where`(
-        _ keyPath: KeyPath<TableColumns, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
+        _ keyPath: KeyPath<Definition, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
     ) -> SQL.Where<Self> {
         SQL.Where(predicates: [columns[keyPath: keyPath].queryFragment])
     }
 
     @_disfavoredOverload
     public static func `where`(
-        _ predicate: (TableColumns) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
+        _ predicate: (Definition) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> SQL.Where<Self> {
         SQL.Where(predicates: [predicate(columns).queryFragment])
     }
 
     public static func `where`(
-        @SQL.Query.Builder<Bool> _ predicate: (TableColumns) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<Bool> _ predicate: (Definition) -> [ISO.`9075`.Fragment]
     ) -> SQL.Where<Self> {
         SQL.Where(predicates: predicate(columns))
     }
@@ -92,21 +92,21 @@ extension SQL.Where: SQL.Query.Select {
     }
 
     public func select<C: SQL.Query.Expression>(
-        _ selection: KeyPath<From.TableColumns, C>
+        _ selection: KeyPath<From.Definition, C>
     ) -> SQL.Select<C.QueryValue, From, ()>
     where C.QueryValue: SQL.Query.Representable {
         select().select(selection)
     }
 
     public func select<C: SQL.Query.Expression>(
-        _ selection: (From.TableColumns) -> C
+        _ selection: (From.Definition) -> C
     ) -> SQL.Select<C.QueryValue, From, ()>
     where C.QueryValue: SQL.Query.Representable {
         select().select(selection)
     }
 
     public func select<C1: SQL.Query.Expression, C2: SQL.Query.Expression, each C3: SQL.Query.Expression>(
-        _ selection: (From.TableColumns) -> (C1, C2, repeat each C3)
+        _ selection: (From.Definition) -> (C1, C2, repeat each C3)
     ) -> SQL.Select<(C1.QueryValue, C2.QueryValue, repeat (each C3).QueryValue), From, ()>
     where
         C1.QueryValue: SQL.Query.Representable,
@@ -123,7 +123,7 @@ extension SQL.Where: SQL.Query.Select {
     public func join<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
         _ other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
         on constraint: (
-            (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
+            (From.Definition, F.Definition, repeat (each J).Definition)
         ) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From, (F, repeat each J)> {
         select()._join(
@@ -137,7 +137,7 @@ extension SQL.Where: SQL.Query.Select {
     @_documentation(visibility: private)
     public func join<each C: SQL.Query.Representable, F: SQL.Table>(
         _ other: some SQL.Query.Select<(repeat each C), F, ()>,
-        on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
+        on constraint: ((From.Definition, F.Definition)) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From, F> {
         select().join(other.select(), on: constraint)
     }
@@ -145,7 +145,7 @@ extension SQL.Where: SQL.Query.Select {
     public func join<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
         left other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
         on constraint: (
-            (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
+            (From.Definition, F.Definition, repeat (each J).Definition)
         ) -> some SQL.Query.Expression<Bool>
     )
         -> SQL.Select<
@@ -160,7 +160,7 @@ extension SQL.Where: SQL.Query.Select {
     @_documentation(visibility: private)
     public func join<each C: SQL.Query.Representable, F: SQL.Table>(
         left other: some SQL.Query.Select<(repeat each C), F, ()>,
-        on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
+        on constraint: ((From.Definition, F.Definition)) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat (each C)._Optionalized), From, F._Optionalized> {
         select().join(left: other.select(), on: constraint)
     }
@@ -168,7 +168,7 @@ extension SQL.Where: SQL.Query.Select {
     public func join<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
         right other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
         on constraint: (
-            (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
+            (From.Definition, F.Definition, repeat (each J).Definition)
         ) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From._Optionalized, (F, repeat each J)> {
         return select().join(right: other.select(), on: constraint) as SQL.Select<(repeat each C), From._Optionalized, (F, repeat each J)>
@@ -177,7 +177,7 @@ extension SQL.Where: SQL.Query.Select {
     @_documentation(visibility: private)
     public func join<each C: SQL.Query.Representable, F: SQL.Table>(
         right other: some SQL.Query.Select<(repeat each C), F, ()>,
-        on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
+        on constraint: ((From.Definition, F.Definition)) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From._Optionalized, F> {
         select().join(right: other.select(), on: constraint)
     }
@@ -185,7 +185,7 @@ extension SQL.Where: SQL.Query.Select {
     public func join<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
         full other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
         on constraint: (
-            (From.TableColumns, F.TableColumns, repeat (each J).TableColumns)
+            (From.Definition, F.Definition, repeat (each J).Definition)
         ) -> some SQL.Query.Expression<Bool>
     )
         -> SQL.Select<
@@ -200,13 +200,13 @@ extension SQL.Where: SQL.Query.Select {
     @_documentation(visibility: private)
     public func join<each C: SQL.Query.Representable, F: SQL.Table>(
         full other: some SQL.Query.Select<(repeat each C), F, ()>,
-        on constraint: ((From.TableColumns, F.TableColumns)) -> some SQL.Query.Expression<Bool>
+        on constraint: ((From.Definition, F.Definition)) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat (each C)._Optionalized), From._Optionalized, F._Optionalized> {
         select().join(full: other.select(), on: constraint)
     }
 
     public func `where`(
-        _ keyPath: KeyPath<From.TableColumns, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
+        _ keyPath: KeyPath<From.Definition, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
     ) -> Self {
         var `where` = self
         `where`.predicates.append(From.columns[keyPath: keyPath].queryFragment)
@@ -215,7 +215,7 @@ extension SQL.Where: SQL.Query.Select {
 
     @_disfavoredOverload
     public func `where`(
-        _ predicate: (From.TableColumns) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
+        _ predicate: (From.Definition) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> Self {
         var `where` = self
         `where`.predicates.append(predicate(From.columns).queryFragment)
@@ -223,7 +223,7 @@ extension SQL.Where: SQL.Query.Select {
     }
 
     public func `where`(
-        @SQL.Query.Builder<Bool> _ predicate: (From.TableColumns) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<Bool> _ predicate: (From.Definition) -> [ISO.`9075`.Fragment]
     ) -> Self {
         Self(predicates: predicates + predicate(From.columns), scope: scope)
     }
@@ -277,32 +277,32 @@ extension SQL.Where: SQL.Query.Select {
     }
 
     public func group<C: SQL.Query.Expression>(
-        by grouping: (From.TableColumns) -> C
+        by grouping: (From.Definition) -> C
     ) -> SQL.Select<(), From, ()> {
         select().group(by: grouping)
     }
 
     public func group<C1: SQL.Query.Expression, C2: SQL.Query.Expression, each C3: SQL.Query.Expression>(
-        by grouping: (From.TableColumns) -> (C1, C2, repeat each C3)
+        by grouping: (From.Definition) -> (C1, C2, repeat each C3)
     ) -> SQL.SelectOf<From> {
         select().group(by: grouping)
     }
 
     public func having(
-        _ predicate: (From.TableColumns) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
+        _ predicate: (From.Definition) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> SQL.SelectOf<From> {
         select().having(predicate)
     }
 
     public func order(
-        by ordering: KeyPath<From.TableColumns, some SQL.Query.Expression>
+        by ordering: KeyPath<From.Definition, some SQL.Query.Expression>
     ) -> SQL.SelectOf<From> {
         select().order(by: ordering)
     }
 
     public func order(
         @SQL.Query.Builder<()>
-        by ordering: (From.TableColumns) -> [ISO.`9075`.Fragment]
+        by ordering: (From.Definition) -> [ISO.`9075`.Fragment]
     ) -> SQL.SelectOf<From> {
         select().order(by: ordering)
     }
@@ -313,7 +313,7 @@ extension SQL.Where: SQL.Query.Select {
 
     public func limit(
         @SQL.Query.Builder<Int>
-        _ maxLength: (From.TableColumns) -> [ISO.`9075`.Fragment]
+        _ maxLength: (From.Definition) -> [ISO.`9075`.Fragment]
     ) -> SQL.SelectOf<From> {
         select().limit(maxLength)
     }
@@ -324,7 +324,7 @@ extension SQL.Where: SQL.Query.Select {
 
     public func offset(
         @SQL.Query.Builder<Int>
-        _ offset: (From.TableColumns) -> [ISO.`9075`.Fragment]
+        _ offset: (From.Definition) -> [ISO.`9075`.Fragment]
     ) -> SQL.SelectOf<From> {
         select().offset(offset)
     }
@@ -334,7 +334,7 @@ extension SQL.Where: SQL.Query.Select {
     }
 
     public func count<Filter: SQL.Query.Expression<Bool>>(
-        filter: (From.TableColumns) -> Filter
+        filter: (From.Definition) -> Filter
     ) -> SQL.Select<Int, From, ()> {
         select().count(filter: filter)
     }

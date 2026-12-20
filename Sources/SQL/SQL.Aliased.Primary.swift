@@ -1,11 +1,11 @@
 public import ISO_9075
 import Standard_Library_Extensions
 
-extension SQL.Aliased where Base: SQL.Table, Base.TableColumns: SQL.Keyed.Definition {
-    public struct PrimaryColumn: _TableColumnExpression {}
+extension SQL.Aliased where Base: SQL.Table, Base.Definition: SQL.Keyed.Definition {
+    public struct Primary: _TableColumnExpression {}
 }
 
-extension SQL.Aliased.PrimaryColumn {
+extension SQL.Aliased.Primary {
     public typealias Root = SQL.Aliased<Base, Name>
 
     public typealias Value = Base.PrimaryKey
@@ -29,12 +29,12 @@ extension SQL.Aliased.PrimaryColumn {
     }
 }
 
-extension SQL.Aliased.PrimaryColumn: SQL.Columns.Expression
-where Base.TableColumns.PrimaryColumn: SQL.Columns.Expression {
+extension SQL.Aliased.Primary: SQL.Columns.Expression
+where Base.Definition.Primary: SQL.Columns.Expression {
     public var name: String {
         Base.columns.primaryKey.name
     }
 }
 
-extension SQL.Aliased.PrimaryColumn: SQL.Columns.Writable
-where Base.TableColumns.PrimaryColumn: SQL.Columns.Writable {}
+extension SQL.Aliased.Primary: SQL.Columns.Writable
+where Base.Definition.Primary: SQL.Columns.Writable {}

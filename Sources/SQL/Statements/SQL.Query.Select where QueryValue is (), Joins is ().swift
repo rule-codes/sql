@@ -2,8 +2,8 @@ public import ISO_9075
 
 extension SQL.Query.Select where QueryValue == (), Joins == () {
     public func newest(
-        @SQL.Query.Builder<()> per partition: (From.TableColumns) -> [ISO.`9075`.Fragment],
-        @SQL.Query.Builder<()> by order: (From.TableColumns) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<()> per partition: (From.Definition) -> [ISO.`9075`.Fragment],
+        @SQL.Query.Builder<()> by order: (From.Definition) -> [ISO.`9075`.Fragment]
     ) -> SQL.SelectOf<From> {
         let window = SQL.Window.Specification(
             partitions: partition(From.columns),

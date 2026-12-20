@@ -15,7 +15,7 @@ extension SQL.Keyed.Table {
         _ row: Self
     ) -> SQL.UpdateOf<Self> {
         update { updates in
-            for column in TableColumns.writable
+            for column in Definition.writable
             where !columns.primaryKey._names.contains(column.name) {
                 updates.set(column, column.render(row))
             }
@@ -62,7 +62,7 @@ extension SQL.Update {
     }
 
     public func `where`(
-        _ keyPath: KeyPath<From.TableColumns, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
+        _ keyPath: KeyPath<From.Definition, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
     ) -> Self {
         var update = self
         update.where.append(From.columns[keyPath: keyPath].queryFragment)
@@ -71,7 +71,7 @@ extension SQL.Update {
 
     @_disfavoredOverload
     public func `where`(
-        _ predicate: (From.TableColumns) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
+        _ predicate: (From.Definition) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> Self {
         var update = self
         update.where.append(predicate(From.columns).queryFragment)
@@ -79,7 +79,7 @@ extension SQL.Update {
     }
 
     public func `where`(
-        @SQL.Query.Builder<Bool> _ predicate: (From.TableColumns) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<Bool> _ predicate: (From.Definition) -> [ISO.`9075`.Fragment]
     ) -> Self {
         var update = self
         update.where.append(contentsOf: predicate(From.columns))
@@ -131,14 +131,14 @@ extension SQL.Update {
 
 extension SQL.Update {
     public func returning<QueryValue: SQL.Query.Representable>(
-        _ selection: (From.TableColumns) -> SQL.Columns.Stored<From, QueryValue>
+        _ selection: (From.Definition) -> SQL.Columns.Stored<From, QueryValue>
     ) -> SQL.Update<From, QueryValue> {
         returning(fragments: [selection(From.columns).returning])
     }
 
     @_disfavoredOverload
     public func returning<each QueryValue: SQL.Query.Representable>(
-        _ selection: (From.TableColumns) -> (repeat SQL.Columns.Stored<From, each QueryValue>)
+        _ selection: (From.Definition) -> (repeat SQL.Columns.Stored<From, each QueryValue>)
     ) -> SQL.Update<From, (repeat each QueryValue)> {
         let columns = selection(From.columns)
         var fragments: [ISO.`9075`.Fragment] = []
@@ -150,7 +150,7 @@ extension SQL.Update {
 
     @_disfavoredOverload
     public func returning<each Value: SQL.Query.Expression>(
-        _ selection: (From.TableColumns) -> (repeat each Value)
+        _ selection: (From.Definition) -> (repeat each Value)
     ) -> SQL.Update<From, (repeat (each Value).QueryValue)>
     where repeat (each Value).QueryValue: SQL.Query.Representable {
         returning(
@@ -165,7 +165,7 @@ extension SQL.Update {
         )
     }
 
-    public func returning(_ selection: (From.TableColumns) -> From.TableColumns) -> SQL.Update<From, From> {
-        returning(fragments: From.TableColumns.all.map(\.returning))
+    public func returning(_ selection: (From.Definition) -> From.Definition) -> SQL.Update<From, From> {
+        returning(fragments: From.Definition.all.map(\.returning))
     }
 }

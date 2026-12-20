@@ -3,7 +3,7 @@ import ISO_9075
 extension SQL.Keyed {
     public protocol Table<PrimaryKey>: SQL.Table
     where
-        TableColumns: SQL.Keyed.Definition<PrimaryKey>,
+        Definition: SQL.Keyed.Definition<PrimaryKey>,
         Draft: SQL.Draft,
         Draft.SourceTable == Self
     {
@@ -47,13 +47,13 @@ package func project<Root, Value>(
 
 extension SQL.Definition where QueryValue: SQL.Draft {
     public subscript<Member>(
-        dynamicMember keyPath: KeyPath<QueryValue.SourceTable.TableColumns, Member>
+        dynamicMember keyPath: KeyPath<QueryValue.SourceTable.Definition, Member>
     ) -> Member {
         QueryValue.SourceTable.columns[keyPath: keyPath]
     }
 }
 
-extension SQL.Keyed.Definition where PrimaryColumn: SQL.Columns.Expression {
+extension SQL.Keyed.Definition where Primary: SQL.Columns.Expression {
     public func count(
         quantifier: SQL.Quantifier = .all,
         filter: (some SQL.Query.Expression<Bool>)? = Bool?.none

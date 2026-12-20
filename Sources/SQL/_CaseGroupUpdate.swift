@@ -11,7 +11,7 @@ extension _CaseGroupUpdate {
     )
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Payload.TableColumns, SQL.Columns.Stored<Payload.QueryOutput, Member>
+            Payload.Definition, SQL.Columns.Stored<Payload.QueryOutput, Member>
         >
     ) -> any SQL.Query.Expression<Member> {
         get { fatalError("An update only writes this column; it never reads it.") }
@@ -25,7 +25,7 @@ extension _CaseGroupUpdate {
     )
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Payload.TableColumns, SQL.Columns.Group<Payload.QueryOutput, Member>
+            Payload.Definition, SQL.Columns.Group<Payload.QueryOutput, Member>
         >
     ) -> _CaseGroupUpdate<Member> {
         get { fatalError("An update only writes this column; it never reads it.") }

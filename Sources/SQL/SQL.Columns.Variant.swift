@@ -33,7 +33,7 @@ extension SQL.Columns.Variant {
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Payload.QueryOutput.TableColumns, SQL.Columns.Stored<Payload.QueryOutput, Member>
+            Payload.QueryOutput.Definition, SQL.Columns.Stored<Payload.QueryOutput, Member>
         >
     ) -> SQL.Columns.Stored<Root, Member?> {
         let column = Payload.QueryOutput.columns[keyPath: keyPath]
@@ -49,7 +49,7 @@ extension SQL.Columns.Variant {
 extension SQL.Columns.Variant {
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Payload.QueryOutput.TableColumns, SQL.Columns.Nullable<Payload.QueryOutput, Member>
+            Payload.QueryOutput.Definition, SQL.Columns.Nullable<Payload.QueryOutput, Member>
         >
     ) -> SQL.Columns.Nullable<Root, Member> {
         let column = Payload.QueryOutput.columns[keyPath: keyPath]

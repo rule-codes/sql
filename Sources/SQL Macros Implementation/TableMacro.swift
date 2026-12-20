@@ -1433,7 +1433,7 @@ extension TableMacro: MemberMacro {
                 columnTypesDecl,
                 columnWitnessDecl,
                 """
-                \(raw: access)\(nonisolated)struct TableColumns: \(schemaConformances, separator: ", ") {
+                \(raw: access)\(nonisolated)struct Definition: \(schemaConformances, separator: ", ") {
                 \(raw: access)typealias QueryValue = \(type.trimmed)\(primaryKeyTypealias)
                 \(columnsProperties, separator: "\n")
                 \(raw: optimizeNoneWorkaround)\(raw: access)static var all: [\(moduleName)::SQL.Column<QueryValue>] {
@@ -1461,7 +1461,7 @@ extension TableMacro: MemberMacro {
             .compactMap { $0 }
             + typeAliases
             + [
-                "\(raw: access)\(nonisolated)static var columns: Self.TableColumns { Self.TableColumns() }",
+                "\(raw: access)\(nonisolated)static var columns: Self.Definition { Self.Definition() }",
                 "\(raw: access)\(nonisolated)static var _columnWidth: Cardinal::Cardinal { \(raw: columnWidth) }",
             ]
             + tableMembers

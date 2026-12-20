@@ -29,8 +29,8 @@ extension SQL.Aliased {
 extension SQL.Aliased: SQL.Table, SQL.Query.Partial, SQL.Statement where Base: SQL.Table {
     public typealias Draft = SQL.Aliased<Base.Draft, Name>
 
-    public static var columns: TableColumns {
-        TableColumns()
+    public static var columns: Definition {
+        Definition()
     }
 
     public static var tableName: String {

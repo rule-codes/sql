@@ -63,15 +63,15 @@ extension [SQL.Layout] {
 
 extension SQL.Table {
     public static var _valuesColumns: [SQL.Layout.Column] {
-        TableColumns.all.map { SQL.Layout.Column(name: $0.name, decoding: $0.decoding) }
+        Definition.all.map { SQL.Layout.Column(name: $0.name, decoding: $0.decoding) }
     }
 
     public static var _valuesFieldOffsets: [Int] {
-        TableColumns.all.map { $0.fieldOffset ?? 0 }
+        Definition.all.map { $0.fieldOffset ?? 0 }
     }
 
     public static func _valuesColumnIndex(of keyPath: AnyKeyPath) -> Ordinal? {
-        TableColumns.all.firstIndex { $0.keyPath == keyPath }.map { Ordinal(UInt(bitPattern: $0)) }
+        Definition.all.firstIndex { $0.keyPath == keyPath }.map { Ordinal(UInt(bitPattern: $0)) }
     }
 
     static var valuesElement: SQL.Layout {
@@ -81,7 +81,7 @@ extension SQL.Table {
     static var writableValuesElement: SQL.Layout {
         SQL.Layout(
             offset: 0,
-            columns: TableColumns.writable.map { SQL.Layout.Column(name: $0.name, decoding: $0.decoding) }
+            columns: Definition.writable.map { SQL.Layout.Column(name: $0.name, decoding: $0.decoding) }
         )
     }
 }

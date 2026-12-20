@@ -10,7 +10,7 @@ extension SQL {
 extension SQL.Selection {
     public var queryFragment: ISO.`9075`.Fragment {
         guard _isSelecting else { return all.joined(separator: ", ") }
-        return zip(all, QueryValue.TableColumns.all)
+        return zip(all, QueryValue.Definition.all)
             .map { "\($0) AS \(quote: $1.name)" }
             .joined(separator: ", ")
     }

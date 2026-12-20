@@ -27,7 +27,7 @@ extension SQL.Columns {
 extension SQL.Columns.Group {
     public typealias Value = Values
 
-    public var _names: [String] { Values.TableColumns.all.map(\.name) }
+    public var _names: [String] { Values.Definition.all.map(\.name) }
 
     public typealias QueryValue = Values
 
@@ -40,7 +40,7 @@ extension SQL.Columns.Group {
     }
 
     public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Values.TableColumns, SQL.Columns.Stored<Values.QueryOutput, Member>>
+        dynamicMember keyPath: KeyPath<Values.Definition, SQL.Columns.Stored<Values.QueryOutput, Member>>
     ) -> SQL.Columns.Stored<Root, Member> {
         let column = Values.columns[keyPath: keyPath]
         return SQL.Columns.Stored<Root, Member>(
@@ -52,7 +52,7 @@ extension SQL.Columns.Group {
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.TableColumns, SQL.Columns.Generated<Values.QueryOutput, Member>
+            Values.Definition, SQL.Columns.Generated<Values.QueryOutput, Member>
         >
     ) -> SQL.Columns.Generated<Root, Member> {
         let column = Values.columns[keyPath: keyPath]
@@ -64,7 +64,7 @@ extension SQL.Columns.Group {
     }
 
     public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Values.TableColumns, SQL.Columns.Group<Values.QueryOutput, Member>>
+        dynamicMember keyPath: KeyPath<Values.Definition, SQL.Columns.Group<Values.QueryOutput, Member>>
     ) -> SQL.Columns.Group<Root, Member> {
         let column = Values.columns[keyPath: keyPath]
         return SQL.Columns.Group<Root, Member>(
@@ -76,7 +76,7 @@ extension SQL.Columns.Group {
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.TableColumns, SQL.Columns.Nullable<Values.QueryOutput, Member>
+            Values.Definition, SQL.Columns.Nullable<Values.QueryOutput, Member>
         >
     ) -> SQL.Columns.Nullable<Root, Member> {
         let column = Values.columns[keyPath: keyPath]
@@ -89,23 +89,23 @@ extension SQL.Columns.Group {
     }
 
     public var _columns: [SQL.Column<Root>] {
-        Values.QueryOutput.TableColumns.all.map { $0.rooted(at: keyPath) }
+        Values.QueryOutput.Definition.all.map { $0.rooted(at: keyPath) }
     }
 
     public var _writableColumns: [SQL.Column<Root>] {
-        Values.QueryOutput.TableColumns.writable.map { $0.rooted(at: keyPath) }
+        Values.QueryOutput.Definition.writable.map { $0.rooted(at: keyPath) }
     }
 }
 
 extension SQL.Columns.Group where QueryValue: SQL.Table {
     public func `is`<V>(
-        _ keyPath: KeyPath<Values.TableColumns, SQL.Columns.Case<Values.QueryOutput, V>>
+        _ keyPath: KeyPath<Values.Definition, SQL.Columns.Case<Values.QueryOutput, V>>
     ) -> some SQL.Query.Expression<Bool> {
         self[dynamicMember: keyPath].isNot(nil)
     }
 
     public func `is`<V>(
-        _ keyPath: KeyPath<Values.TableColumns, SQL.Columns.Variant<Values.QueryOutput, V>>
+        _ keyPath: KeyPath<Values.Definition, SQL.Columns.Variant<Values.QueryOutput, V>>
     ) -> some SQL.Query.Expression<Bool> {
         self[dynamicMember: keyPath].isNot(nil)
     }

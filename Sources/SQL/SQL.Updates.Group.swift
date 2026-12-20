@@ -14,7 +14,7 @@ extension SQL.Updates {
 
 extension SQL.Updates.Group {
     public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Values.TableColumns, SQL.Columns.Stored<Values.QueryOutput, Member>>
+        dynamicMember keyPath: KeyPath<Values.Definition, SQL.Columns.Stored<Values.QueryOutput, Member>>
     ) -> any SQL.Query.Expression<Member> {
         get { group[dynamicMember: keyPath] }
         set { updates.append((group[dynamicMember: keyPath].name, newValue.queryFragment)) }
@@ -22,7 +22,7 @@ extension SQL.Updates.Group {
 
     @_disfavoredOverload
     public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Values.TableColumns, SQL.Columns.Stored<Values.QueryOutput, Member>>
+        dynamicMember keyPath: KeyPath<Values.Definition, SQL.Columns.Stored<Values.QueryOutput, Member>>
     ) -> SQL.Expression<Member> {
         get { SQL.Expression(group[dynamicMember: keyPath]) }
         set { updates.append((group[dynamicMember: keyPath].name, newValue.queryFragment)) }
@@ -37,14 +37,14 @@ extension SQL.Updates.Group {
             """
     )
     public subscript<Member: SQL.Query.Expression>(
-        dynamicMember keyPath: KeyPath<Values.TableColumns, SQL.Columns.Stored<Values.QueryOutput, Member>>
+        dynamicMember keyPath: KeyPath<Values.Definition, SQL.Columns.Stored<Values.QueryOutput, Member>>
     ) -> Member.QueryOutput {
         get { fatalError("An update only writes this column; it never reads it.") }
         set { _ = newValue }
     }
 
     public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Values.TableColumns, SQL.Columns.Group<Values.QueryOutput, Member>>
+        dynamicMember keyPath: KeyPath<Values.Definition, SQL.Columns.Group<Values.QueryOutput, Member>>
     ) -> SQL.Updates<Base>.Group<Member> {
         get { SQL.Updates<Base>.Group<Member>(group: group[dynamicMember: keyPath]) }
         set { updates.append(contentsOf: newValue.updates) }
@@ -52,7 +52,7 @@ extension SQL.Updates.Group {
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.TableColumns, SQL.Columns.Nullable<Values.QueryOutput, Member>
+            Values.Definition, SQL.Columns.Nullable<Values.QueryOutput, Member>
         >
     ) -> SQL.Updates<Base>.Group<Member?> {
         get { SQL.Updates<Base>.Group<Member?>(group: group[dynamicMember: keyPath].base) }
@@ -61,7 +61,7 @@ extension SQL.Updates.Group {
 
     @_disfavoredOverload
     public subscript<Member>(
-        dynamicMember keyPath: KeyPath<Values.TableColumns, SQL.Columns.Group<Values.QueryOutput, Member>>
+        dynamicMember keyPath: KeyPath<Values.Definition, SQL.Columns.Group<Values.QueryOutput, Member>>
     ) -> Member.QueryOutput {
         @available(
             *,
@@ -74,7 +74,7 @@ extension SQL.Updates.Group {
         set {
             let row = Member(queryOutput: newValue)
             updates.append(
-                contentsOf: Member.TableColumns.writable.map { ($0.name, $0.render(row)) }
+                contentsOf: Member.Definition.writable.map { ($0.name, $0.render(row)) }
             )
         }
     }

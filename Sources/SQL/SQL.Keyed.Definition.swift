@@ -6,8 +6,8 @@ extension SQL.Keyed {
         associatedtype PrimaryKey: SQL.Query.Representable & SQL.Query.Expression
         where PrimaryKey.QueryValue == PrimaryKey
 
-        associatedtype PrimaryColumn: _TableColumnExpression<QueryValue, PrimaryKey>
+        associatedtype Primary: _TableColumnExpression<QueryValue, PrimaryKey>
 
-        var primaryKey: PrimaryColumn { get }
+        var primaryKey: Primary { get }
     }
 }

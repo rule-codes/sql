@@ -33,7 +33,7 @@ extension SQL.Columns.Nullable {
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.QueryOutput.TableColumns, SQL.Columns.Stored<Values.QueryOutput, Member>
+            Values.QueryOutput.Definition, SQL.Columns.Stored<Values.QueryOutput, Member>
         >
     ) -> SQL.Columns.Stored<Root, Member?> {
         let column = Values.QueryOutput.columns[keyPath: keyPath]
@@ -45,7 +45,7 @@ extension SQL.Columns.Nullable {
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.QueryOutput.TableColumns, SQL.Columns.Group<Values.QueryOutput, Member>
+            Values.QueryOutput.Definition, SQL.Columns.Group<Values.QueryOutput, Member>
         >
     ) -> SQL.Columns.Nullable<Root, Member> {
         let column = Values.QueryOutput.columns[keyPath: keyPath]
@@ -61,7 +61,7 @@ extension SQL.Columns.Nullable {
 
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
-            Values.QueryOutput.TableColumns, SQL.Columns.Nullable<Values.QueryOutput, Member>
+            Values.QueryOutput.Definition, SQL.Columns.Nullable<Values.QueryOutput, Member>
         >
     ) -> SQL.Columns.Nullable<Root, Member> {
         let column = Values.QueryOutput.columns[keyPath: keyPath]
@@ -87,14 +87,14 @@ extension Optional where Wrapped: SQL.Table {
 
 extension SQL.Columns.Nullable {
     public func `is`<V>(
-        _ keyPath: KeyPath<Values.QueryOutput.TableColumns, SQL.Columns.Case<Values.QueryOutput, V>>
+        _ keyPath: KeyPath<Values.QueryOutput.Definition, SQL.Columns.Case<Values.QueryOutput, V>>
     ) -> some SQL.Query.Expression<Bool> {
         self[dynamicMember: keyPath].isNot(nil)
     }
 
     public func `is`<V>(
         _ keyPath: KeyPath<
-            Values.QueryOutput.TableColumns, SQL.Columns.Variant<Values.QueryOutput, V>
+            Values.QueryOutput.Definition, SQL.Columns.Variant<Values.QueryOutput, V>
         >
     ) -> some SQL.Query.Expression<Bool> {
         self[dynamicMember: keyPath].isNot(nil)

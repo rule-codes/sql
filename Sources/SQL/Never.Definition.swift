@@ -3,11 +3,11 @@ public import ISO_9075
 extension Never: SQL.Table {
     public typealias QueryValue = Never
 
-    public struct TableColumns: SQL.Definition {
+    public struct Definition: SQL.Definition {
     }
 
-    public static var columns: TableColumns {
-        TableColumns()
+    public static var columns: Definition {
+        Definition()
     }
 
     public static let tableName = "nevers"
@@ -17,7 +17,7 @@ extension Never: SQL.Table {
     }
 }
 
-extension Never.TableColumns {
+extension Never.Definition {
     public typealias QueryValue = Never
 
     public static var all: [SQL.Column<Never>] { [] }

@@ -23,7 +23,7 @@ public import SQL
     named(From),
     named(QueryValue),
     named(Selection),
-    named(TableColumns),
+    named(Definition),
     named(_columnWidth),
     named(columns),
     named(schemaName),
@@ -67,7 +67,7 @@ public macro Table(
     named(From),
     named(QueryValue),
     named(Selection),
-    named(TableColumns),
+    named(Definition),
     named(_columnWidth),
     named(columns),
     named(schemaName),
@@ -153,7 +153,7 @@ public macro _ColumnDefault() =
     named(From),
     named(QueryValue),
     named(Selection),
-    named(TableColumns),
+    named(Definition),
     named(_columnWidth),
     named(columns)
 )

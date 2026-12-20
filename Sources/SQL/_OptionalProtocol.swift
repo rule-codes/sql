@@ -99,8 +99,8 @@ extension Optional: SQL.Table, SQL.Query.Partial, SQL.Statement where Wrapped: S
         Wrapped.tableAlias
     }
 
-    public static var columns: TableColumns {
-        TableColumns()
+    public static var columns: Definition {
+        Definition()
     }
 
     subscript<Member: SQL.Query.Representable>(
@@ -124,16 +124,16 @@ extension Optional: SQL.Draft where Wrapped: SQL.Draft {
     }
 }
 
-extension Optional.TableColumns: SQL.Keyed.Definition
-where Wrapped.TableColumns: SQL.Keyed.Definition {
+extension Optional.Definition: SQL.Keyed.Definition
+where Wrapped.Definition: SQL.Keyed.Definition {
     public typealias PrimaryKey = Wrapped.PrimaryKey?
 
-    public var primaryKey: PrimaryColumn {
-        PrimaryColumn()
+    public var primaryKey: Primary {
+        Primary()
     }
 }
 
-extension Optional.TableColumns.PrimaryColumn {
+extension Optional.Definition.Primary {
     public typealias Root = Optional
 
     public typealias Value = Wrapped.PrimaryKey?
@@ -155,20 +155,20 @@ extension Optional.TableColumns.PrimaryColumn {
     }
 }
 
-extension Optional.TableColumns.PrimaryColumn: SQL.Columns.Expression
-where Wrapped.TableColumns.PrimaryColumn: SQL.Columns.Expression {
+extension Optional.Definition.Primary: SQL.Columns.Expression
+where Wrapped.Definition.Primary: SQL.Columns.Expression {
     public var name: String {
         Wrapped.columns.primaryKey.name
     }
 }
 
-extension Optional.TableColumns.PrimaryColumn: SQL.Columns.Writable
-where Wrapped.TableColumns.PrimaryColumn: SQL.Columns.Writable {}
+extension Optional.Definition.Primary: SQL.Columns.Writable
+where Wrapped.Definition.Primary: SQL.Columns.Writable {}
 
 extension Optional: SQL.Selection where Wrapped: SQL.Selection {
     public var all: [ISO.`9075`.Fragment] {
         self?.all
-            ?? Wrapped.QueryValue.TableColumns.all.map { "NULL AS \(quote: $0.name)" }
+            ?? Wrapped.QueryValue.Definition.all.map { "NULL AS \(quote: $0.name)" }
     }
 }
 

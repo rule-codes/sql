@@ -452,7 +452,7 @@ extension Laws {
         on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
         engine: SQL.Search.Engine
     ) throws(ISO.`9075`.Error) -> [Violation] {
-        let column = SQL.Search.Column(\Searched.TableColumns.body)
+        let column = SQL.Search.Column(\Searched.Definition.body)
         var violations: [Violation] = []
         func expect<Value: Equatable>(_ law: String, _ expected: Value, _ actual: Value) {
             if expected != actual { violations.append(Violation(law: law, expected: "\(expected)", actual: "\(actual)")) }

@@ -55,7 +55,7 @@ extension `SQL Macros Tests` {
                   @SQL_Macros::ColumnCheck(Int.self)
                   let id: Int
 
-                  nonisolated struct TableColumns: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
+                  nonisolated struct Definition: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     typealias QueryValue = Reminder
                     typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
@@ -99,8 +99,8 @@ extension `SQL Macros Tests` {
 
                   typealias From = Swift.Never
 
-                  nonisolated static var columns: Self.TableColumns {
-                    Self.TableColumns()
+                  nonisolated static var columns: Self.Definition {
+                    Self.Definition()
                   }
 
                   nonisolated static var _columnWidth: Cardinal::Cardinal {
@@ -160,7 +160,7 @@ extension `SQL Macros Tests` {
                   public var isOverdue: Bool { false }
                   public static let limit = 10
 
-                  public nonisolated struct TableColumns: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
+                  public nonisolated struct Definition: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     public typealias QueryValue = Reminder
                     public typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
@@ -249,8 +249,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: Self.TableColumns {
-                    Self.TableColumns()
+                  public nonisolated static var columns: Self.Definition {
+                    Self.Definition()
                   }
 
                   public nonisolated static var _columnWidth: Cardinal::Cardinal {
@@ -319,7 +319,7 @@ extension `SQL Macros Tests` {
                   @SQL_Macros::ColumnCheck(String?.self)
                   var notes: String?
 
-                  nonisolated struct TableColumns: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
+                  nonisolated struct Definition: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     typealias QueryValue = Reminder
                     typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
@@ -375,8 +375,8 @@ extension `SQL Macros Tests` {
 
                   typealias From = Swift.Never
 
-                  nonisolated static var columns: Self.TableColumns {
-                    Self.TableColumns()
+                  nonisolated static var columns: Self.Definition {
+                    Self.Definition()
                   }
 
                   nonisolated static var _columnWidth: Cardinal::Cardinal {
@@ -434,7 +434,7 @@ extension `SQL Macros Tests` {
                   @SQL_Macros::ColumnCheck(Swift.Bool.self)
                   package var isActive = true
 
-                  package nonisolated struct TableColumns: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
+                  package nonisolated struct Definition: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     package typealias QueryValue = Counter
                     package typealias PrimaryKey = Swift.Int
                     @SQL_Macros::_ColumnDefinition package var id = SQL::_TableColumn<QueryValue, Swift.Int>.for("id", keyPath: \QueryValue.id, default: 1)
@@ -507,8 +507,8 @@ extension `SQL Macros Tests` {
 
                   package typealias From = Swift.Never
 
-                  package nonisolated static var columns: Self.TableColumns {
-                    Self.TableColumns()
+                  package nonisolated static var columns: Self.Definition {
+                    Self.Definition()
                   }
 
                   package nonisolated static var _columnWidth: Cardinal::Cardinal {
@@ -582,7 +582,7 @@ extension `SQL Macros Tests` {
                     public static var titleDefault = String(repeating: "a", count: 2)
                   }
 
-                  public nonisolated struct TableColumns: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
+                  public nonisolated struct Definition: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     public typealias QueryValue = Reminder
                     public typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
@@ -632,8 +632,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: Self.TableColumns {
-                    Self.TableColumns()
+                  public nonisolated static var columns: Self.Definition {
+                    Self.Definition()
                   }
 
                   public nonisolated static var _columnWidth: Cardinal::Cardinal {
@@ -683,7 +683,7 @@ extension `SQL Macros Tests` {
                   @SQL_Macros::ColumnCheck(Swift.String.self)
                   var title = ""
 
-                  public nonisolated struct TableColumns: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
+                  public nonisolated struct Definition: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     public typealias QueryValue = Reminder
                     public typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
@@ -733,8 +733,8 @@ extension `SQL Macros Tests` {
 
                   public typealias From = Swift.Never
 
-                  public nonisolated static var columns: Self.TableColumns {
-                    Self.TableColumns()
+                  public nonisolated static var columns: Self.Definition {
+                    Self.Definition()
                   }
 
                   public nonisolated static var _columnWidth: Cardinal::Cardinal {
@@ -781,7 +781,7 @@ extension `SQL Macros Tests` {
                   @SQL_Macros::ColumnCheck(String.self)
                   package let title: String
 
-                  package nonisolated struct TableColumns: SQL::SQL.Definition {
+                  package nonisolated struct Definition: SQL::SQL.Definition {
                     package typealias QueryValue = Tag
                     @SQL_Macros::_ColumnDefinition package var title = SQL::_TableColumn<QueryValue, String>.for("title", keyPath: \QueryValue.title)
                     @_optimize(none)
@@ -817,8 +817,8 @@ extension `SQL Macros Tests` {
 
                   package typealias From = Swift.Never
 
-                  package nonisolated static var columns: Self.TableColumns {
-                    Self.TableColumns()
+                  package nonisolated static var columns: Self.Definition {
+                    Self.Definition()
                   }
 
                   package nonisolated static var _columnWidth: Cardinal::Cardinal {
@@ -877,7 +877,7 @@ extension `SQL Macros Tests` {
                         static var dateDefault = Time.Instant(secondsSinceUnixEpoch: 42)
                       }
 
-                      nonisolated struct TableColumns: SQL::SQL.Definition {
+                      nonisolated struct Definition: SQL::SQL.Definition {
                         typealias QueryValue = Draft
                         @SQL_Macros::_ColumnDefinition var id = SQL::_TableColumn<QueryValue, Int?>.for("id", keyPath: \QueryValue.id, default: nil)
                         @SQL_Macros::_ColumnDefinition var date = SQL::_TableColumn<QueryValue, _>.for("date", keyPath: \QueryValue.date, default: Time.Instant(secondsSinceUnixEpoch: 42))
@@ -918,8 +918,8 @@ extension `SQL Macros Tests` {
 
                       typealias From = Swift.Never
 
-                      nonisolated static var columns: Self.TableColumns {
-                        Self.TableColumns()
+                      nonisolated static var columns: Self.Definition {
+                        Self.Definition()
                       }
 
                       nonisolated static var _columnWidth: Cardinal::Cardinal {

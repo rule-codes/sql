@@ -34,7 +34,7 @@ extension SQL {
 
 extension SQL.Query.Select {
     public static func `where`<From>(
-        _ predicate: (From.TableColumns) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
+        _ predicate: (From.Definition) -> some SQL.Query.Expression<some _OptionalPromotable<Bool?>>
     ) -> Self
     where Self == SQL.Where<From> {
         Self(predicates: [predicate(From.columns).queryFragment])

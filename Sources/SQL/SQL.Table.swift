@@ -10,13 +10,13 @@ extension SQL {
 
         associatedtype Draft = Never
 
-        associatedtype TableColumns: SQL.Definition<Self>
+        associatedtype Definition: SQL.Definition<Self>
 
         associatedtype Selection: SQL.Selection<Self>
 
         associatedtype DefaultScope: SQL.Query.Select<(), Self, ()>
 
-        static var columns: TableColumns { get }
+        static var columns: Definition { get }
 
         // swift-linter:disable:next compound identifier
         // REASON: a table's static members share its dynamic member lookup with the column names; the `table` and `schema` words keep `Table.name`, `Table.alias` and `Table.fragment` free for columns of those names.
@@ -65,13 +65,13 @@ extension SQL.Table {
     }
 
     public static subscript<Member: _TableColumnExpression>(
-        dynamicMember keyPath: KeyPath<TableColumns, Member>
+        dynamicMember keyPath: KeyPath<Definition, Member>
     ) -> Member {
         columns[keyPath: keyPath]
     }
 
     public var query: ISO.`9075`.Fragment {
-        "SELECT \(TableColumns.all.map { "\($0.render(self)) AS \(quote: $0.name)" }.joined(separator: ", "))"
+        "SELECT \(Definition.all.map { "\($0.render(self)) AS \(quote: $0.name)" }.joined(separator: ", "))"
     }
 
     public var queryFragment: ISO.`9075`.Fragment {
@@ -79,7 +79,7 @@ extension SQL.Table {
     }
 
     public var _allFragments: [ISO.`9075`.Fragment] {
-        TableColumns.all.map { $0.render(self) }
+        Definition.all.map { $0.render(self) }
     }
 }
 
@@ -96,8 +96,8 @@ extension SQL.Table {
 
 extension SQL.Table {
     public static func newest(
-        @SQL.Query.Builder<()> per partition: (TableColumns) -> [ISO.`9075`.Fragment],
-        @SQL.Query.Builder<()> by order: (TableColumns) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<()> per partition: (Definition) -> [ISO.`9075`.Fragment],
+        @SQL.Query.Builder<()> by order: (Definition) -> [ISO.`9075`.Fragment]
     ) -> SQL.SelectOf<Self> {
         SQL.Where<Self>().newest(per: partition, by: order)
     }
