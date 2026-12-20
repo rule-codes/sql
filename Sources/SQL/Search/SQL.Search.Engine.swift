@@ -1,3 +1,4 @@
+public import Cardinal
 public import ISO_9075
 
 extension SQL.Search {
@@ -5,7 +6,7 @@ extension SQL.Search {
         let matching: @Sendable (Column, Query.Group) -> ISO.`9075`.Fragment
         let requiring: @Sendable (Column, Query.Group) -> ISO.`9075`.Fragment
         let ranking: @Sendable (Column, Query.Group) -> ISO.`9075`.Fragment
-        let highlighting: @Sendable (Column, Query.Group, Int) -> ISO.`9075`.Fragment
+        let highlighting: @Sendable (Column, Query.Group, Cardinal) -> ISO.`9075`.Fragment
         let containing: @Sendable (ISO.`9075`.Fragment, String) -> ISO.`9075`.Fragment
         let locating: @Sendable (ISO.`9075`.Fragment, ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
 
@@ -13,7 +14,7 @@ extension SQL.Search {
             matching: @escaping @Sendable (Column, Query.Group) -> ISO.`9075`.Fragment,
             requiring: @escaping @Sendable (Column, Query.Group) -> ISO.`9075`.Fragment,
             ranking: @escaping @Sendable (Column, Query.Group) -> ISO.`9075`.Fragment,
-            highlighting: @escaping @Sendable (Column, Query.Group, Int) -> ISO.`9075`.Fragment,
+            highlighting: @escaping @Sendable (Column, Query.Group, Cardinal) -> ISO.`9075`.Fragment,
             containing: @escaping @Sendable (ISO.`9075`.Fragment, String) -> ISO.`9075`.Fragment,
             locating: @escaping @Sendable (ISO.`9075`.Fragment, ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
         ) {
@@ -43,7 +44,7 @@ extension SQL.Search.Engine {
     public func snippet(
         _ column: SQL.Search.Column,
         _ group: SQL.Search.Query.Group,
-        words: Int = 32
+        words: Cardinal = 32
     ) -> some SQL.Query.Expression<String> {
         SQL.Expression(highlighting(column, group, words), as: String.self)
     }
@@ -65,9 +66,9 @@ extension SQL.Search.Engine {
         SQL.Expression("(LOWER(\(column.reference)) LIKE LOWER(\(bind: Self.pattern(literal))) ESCAPE '\\')", as: Bool.self)
     }
 
-    public func snippet(_ column: SQL.Search.Column, literal: String, context: Int = 100) -> some SQL.Query.Expression<String> {
+    public func snippet(_ column: SQL.Search.Column, literal: String, context: Cardinal = 100) -> some SQL.Query.Expression<String> {
         let at: ISO.`9075`.Fragment = locating("LOWER(\(bind: literal))", "LOWER(\(column.reference))")
-        let length = literal.count
+        let length = Cardinal(UInt(literal.count))
         let open = String(SQL.Search.Snippet.open)
         let close = String(SQL.Search.Snippet.close)
         return SQL.Expression(

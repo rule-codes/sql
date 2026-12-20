@@ -1,7 +1,7 @@
-import Byte
+import Byte_Test_Support
 import IETF_RFC_4122
-public import ISO_9075_Call_Level_Interface
-import Time
+public import SQL
+import Time_Test_Support
 
 extension Laws {
     public enum Lock {}

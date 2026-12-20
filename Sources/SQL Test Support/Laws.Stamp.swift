@@ -1,7 +1,6 @@
-import ISO_9075_Call_Level_Interface
 import SQL
 import SQL_Macros
-import Time
+import Time_Test_Support
 
 extension Laws {
     @Table("sql_execution_laws_stamps")
