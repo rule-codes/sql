@@ -1,3 +1,4 @@
+public import Cardinal
 public import ISO_9075
 
 extension SQL {
@@ -14,7 +15,7 @@ extension SQL.Selection {
             .joined(separator: ", ")
     }
 
-    public static var _columnWidth: Int {
+    public static var _columnWidth: Cardinal {
         QueryValue._columnWidth
     }
 

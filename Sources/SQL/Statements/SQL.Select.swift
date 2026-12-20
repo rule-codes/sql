@@ -340,7 +340,7 @@ package func _valuesColumns<each C: SQL.Query.Expression>(
 ) -> (repeat SQL.Columns.Values<each C>) {
     var index = 0
     func column<Value: SQL.Query.Expression>(_: Value.Type) -> SQL.Columns.Values<Value> {
-        let width = Value._columnWidth
+        let width = Int(bitPattern: Value._columnWidth)
         defer { index += width }
         return SQL.Columns.Values(columns: columns(index..<index + width))
     }

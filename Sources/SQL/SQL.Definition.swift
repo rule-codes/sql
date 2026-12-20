@@ -1,3 +1,4 @@
+public import Cardinal
 public import ISO_9075
 
 extension SQL {
@@ -21,7 +22,7 @@ extension SQL.Definition {
         self[keyPath: keyPath]
     }
 
-    public static var _columnWidth: Int {
+    public static var _columnWidth: Cardinal {
         QueryValue._columnWidth
     }
 

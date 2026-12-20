@@ -1406,7 +1406,7 @@ extension TableMacro: MemberMacro {
             }
             .joined()
         let columnWidth = """
-            var columnWidth = 0
+            var columnWidth: Cardinal::Cardinal = 0
             columnWidth += \(columnWidths.map(\.description).joined(separator: "\ncolumnWidth += "))
             return columnWidth
             """
@@ -1462,7 +1462,7 @@ extension TableMacro: MemberMacro {
             + typeAliases
             + [
                 "\(raw: access)\(nonisolated)static var columns: Self.TableColumns { Self.TableColumns() }",
-                "\(raw: access)\(nonisolated)static var _columnWidth: Swift.Int { \(raw: columnWidth) }",
+                "\(raw: access)\(nonisolated)static var _columnWidth: Cardinal::Cardinal { \(raw: columnWidth) }",
             ]
             + tableMembers
         members += caseAccessors

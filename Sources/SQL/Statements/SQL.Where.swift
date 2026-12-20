@@ -154,10 +154,7 @@ extension SQL.Where: SQL.Query.Select {
             (F._Optionalized, repeat (each J)._Optionalized)
         >
     {
-        // swift-linter:disable:next intermediate binding then return
-        // REASON: with the return type as context the type checker picks no overload of join; the binding lets it infer one.
-        let joined = select().join(left: other.select(), on: constraint)  // swiftlint:disable:this direct_return
-        return joined
+        SQL.Select(clauses: select().join(left: other.select(), on: constraint).clauses)
     }
 
     @_documentation(visibility: private)
@@ -197,10 +194,7 @@ extension SQL.Where: SQL.Query.Select {
             (F._Optionalized, repeat (each J)._Optionalized)
         >
     {
-        // swift-linter:disable:next intermediate binding then return
-        // REASON: with the return type as context the type checker picks no overload of join; the binding lets it infer one.
-        let joined = select().join(full: other.select(), on: constraint)  // swiftlint:disable:this direct_return
-        return joined
+        SQL.Select(clauses: select().join(full: other.select(), on: constraint).clauses)
     }
 
     @_documentation(visibility: private)

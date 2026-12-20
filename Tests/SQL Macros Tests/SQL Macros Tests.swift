@@ -103,8 +103,8 @@ extension `SQL Macros Tests` {
                     Self.TableColumns()
                   }
 
-                  nonisolated static var _columnWidth: Swift.Int {
-                    var columnWidth = 0
+                  nonisolated static var _columnWidth: Cardinal::Cardinal {
+                    var columnWidth: Cardinal::Cardinal = 0
                     columnWidth += Int._columnWidth
                     return columnWidth
                   }
@@ -253,8 +253,8 @@ extension `SQL Macros Tests` {
                     Self.TableColumns()
                   }
 
-                  public nonisolated static var _columnWidth: Swift.Int {
-                    var columnWidth = 0
+                  public nonisolated static var _columnWidth: Cardinal::Cardinal {
+                    var columnWidth: Cardinal::Cardinal = 0
                     columnWidth += Int._columnWidth
                     columnWidth += Int._columnWidth
                     columnWidth += String._columnWidth
@@ -379,8 +379,8 @@ extension `SQL Macros Tests` {
                     Self.TableColumns()
                   }
 
-                  nonisolated static var _columnWidth: Swift.Int {
-                    var columnWidth = 0
+                  nonisolated static var _columnWidth: Cardinal::Cardinal {
+                    var columnWidth: Cardinal::Cardinal = 0
                     columnWidth += Int._columnWidth
                     columnWidth += Swift.String._columnWidth
                     columnWidth += Optional<String>._columnWidth
@@ -511,8 +511,8 @@ extension `SQL Macros Tests` {
                     Self.TableColumns()
                   }
 
-                  package nonisolated static var _columnWidth: Swift.Int {
-                    var columnWidth = 0
+                  package nonisolated static var _columnWidth: Cardinal::Cardinal {
+                    var columnWidth: Cardinal::Cardinal = 0
                     columnWidth += Swift.Int._columnWidth
                     columnWidth += Swift.String._columnWidth
                     columnWidth += Swift.Double._columnWidth
@@ -636,8 +636,8 @@ extension `SQL Macros Tests` {
                     Self.TableColumns()
                   }
 
-                  public nonisolated static var _columnWidth: Swift.Int {
-                    var columnWidth = 0
+                  public nonisolated static var _columnWidth: Cardinal::Cardinal {
+                    var columnWidth: Cardinal::Cardinal = 0
                     columnWidth += Int._columnWidth
                     columnWidth += SQL::_columnWidth(\Self.title)
                     return columnWidth
@@ -737,8 +737,8 @@ extension `SQL Macros Tests` {
                     Self.TableColumns()
                   }
 
-                  public nonisolated static var _columnWidth: Swift.Int {
-                    var columnWidth = 0
+                  public nonisolated static var _columnWidth: Cardinal::Cardinal {
+                    var columnWidth: Cardinal::Cardinal = 0
                     columnWidth += Int._columnWidth
                     columnWidth += Swift.String._columnWidth
                     return columnWidth
@@ -821,8 +821,8 @@ extension `SQL Macros Tests` {
                     Self.TableColumns()
                   }
 
-                  package nonisolated static var _columnWidth: Swift.Int {
-                    var columnWidth = 0
+                  package nonisolated static var _columnWidth: Cardinal::Cardinal {
+                    var columnWidth: Cardinal::Cardinal = 0
                     columnWidth += String._columnWidth
                     return columnWidth
                   }
@@ -922,8 +922,8 @@ extension `SQL Macros Tests` {
                         Self.TableColumns()
                       }
 
-                      nonisolated static var _columnWidth: Swift.Int {
-                        var columnWidth = 0
+                      nonisolated static var _columnWidth: Cardinal::Cardinal {
+                        var columnWidth: Cardinal::Cardinal = 0
                         columnWidth += Optional<Int>._columnWidth
                         columnWidth += SQL::_columnWidth(\Self.date)
                         return columnWidth

@@ -1,4 +1,5 @@
 import ISO_9075
+public import Ordinal
 
 extension SQL {
     public struct Layout: Sendable {
@@ -38,21 +39,21 @@ extension SQL.Query.Representable {
 
     public static var _valuesFieldOffsets: [Int] { [] }
 
-    public static func _valuesColumnIndex(of keyPath: AnyKeyPath) -> Int? { nil }
+    public static func _valuesColumnIndex(of keyPath: AnyKeyPath) -> Ordinal? { nil }
 }
 
 extension [SQL.Layout] {
-    func columnIndex<Value>(of keyPath: PartialKeyPath<Value>) -> Int? {
+    func columnIndex<Value>(of keyPath: PartialKeyPath<Value>) -> Ordinal? {
         guard let target = MemoryLayout<Value>.offset(of: keyPath) else { return nil }
         var position = 0
         for element in self {
             if element.columns.count == 1 {
-                if element.offset == target { return position }
+                if element.offset == target { return Ordinal(UInt(bitPattern: position)) }
             } else if target >= element.offset,
                 let field = element.fieldOffsets.firstIndex(of: target - element.offset),
                 field < element.columns.count
             {
-                return position + field
+                return Ordinal(UInt(bitPattern: position + field))
             }
             position += element.columns.count
         }
@@ -69,8 +70,8 @@ extension SQL.Table {
         TableColumns.all.map { $0.fieldOffset ?? 0 }
     }
 
-    public static func _valuesColumnIndex(of keyPath: AnyKeyPath) -> Int? {
-        TableColumns.all.firstIndex { $0.keyPath == keyPath }
+    public static func _valuesColumnIndex(of keyPath: AnyKeyPath) -> Ordinal? {
+        TableColumns.all.firstIndex { $0.keyPath == keyPath }.map { Ordinal(UInt(bitPattern: $0)) }
     }
 
     static var valuesElement: SQL.Layout {

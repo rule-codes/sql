@@ -1,4 +1,5 @@
 public import Byte
+public import Cardinal
 public import ISO_9075
 
 public protocol _OptionalProtocol<Wrapped> {
@@ -46,12 +47,12 @@ extension Optional: SQL.Query.Expression where Wrapped: SQL.Query.Expression {
         _allFragments.joined(separator: ", ")
     }
 
-    public static var _columnWidth: Int {
+    public static var _columnWidth: Cardinal {
         Wrapped._columnWidth
     }
 
     public var _allFragments: [ISO.`9075`.Fragment] {
-        self?._allFragments ?? Array(repeating: "NULL", count: Self._columnWidth)
+        self?._allFragments ?? Array(repeating: "NULL", count: Int(bitPattern: Self._columnWidth))
     }
 }
 

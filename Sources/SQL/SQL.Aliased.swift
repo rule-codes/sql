@@ -1,3 +1,4 @@
+public import Cardinal
 public import ISO_9075
 import Standard_Library_Extensions
 
@@ -64,7 +65,7 @@ extension SQL.Aliased: SQL.Query.Expression where Base: SQL.Query.Expression {
         base.queryFragment
     }
 
-    public static var _columnWidth: Int {
+    public static var _columnWidth: Cardinal {
         Base._columnWidth
     }
 

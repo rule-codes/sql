@@ -1,6 +1,7 @@
 public import Byte
 public import IETF_RFC_4122
 public import ISO_9075
+public import Ordinal
 public import Time
 
 extension SQL.Query {
@@ -25,7 +26,7 @@ extension SQL.Query {
 
         static var _valuesFieldOffsets: [Int] { get }
 
-        static func _valuesColumnIndex(of keyPath: AnyKeyPath) -> Int?
+        static func _valuesColumnIndex(of keyPath: AnyKeyPath) -> Ordinal?
 
     }
 }
