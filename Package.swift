@@ -64,7 +64,12 @@ let package = Package(
         .macro(
             name: "SQL Macros Implementation",
             dependencies: [
+                .product(name: "SwiftBasicFormat", package: "swift-syntax"),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
+                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
             ]
         ),
@@ -134,6 +139,7 @@ let package = Package(
                 .product(name: "ISO 639", package: "iso-639", condition: .when(traits: ["ISO_639"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["IETF_RFC_3986"])),
                 .product(name: "ISO 9075", package: "iso-9075"),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
                 .product(name: "Tests Inline Snapshot", package: "tests"),
                 .product(name: "Tests Apple Testing Bridge", package: "tests"),
             ]

@@ -19,7 +19,8 @@ extension SQL.Search {
             if !current.isEmpty { runs.append(Run(text: current, highlighted: highlighted)) }
             self.runs = runs.reduce(into: []) { merged, run in
                 if let last = merged.last, last.highlighted == run.highlighted {
-                    merged[merged.count - 1] = Run(text: last.text + run.text, highlighted: run.highlighted)
+                    merged.removeLast()
+                    merged.append(Run(text: last.text + run.text, highlighted: run.highlighted))
                 } else {
                     merged.append(run)
                 }
@@ -62,7 +63,8 @@ extension SQL.Search.Snippet {
         var runs: [Run] = []
         for (character, highlighted) in zip(text, marked) {
             if let last = runs.last, last.highlighted == highlighted {
-                runs[runs.count - 1] = Run(text: last.text + String(character), highlighted: highlighted)
+                runs.removeLast()
+                runs.append(Run(text: last.text + String(character), highlighted: highlighted))
             } else {
                 runs.append(Run(text: String(character), highlighted: highlighted))
             }

@@ -8,7 +8,7 @@ package struct MemberwiseInitializer {
 
     init?(access: Keyword, properties: [DeclSyntax]) {
         self.access = access
-        let permittedAccess: [Keyword] =
+        let permittedAccess: Set<Keyword> =
             access == .package ? [.public, .package] : [.public]
         for property in properties {
             guard
@@ -22,10 +22,10 @@ package struct MemberwiseInitializer {
                         .name.text == "Column"
                 }),
                 variable.modifiers.contains(where: { modifier in
-                    modifier.detail == nil
-                        && permittedAccess.contains(where: {
-                            modifier.name.tokenKind == .keyword($0)
-                        })
+                    guard modifier.detail == nil, case .keyword(let keyword) = modifier.name.tokenKind else {
+                        return false
+                    }
+                    return permittedAccess.contains(keyword)
                 })
             else { return nil }
             let isConstant = variable.bindingSpecifier.tokenKind == .keyword(.let)

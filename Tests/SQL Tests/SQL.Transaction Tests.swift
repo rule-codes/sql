@@ -13,7 +13,7 @@ extension `SQL.Transaction Tests` {
         init(_ error: ISO.`9075`.Error) { self = .database(error) }
     }
 
-    @Suite struct Test {
+    @Suite(.timeLimit(.minutes(1))) struct Test {
         @Test func `A lifted read runs in a read scope and returns the body's value`() async throws {
             let database = SQL.Recording()
             let value = try await database.read(lifting: Refusal.self) { (_: borrowing SQL.Recording.Connection) throws(Refusal) in 7 }

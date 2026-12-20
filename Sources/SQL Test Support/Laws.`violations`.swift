@@ -1,6 +1,6 @@
-import Cardinal
 public import ISO_9075_Call_Level_Interface
 public import SQL
+import SQL_Revision
 import Synchronization
 
 extension Laws {

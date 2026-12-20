@@ -38,8 +38,8 @@ extension SQL.Observation.Observers {
 
     public func measure<Value, Failure: Swift.Error>(
         _ statement: String,
-        rows: (Value) -> Cardinal,
-        _ body: () throws(Failure) -> Value
+        _ body: () throws(Failure) -> Value,
+        rows: (Value) -> Cardinal
     ) throws(Failure) -> Value {
         guard !isEmpty else { return try body() }
         let elapsed = stopwatch()

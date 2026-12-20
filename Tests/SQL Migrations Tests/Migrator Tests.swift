@@ -26,7 +26,7 @@ extension `Migrator Tests` {
 }
 
 extension `Migrator Tests` {
-    @Suite struct `Migrating a database` {
+    @Suite(.timeLimit(.minutes(1))) struct `Migrating a database` {
         @Test func `the bookkeeping table comes first, then each migration is recorded`() async throws {
             let database = SQL.Recording()
             try await SQL.Migrator<SQL.Recording>(["v1", "v2"].map { name in SQL.Migration(name: name) { _ in } }).migrate(database)
@@ -92,7 +92,7 @@ extension `Migrator Tests` {
 }
 
 extension `Migrator Tests` {
-    @Suite struct `Migrating on a connection` {
+    @Suite(.timeLimit(.minutes(1))) struct `Migrating on a connection` {
         @Test func `one transaction holds the bookkeeping table and every pending migration`() async throws {
             let database = SQL.Recording()
             database.script([])
@@ -124,7 +124,7 @@ extension `Migrator Tests` {
 }
 
 extension `Migrator Tests` {
-    @Suite struct `Reading the bookkeeping` {
+    @Suite(.timeLimit(.minutes(1))) struct `Reading the bookkeeping` {
         @Test func `applied reads every recorded name`() async throws {
             let database = SQL.Recording()
             database.script([SQL.Row(["name": .text("v1")]), SQL.Row(["name": .text("v2")])])
@@ -147,7 +147,7 @@ extension `Migrator Tests` {
 }
 
 extension `Migrator Tests` {
-    @Suite struct `Locking migrations` {
+    @Suite(.timeLimit(.minutes(1))) struct `Locking migrations` {
         static func migrator(_ statements: [String: ISO.`9075`.Fragment]) -> SQL.Migrator<SQL.Recording> {
             SQL.Migrator<SQL.Recording>(
                 statements.keys.sorted().map { name in
@@ -228,7 +228,7 @@ extension `Migrator Tests` {
 }
 
 extension `Migrator Tests` {
-    @Suite struct `Migrating several schemas` {
+    @Suite(.timeLimit(.minutes(1))) struct `Migrating several schemas` {
         @Test func `each migrator runs in the order given, with its own table`() async throws {
             let database = SQL.Recording()
             let migrators = ["_a_migrations", "_b_migrations"].map { table in

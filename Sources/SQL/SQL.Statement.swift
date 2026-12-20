@@ -1,4 +1,4 @@
-import Cardinal
+public import Cardinal
 public import ISO_9075
 public import ISO_9075_Call_Level_Interface
 
@@ -35,4 +35,12 @@ extension SQL.Statement {
 
     @inlinable
     public var fetch: SQL.Fetching<Self> { SQL.Fetching(self) }
+}
+
+extension SQL.Statement {
+    @usableFromInline
+    func query(maximum bound: Cardinal) -> ISO.`9075`.Fragment {
+        guard let select = self as? any SQL.Query.Select else { return query }
+        return select.limited(to: bound)
+    }
 }

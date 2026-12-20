@@ -32,8 +32,8 @@ extension SQL.Search {
                         joins = !groups.isEmpty
                         continue
                     }
-                    if joins {
-                        groups[groups.count - 1].append(word)
+                    if joins, let last = groups.indices.last {
+                        groups[last].append(word)
                     } else {
                         groups.append([word])
                     }

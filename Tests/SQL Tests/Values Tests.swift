@@ -8,7 +8,7 @@ import Tests_Inline_Snapshot
 enum `Values Tests` {}
 
 extension `Values Tests` {
-    @Suite(.snapshots(record: .missing))
+    @Suite(.snapshots(record: .missing), .timeLimit(.minutes(1)))
     struct `VALUES statements` {
         @Test func `basics`() async {
             await snapshot(as: .sql) {

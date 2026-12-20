@@ -5,7 +5,7 @@ import SQL_Macros
 import SQL_Test_Support
 import Testing
 
-@Suite struct `Fetching Tests` {
+@Suite(.timeLimit(.minutes(1))) struct `Fetching Tests` {
     @Suite struct Unit {}
     @Suite struct `Edge Case` {}
 

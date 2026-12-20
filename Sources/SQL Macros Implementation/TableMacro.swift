@@ -652,10 +652,9 @@ extension TableMacro: ExtensionMacro {
             protocolNames.append("_Selection")
         }
         if let inheritanceClause = declaration.inheritanceClause {
+            let inherited = Set(inheritanceClause.inheritedTypes.map(\.type.trimmedDescription))
             for type in protocolNames {
-                if !inheritanceClause.inheritedTypes.contains(where: {
-                    [type.text, "\(moduleName)::\(type)"].contains($0.type.trimmedDescription)
-                }) {
+                if !(inherited.contains(type.text) || inherited.contains("\(moduleName)::\(type)")) {
                     conformances.append("\(moduleName)::\(type)")
                 }
             }
@@ -1359,10 +1358,9 @@ extension TableMacro: MemberMacro {
             ? ["\(moduleName)::SQL.Definition", "\(moduleName)::SQL.Keyed.Definition"]
             : ["\(moduleName)::SQL.Definition"]
         if let inheritanceClause = declaration.inheritanceClause {
+            let inherited = Set(inheritanceClause.inheritedTypes.map(\.type.trimmedDescription))
             for type in protocolNames {
-                if !inheritanceClause.inheritedTypes.contains(where: {
-                    [type.text, "\(moduleName)::\(type)"].contains($0.type.trimmedDescription)
-                }) {
+                if !(inherited.contains(type.text) || inherited.contains("\(moduleName)::\(type)")) {
                     conformances.append("\(moduleName)::\(type)")
                 }
             }
