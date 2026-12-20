@@ -10,7 +10,7 @@ extension `Insert Tests` {
         @Test func `fails when rendered instead of trapping`() {
             let insert = Reminder.insert(
                 values: { Reminder.Draft(title: "Groceries") },
-                onConflict: { $0.id },
+                existing: { $0.id },
                 where: { $0.isCompleted.eq(false) },
                 where: { row, _ in row.isCompleted.eq(true) }
             )
@@ -20,7 +20,7 @@ extension `Insert Tests` {
         @Test func `with assignments renders the update where`() throws {
             let insert = Reminder.insert(
                 values: { Reminder.Draft(title: "Groceries") },
-                onConflict: { $0.id },
+                existing: { $0.id },
                 where: { _ in return [] },
                 doUpdate: { row, excluded in row.title = excluded.title },
                 where: { row, _ in row.isCompleted.eq(true) }

@@ -11,7 +11,7 @@ extension SQL.Table {
         _insert(
             columnNames: TableColumns.writable.map(\.name),
             values: .values(values().rows),
-            onConflict: { _ -> ()? in nil },
+            existing: { _ -> ()? in nil },
             where: { _ in return [] },
             doUpdate: updates,
             where: updateFilter
@@ -36,7 +36,7 @@ extension SQL.Table {
     public static func insert<T1: _TableColumnExpression, each T2: _TableColumnExpression>(
         _ columns: (TableColumns) -> TableColumns = { $0 },
         @SQL.Rows<Self>.Builder values: () -> SQL.Rows<Self>,
-        onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
+        existing conflictTargets: (TableColumns) -> (T1, repeat each T2),
         @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>, SQL.Aliased<Self, _ExcludedName>.TableColumns) -> Void = { _, _ in },
@@ -47,7 +47,7 @@ extension SQL.Table {
             _insert(
                 columnNames: TableColumns.writable.map { $0.name },
                 values: .values(values().rows),
-                onConflict: conflictTargets,
+                existing: conflictTargets,
                 where: targetFilter,
                 doUpdate: updates,
                 where: updateFilter
@@ -58,7 +58,7 @@ extension SQL.Table {
     public static func insert<T1: _TableColumnExpression, each T2: _TableColumnExpression>(
         _ columns: (TableColumns) -> TableColumns = { $0 },
         @SQL.Rows<Self>.Builder values: () -> SQL.Rows<Self>,
-        onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
+        existing conflictTargets: (TableColumns) -> (T1, repeat each T2),
         @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>) -> Void,
@@ -68,7 +68,7 @@ extension SQL.Table {
         insert(
             columns,
             values: values,
-            onConflict: conflictTargets,
+            existing: conflictTargets,
             where: targetFilter,
             doUpdate: { row, _ in updates(&row) },
             where: { row, _ in return updateFilter(row) }
@@ -86,7 +86,7 @@ extension SQL.Table {
         _insert(
             columns,
             values: values,
-            onConflict: { _ -> ()? in nil },
+            existing: { _ -> ()? in nil },
             where: { _ in return [] },
             doUpdate: updates,
             where: updateFilter
@@ -118,7 +118,7 @@ extension SQL.Table {
         _ columns: (TableColumns) -> (V1, repeat each V2),
         @SQL.Rows<(V1.Value, repeat (each V2).Value)>.Builder
         values: () -> SQL.Rows<(V1.Value, repeat (each V2).Value)>,
-        onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
+        existing conflictTargets: (TableColumns) -> (T1, repeat each T2),
         @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>, SQL.Aliased<Self, _ExcludedName>.TableColumns) -> Void = { _, _ in },
@@ -129,7 +129,7 @@ extension SQL.Table {
             _insert(
                 columns,
                 values: values,
-                onConflict: conflictTargets,
+                existing: conflictTargets,
                 where: targetFilter,
                 doUpdate: updates,
                 where: updateFilter
@@ -146,7 +146,7 @@ extension SQL.Table {
         _ columns: (TableColumns) -> (V1, repeat each V2),
         @SQL.Rows<(V1.Value, repeat (each V2).Value)>.Builder
         values: () -> SQL.Rows<(V1.Value, repeat (each V2).Value)>,
-        onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
+        existing conflictTargets: (TableColumns) -> (T1, repeat each T2),
         @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>) -> Void,
@@ -156,7 +156,7 @@ extension SQL.Table {
         insert(
             columns,
             values: values,
-            onConflict: conflictTargets,
+            existing: conflictTargets,
             where: targetFilter,
             doUpdate: { row, _ in updates(&row) },
             where: { row, _ in return updateFilter(row) }
@@ -170,7 +170,7 @@ extension SQL.Table {
         _ columns: (TableColumns) -> (repeat each Value),
         @SQL.Rows<(repeat (each Value).Value)>.Builder
         values: () -> SQL.Rows<(repeat (each Value).Value)>,
-        onConflict conflictTargets: (TableColumns) -> (repeat each ConflictTarget)?,
+        existing conflictTargets: (TableColumns) -> (repeat each ConflictTarget)?,
         @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: ((inout SQL.Updates<Self>, SQL.Aliased<Self, _ExcludedName>.TableColumns) -> Void)?,
@@ -184,7 +184,7 @@ extension SQL.Table {
         return _insert(
             columnNames: columnNames,
             values: .values(values().rows),
-            onConflict: conflictTargets,
+            existing: conflictTargets,
             where: targetFilter,
             doUpdate: updates,
             where: updateFilter
@@ -204,7 +204,7 @@ extension SQL.Table {
         _insert(
             columns,
             select: selection,
-            onConflict: { _ -> ()? in nil },
+            existing: { _ -> ()? in nil },
             where: { _ in return [] },
             doUpdate: updates,
             where: updateFilter
@@ -221,7 +221,7 @@ extension SQL.Table {
         _insert(
             columns,
             select: selection,
-            onConflict: { _ -> ()? in nil },
+            existing: { _ -> ()? in nil },
             where: { _ in return [] },
             doUpdate: updates,
             where: updateFilter
@@ -254,7 +254,7 @@ extension SQL.Table {
     >(
         _ columns: (TableColumns) -> (V1, repeat each V2),
         select selection: () -> some SQL.Query.Partial<(V1.Value, repeat (each V2).Value)>,
-        onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
+        existing conflictTargets: (TableColumns) -> (T1, repeat each T2),
         @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>, SQL.Aliased<Self, _ExcludedName>.TableColumns) -> Void = { _, _ in },
@@ -265,7 +265,7 @@ extension SQL.Table {
             _insert(
                 columns,
                 select: selection,
-                onConflict: conflictTargets,
+                existing: conflictTargets,
                 where: targetFilter,
                 doUpdate: updates,
                 where: updateFilter
@@ -280,7 +280,7 @@ extension SQL.Table {
     >(
         _ columns: (TableColumns) -> V1,
         select selection: () -> some SQL.Query.Partial<V1.Value>,
-        onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
+        existing conflictTargets: (TableColumns) -> (T1, repeat each T2),
         @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>, SQL.Aliased<Self, _ExcludedName>.TableColumns) -> Void = { _, _ in },
@@ -291,7 +291,7 @@ extension SQL.Table {
             _insert(
                 columns,
                 select: selection,
-                onConflict: conflictTargets,
+                existing: conflictTargets,
                 where: targetFilter,
                 doUpdate: updates,
                 where: updateFilter
@@ -307,7 +307,7 @@ extension SQL.Table {
     >(
         _ columns: (TableColumns) -> (V1, repeat each V2),
         select selection: () -> some SQL.Query.Partial<(V1.Value, repeat (each V2).Value)>,
-        onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
+        existing conflictTargets: (TableColumns) -> (T1, repeat each T2),
         @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>) -> Void,
@@ -317,7 +317,7 @@ extension SQL.Table {
         insert(
             columns,
             select: selection,
-            onConflict: conflictTargets,
+            existing: conflictTargets,
             where: targetFilter,
             doUpdate: { row, _ in updates(&row) },
             where: { row, _ in return updateFilter(row) }
@@ -331,7 +331,7 @@ extension SQL.Table {
     >(
         _ columns: (TableColumns) -> V1,
         select selection: () -> some SQL.Query.Partial<V1.Value>,
-        onConflict conflictTargets: (TableColumns) -> (T1, repeat each T2),
+        existing conflictTargets: (TableColumns) -> (T1, repeat each T2),
         @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: (inout SQL.Updates<Self>) -> Void,
@@ -341,7 +341,7 @@ extension SQL.Table {
         insert(
             columns,
             select: selection,
-            onConflict: conflictTargets,
+            existing: conflictTargets,
             where: targetFilter,
             doUpdate: { row, _ in updates(&row) },
             where: { columns, _ in return updateFilter(columns) }
@@ -354,7 +354,7 @@ extension SQL.Table {
     >(
         _ columns: (TableColumns) -> (repeat each Value),
         select selection: () -> some SQL.Query.Partial<(repeat (each Value).Value)>,
-        onConflict conflictTargets: (TableColumns) -> (repeat each ConflictTarget)?,
+        existing conflictTargets: (TableColumns) -> (repeat each ConflictTarget)?,
         @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: ((inout SQL.Updates<Self>, SQL.Aliased<Self, _ExcludedName>.TableColumns) -> Void)?,
@@ -368,7 +368,7 @@ extension SQL.Table {
         return _insert(
             columnNames: columnNames,
             values: .select(selection()),
-            onConflict: conflictTargets,
+            existing: conflictTargets,
             where: targetFilter,
             doUpdate: updates,
             where: updateFilter
@@ -379,7 +379,7 @@ extension SQL.Table {
         _insert(
             columnNames: [],
             values: .default,
-            onConflict: { _ -> ()? in nil },
+            existing: { _ -> ()? in nil },
             where: { _ in return [] },
             doUpdate: nil,
             where: { _, _ in return [] }
@@ -389,7 +389,7 @@ extension SQL.Table {
     fileprivate static func _insert<each ConflictTarget: _TableColumnExpression>(
         columnNames: [String],
         values: InsertValues,
-        onConflict conflictTargets: (TableColumns) -> (repeat each ConflictTarget)?,
+        existing conflictTargets: (TableColumns) -> (repeat each ConflictTarget)?,
         @SQL.Query.Builder<Bool>
         where targetFilter: (TableColumns) -> [ISO.`9075`.Fragment] = { _ in [] },
         doUpdate updates: ((inout SQL.Updates<Self>, SQL.Aliased<Self, _ExcludedName>.TableColumns) -> Void)?,
@@ -422,7 +422,7 @@ extension SQL.Keyed.Table {
     ) -> SQL.InsertOf<Self> {
         insert(
             values: values,
-            onConflict: { $0.primaryKey },
+            existing: { $0.primaryKey },
             doUpdate: { updates, _ in
                 for (column, excluded) in zip(
                     Draft.TableColumns.writable,
