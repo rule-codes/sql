@@ -1,5 +1,5 @@
 import Byte_Test_Support
-import IETF_RFC_4122
+import IETF_RFC_4122_Test_Support
 public import SQL
 import Time_Test_Support
 

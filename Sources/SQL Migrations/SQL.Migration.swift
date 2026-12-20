@@ -1,3 +1,5 @@
+import Byte
+import FIPS_180_4
 public import ISO_9075_Call_Level_Interface
 public import SQL
 
@@ -13,5 +15,11 @@ extension SQL {
             self.name = name
             self.up = up
         }
+    }
+}
+
+extension SQL.Migration where Connection: ~Copyable & ~Escapable {
+    public func lock(_ text: String) -> String {
+        "\(name) \(NIST.FIPS.`180`.`4`.SHA256.digest([Byte](utf8: text)).hex)"
     }
 }

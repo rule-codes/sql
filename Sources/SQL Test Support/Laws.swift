@@ -1,7 +1,6 @@
 import Byte_Test_Support
-import FIPS_180_4
-import IETF_RFC_4122
-public import ISO_9075_Information_Schema
+import IETF_RFC_4122_Test_Support
+public import ISO_9075_Test_Support
 public import SQL
 import SQL_Macros
 public import SQL_Migrations
@@ -20,7 +19,7 @@ extension Laws {
     ]
 
     static let samples = [
-        Sample(id: 1, name: "ada", ratio: 0.5, flag: true, note: nil, bytes: [], at: instant(0), reference: uuid("00000000-0000-4000-8000-000000000001")),
+        Sample(id: 1, name: "ada", ratio: 0.5, flag: true, note: nil, bytes: [], at: instant(0), reference: IETF.RFC.`4122`.UUID(fixture: "00000000-0000-4000-8000-000000000001")),
         Sample(
             id: 2,
             name: "grace",
@@ -29,7 +28,7 @@ extension Laws {
             note: "compiler",
             bytes: [0x00, 0x7F, 0xFF].map(Byte.init(bitPattern:)),
             at: instant(1_767_225_600),
-            reference: uuid("0190b8a4-8a4e-7d2e-9f1c-3b2a1d0e4f5a")
+            reference: IETF.RFC.`4122`.UUID(fixture: "0190b8a4-8a4e-7d2e-9f1c-3b2a1d0e4f5a")
         ),
         Sample(
             id: 3,
@@ -39,7 +38,7 @@ extension Laws {
             note: "",
             bytes: Array(repeating: Byte(bitPattern: 0x2A), count: 4096),
             at: instant(-86_400),
-            reference: uuid("ffffffff-ffff-4fff-bfff-ffffffffffff")
+            reference: IETF.RFC.`4122`.UUID(fixture: "ffffffff-ffff-4fff-bfff-ffffffffffff")
         ),
     ]
 
@@ -52,14 +51,6 @@ extension Laws {
         Time.Instant(_unchecked: (), secondsSinceUnixEpoch: 1_792_108_800, nanosecondFraction: 123_000_000),
         Time.Instant(_unchecked: (), secondsSinceUnixEpoch: -2, nanosecondFraction: 500_000_000),
     ]
-
-    static func uuid(_ text: String) -> IETF.RFC.`4122`.UUID {
-        do throws(IETF.RFC.`4122`.UUID.Error) {
-            return try IETF.RFC.`4122`.UUID(text)
-        } catch {
-            preconditionFailure("\(text) is a UUID: \(error)")
-        }
-    }
 
     static let texts = [
         Text(id: 1, body: "50% off"),
@@ -275,7 +266,7 @@ extension Laws {
                 try migration.up(connection)
             }
             let text = database.executed.map(Lock.text(of:)).joined(separator: "\n")
-            lines.append("\(migration.name) \(NIST.FIPS.`180`.`4`.SHA256.digest([Byte](utf8: text)).hex)")
+            lines.append(migration.lock(text))
         }
         return lines.joined(separator: "\n") + "\n"
     }
@@ -301,8 +292,7 @@ extension Laws {
 extension Laws {
     public static func violations(of schema: ISO.`9075`.Schema, snapshot: String, ignoring ignored: Set<String> = []) -> [Violation] {
         let collector = Collector()
-        let kept = ISO.`9075`.Schema(tables: schema.tables.filter { !ignored.contains($0.name) })
-        collector.expect("a fresh database holds the committed schema", kept.description, snapshot)
+        collector.expect("a fresh database holds the committed schema", schema.ignoring(ignored).description, snapshot)
         return collector.violations
     }
 }

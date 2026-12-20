@@ -1,5 +1,6 @@
 import SQL
 import SQL_Macros
+import SQL_Test
 import SQL_Test_Support
 import Testing
 import Tests_Apple_Testing_Bridge

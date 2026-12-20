@@ -19,11 +19,13 @@ let package = Package(
         .library(name: "SQL Migrations", targets: ["SQL Migrations"]),
         .library(name: "SQL Revision", targets: ["SQL Revision"]),
         .library(name: "SQL Test Support", targets: ["SQL Test Support"]),
+        .library(name: "SQL Test", targets: ["SQL Test"]),
     ],
     traits: [
         .trait(name: "Tagged", description: "SQL conformances for Tagged"),
         .trait(name: "ISO_639", description: "SQL conformances for ISO 639 language codes"),
         .trait(name: "IETF_RFC_3986", description: "SQL conformances for RFC 3986 URIs"),
+        .trait(name: "Test", description: "SQL Test: the snapshot strategies of a statement, an expression and the rows a query returns, over the package snapshot"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
@@ -98,6 +100,8 @@ let package = Package(
             dependencies: [
                 .target(name: "SQL"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+                .product(name: "FIPS 180-4", package: "nist-fips-180-4"),
+                .product(name: "Byte", package: "byte"),
             ]
         ),
         .target(
@@ -116,11 +120,16 @@ let package = Package(
                 .target(name: "SQL Macros"),
                 .target(name: "SQL Migrations"),
                 .target(name: "SQL Revision"),
-                .product(name: "ISO 9075 Information Schema", package: "iso-9075"),
-                .product(name: "FIPS 180-4", package: "nist-fips-180-4"),
+                .product(name: "ISO 9075 Test Support", package: "iso-9075"),
                 .product(name: "Byte Test Support", package: "byte"),
                 .product(name: "Time Test Support", package: "time"),
-                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "IETF RFC 4122 Test Support", package: "ietf-rfc-4122"),
+            ]
+        ),
+        .target(
+            name: "SQL Test",
+            dependencies: [
+                .target(name: "SQL"),
                 .product(name: "Snapshot", package: "snapshot"),
             ]
         ),
@@ -131,6 +140,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "SQL Macros"),
                 .target(name: "SQL Test Support"),
+                .target(name: "SQL Test"),
                 .product(name: "Order", package: "order"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
