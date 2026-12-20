@@ -138,3 +138,9 @@ extension SQL.Query.Function {
         "\(name)(\(arguments.joined(separator: ", ")))"
     }
 }
+
+extension SQL.Query.Expression where QueryValue: BinaryInteger & SQL.Query.Bindable {
+    public func text() -> some SQL.Query.Expression<String> {
+        SQL.Expression("CAST(\(self) AS TEXT)", as: String.self)
+    }
+}

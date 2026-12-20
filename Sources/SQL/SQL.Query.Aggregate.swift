@@ -143,3 +143,18 @@ extension SQL.Query.Aggregate {
         SQL.Window.Function(aggregate: self).over(specify)
     }
 }
+
+extension SQL.Query.Expression where QueryValue: _OptionalPromotable<String?> {
+    public func concatenated(
+        separator: String,
+        order: (some SQL.Query.Expression)? = Bool?.none,
+        filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
+    ) -> some SQL.Query.Expression<String?> {
+        SQL.Query.Aggregate<String?>(
+            "string_agg",
+            [fragment, "\(bind: separator)"],
+            order: order?.fragment,
+            filter: filter?.fragment
+        )
+    }
+}
