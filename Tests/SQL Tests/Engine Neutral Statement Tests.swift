@@ -1,7 +1,9 @@
 import ISO_9075
-import SQL
+import Order
 import SQL_Macros
 import Testing
+
+@testable import SQL
 
 extension `SQL Tests` {
     @Suite struct `Statements that both engines accept` {
@@ -44,6 +46,13 @@ extension `SQL Tests` {
             let rendering = try Numbered().render(Note.select { $0.rank.map { $0 + 1 } }.query)
             #expect(rendering.sql.contains("CASE WHEN"))
             #expect(!rendering.sql.contains("WHEN 1"))
+        }
+
+        @Test func `a compound select orders by result position and is limited after its operands`() throws {
+            let compound = Reminder.select(\.id).union(.all, Reminder.select(\.id))
+            let rendering = try Numbered().render(compound.order(.descending).limit(2).query)
+            #expect(rendering.sql.hasSuffix("ORDER BY 1 DESC\nLIMIT 2"))
+            #expect(try Numbered().render(compound.order().query(maximum: 5)).sql.hasSuffix("ORDER BY 1 ASC\nLIMIT 6"))
         }
 
         @Test func `the negation of an empty filter is a boolean`() throws {

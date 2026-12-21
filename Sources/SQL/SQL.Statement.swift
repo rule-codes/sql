@@ -40,6 +40,7 @@ extension SQL.Statement {
 extension SQL.Statement {
     @usableFromInline
     func query(maximum bound: Cardinal) -> ISO.`9075`.Fragment {
+        if let compound = self as? any SQL.Bounded { return compound.limited(to: bound) }
         guard let select = self as? any SQL.Query.Select else { return query }
         return select.limited(to: bound)
     }

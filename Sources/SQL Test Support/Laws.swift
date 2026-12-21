@@ -190,6 +190,14 @@ extension Laws {
             }.fetch.all(connection).map { Pair(name: "\($0)", note: "\($1)") },
             [Pair(name: "1", note: "1"), Pair(name: "2", note: "1"), Pair(name: "3", note: "2")]
         )
+        let labels = Tag.where { $0.sample.eq(2) }.select { $0.label }.union(.all, Sample.select { $0.name })
+        expect("a compound select orders its rows by a result column", try labels.order().fetch.all(connection), ["ada", "cobol", "edsger", "grace", "navy"])
+        expect("a compound select gives no more rows than its limit", try labels.order().limit(2).fetch.all(connection), ["ada", "cobol"])
+        expect(
+            "a page of a compound select is bounded in SQL",
+            try labels.order().fetch.page(connection, limit: 3),
+            SQL.Page(rows: ["ada", "cobol", "edsger"], more: true)
+        )
         expect("a fetch within its bound returns every row", try Tag.order(by: \.id).fetch.all(connection, maximum: 3), tags)
         do throws(ISO.`9075`.Error) {
             let rows = try Tag.order(by: \.id).fetch.all(connection, maximum: 2)
