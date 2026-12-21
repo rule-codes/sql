@@ -80,7 +80,7 @@ private struct RenderedValues: SQL.Query.Decoder {
 }
 
 struct Dollar: ISO.`9075`.Dialect {
-    func placeholder(_ offset: Int) -> String { "$\(offset)" }
+    func placeholder(_ position: Ordinal) -> String { "$\(position)" }
 }
 
 enum `Enum SQL.Table Tests` {}

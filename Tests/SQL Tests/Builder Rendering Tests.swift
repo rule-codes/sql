@@ -11,7 +11,7 @@ struct Subtask {
 }
 
 struct Insensitive: ISO.`9075`.Dialect {
-    func placeholder(_ offset: Int) -> String { "$\(offset)" }
+    func placeholder(_ position: Ordinal) -> String { "$\(position)" }
     var caseInsensitiveLike: String { "ILIKE" }
     var caseFoldOpen: String { "" }
     var caseFoldClose: String { "" }

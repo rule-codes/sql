@@ -15,8 +15,8 @@ extension SQL.Recording {
 extension SQL.Recording.Connection {
     public var dialect: SQL.Recording.Dialect { SQL.Recording.Dialect() }
 
-    public func execute(_ statement: ISO.`9075`.Rendering) throws(ISO.`9075`.Error) -> Int {
-        database.record(statement).count
+    public func execute(_ statement: ISO.`9075`.Rendering) throws(ISO.`9075`.Error) -> Cardinal {
+        Cardinal(UInt(database.record(statement).count))
     }
 
     public func fetchAll<Value>(

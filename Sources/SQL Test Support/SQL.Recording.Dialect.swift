@@ -6,5 +6,5 @@ extension SQL.Recording {
 }
 
 extension SQL.Recording.Dialect {
-    public func placeholder(_ offset: Int) -> String { "$\(offset)" }
+    public func placeholder(_ position: Ordinal) -> String { "$\(position)" }
 }

@@ -12,7 +12,7 @@ struct Reminder {
 }
 
 struct Numbered: ISO.`9075`.Dialect {
-    func placeholder(_ offset: Int) -> String { "$\(offset)" }
+    func placeholder(_ position: Ordinal) -> String { "$\(position)" }
 }
 
 enum `SQL Tests` {}
@@ -91,7 +91,7 @@ extension `SQL Tests` {
 }
 
 struct Positional: ISO.`9075`.Dialect {
-    func placeholder(_ offset: Int) -> String { "?" }
+    func placeholder(_ position: Ordinal) -> String { "?" }
     var defaultPrimaryKey: String { "NULL" }
 }
 
@@ -158,7 +158,7 @@ extension `SQL Tests` {
 }
 
 struct Unbounded: ISO.`9075`.Dialect {
-    func placeholder(_ offset: Int) -> String { "?" }
+    func placeholder(_ position: Ordinal) -> String { "?" }
     var unboundedLimit: String { "-1" }
     var roundOpen: String { "CAST(" }
     var roundClose: String { " AS DOUBLE PRECISION)" }

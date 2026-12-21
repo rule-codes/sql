@@ -24,7 +24,7 @@ extension SQL.Query.Decoding.Row where Source: ~Escapable {
         defer { index += 1 }
         let value: ISO.`9075`.Value
         do throws(ISO.`9075`.Error) {
-            value = try row.value(at: index)
+            value = try row.value(at: Ordinal(UInt(index)))
         } catch {
             throw .dataCorrupted("\(error)")
         }

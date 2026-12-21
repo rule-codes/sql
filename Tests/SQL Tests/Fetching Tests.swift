@@ -15,7 +15,7 @@ import Testing
     }
 
     struct Numbered: ISO.`9075`.Dialect {
-        func placeholder(_ offset: Int) -> String { "$\(offset)" }
+        func placeholder(_ position: Ordinal) -> String { "$\(position)" }
     }
 
     final class Tally {
@@ -27,7 +27,7 @@ import Testing
         let tally: Tally
         let rows = (1...4).map { SQL.Row(["id": .int($0), "other": .int($0)]) }
 
-        func execute(_ statement: ISO.`9075`.Rendering) throws(ISO.`9075`.Error) -> Int { 0 }
+        func execute(_ statement: ISO.`9075`.Rendering) throws(ISO.`9075`.Error) -> Cardinal { 0 }
 
         func fetchAll<Value>(
             _ statement: ISO.`9075`.Rendering,

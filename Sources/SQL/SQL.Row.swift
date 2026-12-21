@@ -14,7 +14,7 @@ extension SQL {
             let columns = row.columns
             var values: [ISO.`9075`.Value] = []
             values.reserveCapacity(columns.count)
-            for index in columns.indices { values.append(try row.value(at: index)) }
+            for index in columns.indices { values.append(try row.value(at: Ordinal(UInt(index)))) }
             self.columns = columns
             self.values = values
         }
@@ -22,9 +22,9 @@ extension SQL {
 }
 
 extension SQL.Row {
-    public func value(at index: Int) throws(ISO.`9075`.Error) -> ISO.`9075`.Value {
-        guard values.indices.contains(index) else { throw .decoding("no column at \(index)") }
-        return values[index]
+    public func value(at index: Ordinal) throws(ISO.`9075`.Error) -> ISO.`9075`.Value {
+        guard let position = Int(exactly: index), values.indices.contains(position) else { throw .decoding("no column at \(index)") }
+        return values[position]
     }
 }
 
