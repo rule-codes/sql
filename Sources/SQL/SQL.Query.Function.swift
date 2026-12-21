@@ -1,4 +1,5 @@
 public import ISO_9075
+public import Time
 
 extension SQL.Query.Expression where QueryValue: Swift.Collection {
     public func length() -> some SQL.Query.Expression<Int> {
@@ -142,5 +143,25 @@ extension SQL.Query.Function {
 extension SQL.Query.Expression where QueryValue: BinaryInteger & SQL.Query.Bindable {
     public func text() -> some SQL.Query.Expression<String> {
         SQL.Expression("CAST(\(self) AS TEXT)", as: String.self)
+    }
+}
+
+extension SQL.Query.Expression where QueryValue: _OptionalPromotable<Time.Instant?> {
+    public func day() -> some SQL.Query.Expression<QueryValue> {
+        SQL.Expression(
+            "\(ISO.`9075`.Keyword.dayStartOpen)\(self)\(ISO.`9075`.Keyword.dayStartClose)",
+            as: QueryValue.self
+        )
+    }
+
+    public func adding(days: some SQL.Query.Expression<Int>) -> some SQL.Query.Expression<QueryValue> {
+        SQL.Expression(
+            "\(ISO.`9075`.Keyword.dayAddOpen)\(self)\(ISO.`9075`.Keyword.dayAddSeparator)\(days)\(ISO.`9075`.Keyword.dayAddClose)",
+            as: QueryValue.self
+        )
+    }
+
+    public func subtracting(days: some SQL.Query.Expression<Int>) -> some SQL.Query.Expression<QueryValue> {
+        adding(days: -days)
     }
 }
