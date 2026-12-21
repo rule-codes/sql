@@ -74,12 +74,6 @@ extension SQL.Compound {
     }
 }
 
-extension SQL {
-    protocol Bounded {
-        func limited(to bound: Cardinal) -> ISO.`9075`.Fragment
-    }
-}
-
 extension SQL.Compound: SQL.Bounded {}
 
 extension SQL.Compound {
@@ -107,12 +101,6 @@ extension SQL.Compound {
         guard !lhs.isEmpty else { return isUnion ? rhs : "" }
         guard !rhs.isEmpty else { return `operator` == Operator.intersect.fragment ? "" : lhs }
         return "\(lhs)\(.newline)\(`operator`.indented())\(.newline)\(rhs)"
-    }
-}
-
-extension SQL.Compound {
-    struct Operator {
-        let fragment: ISO.`9075`.Fragment
     }
 }
 
