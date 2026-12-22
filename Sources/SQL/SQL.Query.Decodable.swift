@@ -1,4 +1,5 @@
 public import Byte
+public import Cardinal
 public import IETF_RFC_4122
 public import Time
 
@@ -48,6 +49,15 @@ extension Bool: SQL.Query.Decodable {
     @inlinable
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
         self = try Int(decoder: &decoder) != 0
+    }
+}
+
+extension Cardinal: SQL.Query.Decodable {
+    @inlinable
+    public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
+        let n = try Int64(decoder: &decoder)
+        guard let count = UInt(exactly: n) else { throw .overflow("\(n) as \(Self.self)") }
+        self.init(count)
     }
 }
 

@@ -1,4 +1,5 @@
 public import Byte
+public import Cardinal
 public import IETF_RFC_4122
 public import ISO_9075
 public import Time
@@ -71,6 +72,10 @@ extension UInt64: SQL.Query.Bindable {
     public var parameter: ISO.`9075`.Value {
         Int64(exactly: self).map(ISO.`9075`.Value.int) ?? .invalid(ISO.`9075`.Value.Failure("\(self) exceeds the largest SQL integer"))
     }
+}
+
+extension Cardinal: SQL.Query.Bindable {
+    public var parameter: ISO.`9075`.Value { UInt64(UInt(self)).parameter }
 }
 
 extension Time.Instant: SQL.Query.Bindable {

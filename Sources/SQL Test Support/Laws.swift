@@ -5,7 +5,7 @@ public import SQL
 import SQL_Macros
 public import SQL_Migrations
 import SQL_Revision
-import Time_Test_Support
+public import Time_Test_Support
 
 public enum Laws {}
 
@@ -42,7 +42,7 @@ extension Laws {
         ),
     ]
 
-    static func instant(_ seconds: Int64) -> Time.Instant {
+    public static func instant(_ seconds: Int64) -> Time.Instant {
         Time.Instant(secondsSinceUnixEpoch: seconds)
     }
 
@@ -74,6 +74,7 @@ extension Laws {
         try await database.withRollback { connection throws(ISO.`9075`.Error) in try Self.violations(on: connection) }
             + Self.rollbacks(of: database)
             + Self.revisions(guarding: database)
+            + Self.holds(guarding: database)
     }
 
     static func rollbacks(of database: some ISO.`9075`.Database) async throws(ISO.`9075`.Error) -> [Violation] {
@@ -421,6 +422,114 @@ extension Laws {
             _ = try connection.execute("DROP TABLE \(counter)")
             _ = try connection.execute("DROP TABLE \(revision.table)")
         }
+        return collector.violations
+    }
+}
+
+extension Laws {
+    static func holds<Database: ISO.`9075`.Database>(guarding database: Database) async -> [Violation] {
+        do throws(ISO.`9075`.Error) {
+            return try await holds(of: database)
+        } catch {
+            do throws(ISO.`9075`.Error) {
+                _ = try await database.execute("DROP TABLE IF EXISTS \(Account.table)")
+            } catch {}
+            return [Violation(law: "the laws of a held row run to the end", expected: "no error", actual: "\(error)")]
+        }
+    }
+
+    static func holds<Database: ISO.`9075`.Database>(of database: Database) async throws(ISO.`9075`.Error) -> [Violation] {
+        let collector = Collector()
+        let accounts = [Account(id: 1, taken: 0), Account(id: 2, taken: 7)]
+        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+            _ = try connection.execute("CREATE TABLE \(Account.table) (\(quote: "id") INTEGER PRIMARY KEY, \(quote: "taken") BIGINT NOT NULL)")
+            try Account.insert { accounts }.execute(connection)
+        }
+        func written<Value>(
+            _ body: sending (borrowing Database.Connection) throws(ISO.`9075`.Error) -> sending Value
+        ) async throws(ISO.`9075`.Error) -> sending Value {
+            try await database.write(body)
+        }
+        collector.expect(
+            "a cardinal comes back as it was written",
+            try await written { connection throws(ISO.`9075`.Error) in try Account.order(by: \.id).fetch.all(connection) },
+            accounts
+        )
+        collector.expect(
+            "a select that holds its rows answers them",
+            try await written { connection throws(ISO.`9075`.Error) in try Account.order(by: \.id).held().fetch.all(connection) },
+            accounts
+        )
+        collector.expect(
+            "a select that holds its rows is bounded as any other",
+            try await written { connection throws(ISO.`9075`.Error) in try Account.order(by: \.id).held().fetch.page(connection, limit: 1) },
+            SQL.Page(rows: [accounts[0]], more: true)
+        )
+        collector.expect(
+            "a select that finds no row holds none",
+            try await written { connection throws(ISO.`9075`.Error) in try Account.where { $0.id.eq(9) }.held().fetch.one(connection) },
+            nil
+        )
+
+        let takers = 2
+        let turns = 40
+        let refused = await withTaskGroup(of: Int.self) { group in
+            for _ in 0..<takers {
+                group.addTask {
+                    var refused = 0
+                    for _ in 0..<turns {
+                        do throws(ISO.`9075`.Error) {
+                            try await database.write(Taking(account: 1))
+                        } catch {
+                            refused += 1
+                        }
+                    }
+                    return refused
+                }
+            }
+            return await group.reduce(0, +)
+        }
+        collector.expect("takers that hold one row all commit", refused, 0)
+        let after = try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> [Account] in
+            try Account.order(by: \.id).fetch.all(connection)
+        }
+        collector.expect(
+            "a taker that waited for a held row reads it as the taker before left it, so none loses another's change",
+            after,
+            [Account(id: 1, taken: Cardinal(UInt(takers * turns))), accounts[1]]
+        )
+
+        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+            _ = try connection.execute("UPDATE \(Account.table) SET \(quote: "taken") = -1 WHERE \(quote: "id") = 2")
+        }
+        do throws(ISO.`9075`.Error) {
+            let accounts = try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> [Account] in
+                try Account.where { $0.id.eq(2) }.fetch.all(connection)
+            }
+            collector.record("a negative number is refused as a cardinal", expected: "an error", actual: "\(accounts)")
+        } catch {}
+        _ = try await database.execute("DROP TABLE \(Account.table)")
+        return collector.violations
+    }
+}
+
+extension Laws {
+    public static func violations<Database: ISO.`9075`.Database>(
+        installing migrator: SQL.Migrator<Database>,
+        on database: Database,
+        schema: (Database) async throws(ISO.`9075`.Error) -> ISO.`9075`.Schema
+    ) async throws(ISO.`9075`.Error) -> [Violation] {
+        let collector = Collector()
+        guard await collector.attempt("a migrator installs", { () async throws(SQL.Migrator<Database>.Error) in try await migrator.migrate(database) }) != nil else {
+            return collector.violations
+        }
+        let once = try await schema(database).description
+        await collector.attempt("a migrator installs twice", { () async throws(SQL.Migrator<Database>.Error) in try await migrator.migrate(database) })
+        collector.expect("a migrator installed twice leaves the schema as installed once", try await schema(database).description, once)
+        let applied = try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> Set<String> in
+            try migrator.applied(in: connection)
+        }
+        collector.expect("an installed migrator has no migration pending", migrator.pending(applied: applied).map(\.name), [])
         return collector.violations
     }
 }

@@ -259,6 +259,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Laws.absent(_:)`
 - `Laws.search(of:engine:create:)`
+- `Laws.violations(installing:on:schema:)`
 - `Laws.violations(observing:)`
 - `Laws.violations(of:)`
 - `Laws.violations(of:locked:)`

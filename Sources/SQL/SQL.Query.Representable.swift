@@ -1,4 +1,5 @@
 public import Byte
+public import Cardinal
 public import IETF_RFC_4122
 public import ISO_9075
 public import Ordinal
@@ -89,6 +90,8 @@ extension UInt16: SQL.Query.Representable {}
 extension UInt32: SQL.Query.Representable {}
 
 extension UInt64: SQL.Query.Representable {}
+
+extension Cardinal: SQL.Query.Representable {}
 
 extension Time.Instant: SQL.Query.Representable {}
 
