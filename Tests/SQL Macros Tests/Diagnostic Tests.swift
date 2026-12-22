@@ -44,6 +44,13 @@ extension `SQL Macros Tests` {
             #expect(found.contains { $0.hasPrefix("'@Table' and '@Selection' should not be applied together") })
         }
 
+        @Test func `a mapping on a class, or without its value's type, is refused`() {
+            let refusal = "'@Mapped' takes the value's type, as in '@Mapped(Value.self)', and stands on a struct"
+            for source in ["@Mapped(Note.self) class Box { let id = 0 }", "@Mapped(Note) struct Box { let id: Int }", "@Mapped struct Box { let id: Int }"] {
+                #expect(messages(of: source, macros: ["Mapped": MappedMacro.self]) == [refusal])
+            }
+        }
+
         @Test func `a table on a class is refused`() {
             #expect(messages(of: "@Table class Box { var id = 0 }").contains("'@Table' can only be applied to struct and enum types"))
         }
