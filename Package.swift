@@ -28,6 +28,7 @@ let package = Package(
         .trait(name: "Slug", description: "SQL conformances for a slug"),
         .trait(name: "Decimal", description: "SQL conformances for a decimal of the 128-bit interchange format, stored as its text"),
         .trait(name: "ISO_4217", description: "SQL conformances for ISO 4217 currency codes"),
+        .trait(name: "NIST_FIPS_180_4", description: "SQL conformances for a FIPS 180-4 digest, stored as its lowercase hex"),
         .trait(name: "JSON", description: "The JSON coding of a page of rows"),
         .trait(name: "Test", description: "SQL Test: the snapshot strategies of a statement, an expression and the rows a query returns, over the package snapshot"),
     ],
@@ -74,6 +75,7 @@ let package = Package(
                 .product(name: "Slug", package: "slug", condition: .when(traits: ["Slug"])),
                 .product(name: "Decimal", package: "decimal", condition: .when(traits: ["Decimal"])),
                 .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["ISO_4217"])),
+                .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4", condition: .when(traits: ["NIST_FIPS_180_4"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
             ]
         ),
@@ -162,6 +164,7 @@ let package = Package(
                 .product(name: "Slug", package: "slug", condition: .when(traits: ["Slug"])),
                 .product(name: "Decimal", package: "decimal", condition: .when(traits: ["Decimal"])),
                 .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["ISO_4217"])),
+                .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4", condition: .when(traits: ["NIST_FIPS_180_4"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
                 .product(name: "ISO 9075", package: "iso-9075"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
