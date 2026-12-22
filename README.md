@@ -1,39 +1,267 @@
 # sql
 
-Use this package to build SQL statements from Swift types and to decode result rows back into them, when the database and driver are supplied by another package. Start from `SQL.Table`, declared with the `@Table` macro from the SQL Macros product, and from `SQL.Migrator` for migrations. If you want a ready SQLite store, use sqlite. If you want PostgreSQL, use postgresql. If you need the dialect and connection types a statement is rendered and run with, use iso-9075.
+Use this package to build SQL statements from Swift types and to decode result rows back into them, when the database and driver are supplied by another package.
+
+Class: composition.
+
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/sql", branch: "main")`
+- `.product(name: "SQL", package: "sql")`
+- `.product(name: "SQL Macros", package: "sql")`
+- `.product(name: "SQL Foundation Integration", package: "sql")`
+- `.product(name: "SQL Migrations", package: "sql")`
+- `.product(name: "SQL Revision", package: "sql")`
+- `.product(name: "SQL Test Support", package: "sql")`
+- `.product(name: "SQL Test", package: "sql")`
+
+## Products
+
+- `SQL` (library)
+- `SQL Macros` (library)
+- `SQL Foundation Integration` (library)
+- `SQL Migrations` (library)
+- `SQL Revision` (library)
+- `SQL Test Support` (library)
+- `SQL Test` (library)
+
+## Traits
+
+- `Tagged`
+- `ISO_639`
+- `IETF_RFC_3986`
+- `Slug`
+- `Decimal`
+- `ISO_4217`
+- `JSON`
+- `Test`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### SQL
+
+- `Never.Definition` (struct)
+- `Never.Definition.QueryValue` (typealias)
+- `Never.QueryValue` (typealias)
+- `Never.Selection` (struct)
+- `Never.Selection.QueryValue` (typealias)
+- `Optional.Definition` (struct)
+- `Optional.Definition.Primary` (struct)
+- `Optional.Definition.Primary.Root` (typealias)
+- `Optional.Definition.Primary.Value` (typealias)
+- `Optional.Definition.PrimaryKey` (typealias)
+- `Optional.Definition.QueryValue` (typealias)
+- `Optional.Draft` (typealias)
+- `Optional.QueryOutput` (typealias)
+- `Optional.QueryValue` (typealias)
+- `Optional.QueryValue` (typealias)
+- `Optional.Selection` (typealias)
+- `Optional.SourceTable` (typealias)
+- `RawRepresentable.RawRepresentation` (typealias)
+- `SQL` (enum)
+- `SQL.Alias` (protocol)
+- `SQL.Aliased` (struct)
+- `SQL.Aliased.Definition` (struct)
+- `SQL.Aliased.Definition.PrimaryKey` (typealias)
+- `SQL.Aliased.Definition.QueryValue` (typealias)
+- `SQL.Aliased.Draft` (typealias)
+- `SQL.Aliased.Primary` (struct)
+- `SQL.Aliased.Primary.Root` (typealias)
+- `SQL.Aliased.Primary.Value` (typealias)
+- `SQL.Aliased.QueryOutput` (typealias)
+- `SQL.Aliased.QueryValue` (typealias)
+- `SQL.Aliased.Selection` (struct)
+- `SQL.Aliased.Selection.QueryValue` (typealias)
+- `SQL.Aliased.SourceTable` (typealias)
+- `SQL.Batch` (enum)
+- `SQL.CTE` (struct)
+- `SQL.CTE.Builder` (enum)
+- `SQL.CTE.Materialization` (enum)
+- `SQL.CTE.QueryValue` (typealias)
+- `SQL.Case` (struct)
+- `SQL.Cases` (struct)
+- `SQL.Collation` (protocol)
+- `SQL.Collations` (enum)
+- `SQL.Collations.Named` (struct)
+- `SQL.Column` (struct)
+- `SQL.Columns` (enum)
+- `SQL.Columns.Case` (struct)
+- `SQL.Columns.Case.QueryValue` (typealias)
+- `SQL.Columns.Case.Value` (typealias)
+- `SQL.Columns.Expression` (protocol)
+- `SQL.Columns.Generated` (struct)
+- `SQL.Columns.Generated.QueryValue` (typealias)
+- `SQL.Columns.Group` (struct)
+- `SQL.Columns.Group.QueryValue` (typealias)
+- `SQL.Columns.Group.Value` (typealias)
+- `SQL.Columns.Nullable` (struct)
+- `SQL.Columns.Nullable.QueryValue` (typealias)
+- `SQL.Columns.Nullable.Value` (typealias)
+- `SQL.Columns.Stored` (struct)
+- `SQL.Columns.Stored.QueryValue` (typealias)
+- `SQL.Columns.Values` (struct)
+- `SQL.Columns.Values.QueryValue` (typealias)
+- `SQL.Columns.Variant` (struct)
+- `SQL.Columns.Variant.QueryValue` (typealias)
+- `SQL.Columns.Variant.Value` (typealias)
+- `SQL.Columns.Writable` (protocol)
+- `SQL.Completion` (enum)
+- `SQL.Compound` (struct)
+- `SQL.Compound.From` (typealias)
+- `SQL.Compound.Joins` (typealias)
+- `SQL.Definition` (protocol)
+- `SQL.Delete` (struct)
+- `SQL.Delete.QueryValue` (typealias)
+- `SQL.DeleteOf` (typealias)
+- `SQL.Draft` (protocol)
+- `SQL.Draft.PrimaryKey` (typealias)
+- `SQL.Expression` (struct)
+- `SQL.Expression.From` (typealias)
+- `SQL.Failure` (protocol)
+- `SQL.Fetching` (struct)
+- `SQL.Follow` (enum)
+- `SQL.Follow.Database` (protocol)
+- `SQL.Follow.Read` (struct)
+- `SQL.Follow.Read.Element` (typealias)
+- `SQL.Follow.Read.Failure` (typealias)
+- `SQL.Follow.Read.Iterator` (struct)
+- `SQL.Follow.Read.Next` (typealias)
+- `SQL.Insert` (struct)
+- `SQL.Insert.From` (typealias)
+- `SQL.Insert.QueryValue` (typealias)
+- `SQL.InsertOf` (typealias)
+- `SQL.Keyed` (enum)
+- `SQL.Keyed.Definition` (protocol)
+- `SQL.Keyed.Table` (protocol)
+- `SQL.Layout` (struct)
+- `SQL.Layout.Column` (struct)
+- `SQL.Nulls` (enum)
+- `SQL.Observation` (struct)
+- `SQL.Observation.Database` (protocol)
+- `SQL.Observation.Observers` (class)
+- `SQL.Observation.Subscription` (class)
+- `SQL.Page` (struct)
+- `SQL.Page.Coder` (struct)
+- `SQL.Primary` (struct)
+- `SQL.Quantifier` (enum)
+- `SQL.Query` (enum)
+- `SQL.Query.Aggregate` (struct)
+- `SQL.Query.Binary` (struct)
+- `SQL.Query.Bindable` (protocol)
+- `SQL.Query.Binding` (struct)
+- `SQL.Query.Builder` (enum)
+- `SQL.Query.Coalesce` (struct)
+- `SQL.Query.Decodable` (protocol)
+- `SQL.Query.Decoder` (protocol)
+- `SQL.Query.Decoding` (enum)
+- `SQL.Query.Decoding.Error` (enum)
+- `SQL.Query.Decoding.Row` (struct)
+- `SQL.Query.Expression` (protocol)
+- `SQL.Query.Function` (struct)
+- `SQL.Query.Partial` (protocol)
+- `SQL.Query.Representable` (protocol)
+- `SQL.Query.Select` (protocol)
+- `SQL.Row` (struct)
+- `SQL.Rows` (struct)
+- `SQL.Rows.Builder` (enum)
+- `SQL.Search` (enum)
+- `SQL.Search.Column` (struct)
+- `SQL.Search.Engine` (struct)
+- `SQL.Search.Query` (struct)
+- `SQL.Search.Query.Group` (struct)
+- `SQL.Search.Snippet` (struct)
+- `SQL.Search.Snippet.Run` (struct)
+- `SQL.Seed` (struct)
+- `SQL.Seeds` (struct)
+- `SQL.Seeds.Builder` (enum)
+- `SQL.Seeds.Iterator` (struct)
+- `SQL.Select` (struct)
+- `SQL.Select.QueryValue` (typealias)
+- `SQL.SelectOf` (typealias)
+- `SQL.SelectStatementOf` (typealias)
+- `SQL.Selection` (protocol)
+- `SQL.Statement` (protocol)
+- `SQL.Table` (protocol)
+- `SQL.Table.Columns` (typealias)
+- `SQL.Transaction` (protocol)
+- `SQL.Update` (struct)
+- `SQL.Update.QueryValue` (typealias)
+- `SQL.UpdateOf` (typealias)
+- `SQL.Updates` (struct)
+- `SQL.Updates.Group` (struct)
+- `SQL.Updates.QueryValue` (typealias)
+- `SQL.Values` (struct)
+- `SQL.Values.From` (typealias)
+- `SQL.Where` (struct)
+- `SQL.Where.QueryValue` (typealias)
+- `SQL.Window` (enum)
+- `SQL.Window.Bound` (enum)
+- `SQL.Window.Exclusion` (enum)
+- `SQL.Window.Frame` (struct)
+- `SQL.Window.Function` (struct)
+- `SQL.Window.Specification` (struct)
+- `SQL.Window.Unit` (enum)
+- `SQL.With` (struct)
+- `SQL.With.From` (typealias)
+- `SQL.With.QueryValue` (typealias)
+- `Tagged.QueryOutput` (typealias)
+- `Time.Instant.Text` (struct)
+
+### SQL_Macros
+
+- `Column(_:as:generated:primaryKey:lazyInitializable:)` (macro)
+- `Column(_:generated:primaryKey:lazyInitializable:)` (macro)
+- `Ephemeral()` (macro)
+- `SQL.Columns.Storage` (enum)
+- `Selection(_:)` (macro)
+- `Table(_:schema:)` (macro)
+- `bind(_:as:)` (macro)
+- `sql(_:as:)` (macro)
+
+### SQL_Migrations
+
+- `SQL.Migration` (struct)
+- `SQL.Migrator` (struct)
+- `SQL.Migrator.Error` (enum)
+
+### SQL_Revision
+
+- `SQL.Revision` (struct)
+- `SQL.Revision.Memo` (class)
+- `SQL.Revision.Pin` (class)
+- `SQL.Revision.Read` (struct)
+
+### SQL_Test_Support
+
+- `Laws` (enum)
+- `Laws.Collector` (class)
+- `Laws.Lock` (enum)
+- `Laws.Violation` (struct)
+- `SQL.Counting` (struct)
+- `SQL.Counting.Connection` (typealias)
+- `SQL.Recording` (class)
+- `SQL.Recording.Connection` (struct)
+- `SQL.Recording.Dialect` (struct)
+- `SQL.Recording.Scope` (enum)
 
 ## Laws
 
-- A statement is a fragment, not a string. A dialect from iso-9075 turns it into SQL with one placeholder per value, in order, and returns the values beside it. The package ships no dialect or driver, except `SQL.Recording`, which records what it is given; after `fail(_:)` its next scope fails with that error before its body runs.
-- The SQL Test `.sql` snapshot strategy shows values inline. It is not what a dialect sends.
-- The SQL Test `.rows` strategy draws the rows a statement returns as a table: one column per tuple element; a cell, or a property a cell shows, is what its `drawing` closure returns where that is not `nil`; otherwise `nil` for an absent value, a quoted literal for a string, a type's own description where it has one, the SQL literal it binds as where it has none, and otherwise its type name with one line per stored property. No rows draw as `(No results)`, and a thrown error as its description.
-- Comparing with `==` or `!=` on an expression does not compile. `eq` and `neq` compare with `=` and `<>`, so a null on either side never matches. `is` and `isNot` compare null-safely.
-- In an update, a plain Swift value assigned to a column does not compile. Wrap it in `#bind`.
-- A stored property whose type cannot be a column is a compile error in `@Table`. Give it `@Column(as:)` or `@Ephemeral`. An enum table's associated value must not be optional.
-- Clauses of the same kind combine with AND, each in parentheses. Adding two `SQL.Where` values drops duplicate predicates.
-- A statement with nothing to do renders as an empty fragment, not as an error: `SQL.Table.none`, an insert with no rows, an update with no assignments. Skip it before executing.
-- An insert with an update filter but no `DO UPDATE` assignments traps at render time.
-- A draft with an absent primary key renders `DEFAULT`, or whatever the dialect spells as its default key. An offset without a limit renders the dialect's unbounded limit, `LIMIT ALL` by default.
-- An enum table binds the active case and NULL for the others. It decodes the case whose column is set.
-- A `UInt64` above `Int64.max` binds as an invalid value that carries a failure. It is never truncated.
-- `Time.Instant.Offset<Epoch, Unit>` stores an instant as an integer, the count of `Unit` since `Epoch`. `Time.Instant.Offset<Time.Epoch.Unix, Time.Second>` is the whole seconds since the Unix epoch. Use it with `@Column(as:)` for a `BIGINT` column that holds a time. A count that is not an instant throws `SQL.Query.Decoding.Error.dataCorrupted`, and a missing value throws `.missingRequiredColumn`.
-- `Time.Instant.Text` stores an instant as the text a timestamp binding writes. Text that is not a timestamp throws `SQL.Query.Decoding.Error.dataCorrupted`, and a missing value throws `.missingRequiredColumn`.
-- A statement runs on a connection that its scope lent: `execute(_:)` and the `fetch` family borrow the connection and work on one that is neither copyable nor escapable. A `SQL.Migration` borrows its connection too, so a migration cannot keep it.
-- `SQL.Migrator` runs pending migrations in registration order and tracks them by name in the `_sql_migrations` table. Each runs in one write together with its record. A failing migration throws `SQL.Migrator.Error.migration(name:_:)`, is not recorded, and leaves the earlier ones applied. A migration registered under a new name runs even when later ones have already been applied.
-- `migrate(_:before:)` runs, in order, the pending migrations registered before the one it names, for a test of that migration. A name not registered throws `missing(name:)` before the database is touched.
-- A `SQL.Transaction` is a value whose `run` executes on a lent connection and throws its own typed error. `read(_:)` and `write(_:)` of one whose error is a `SQL.Failure` give back the body's error for a database failure too: the error made from the `ISO.9075.Error`. `ISO.9075.Error` is itself a `SQL.Failure`. A write whose transaction throws rolls back everything it ran.
-- `read(lifting:_:)` and `write(lifting:_:)` do the same for a closure: the body throws a `SQL.Failure`, and a database failure arrives as that type.
-- `SQL.Migrator.migrateAll(_:on:)` runs several migrators in the order given, each with its own table, for a database of several schemas; the first that fails stops the rest. `migrateAll(_:in:)` runs them on one lent connection, inside the caller's transaction.
-- `SQL.Batch.forEach(_:chunkSize:_:)` hands the body the items in order, in slices of at most `chunkSize` (500 unless stated, below the bind-parameter limits of SQLite and PostgreSQL), for an insert of many rows. No items means no call.
-- `reachable` is true exactly when an empty read succeeds. It has no deadline of its own: a caller that needs an answer in time gives it one.
-- `contains(literal:)` matches text that holds the literal as written: `%`, `_` and `\` in it are escaped and match only themselves.
-- `SQL.Table.insertion(_:)` is the insert of one row.
-- SQL Revision: a `SQL.Revision` is a table of one row holding a number. `write(_:moving:)` moves it on by one inside the write and `write(_:holding:)` takes its row lock without moving it, so writers queue on the row; a write that fails leaves it where it was. `SQL.Revision.Read` gives a value with the revision it was read at, in one read.
-- `SQL.Revision.Memo` answers a key at the revision now from what it kept at that revision, and reads the value again once the revision has moved. A value is kept at the revision it was read at, never over a newer one. A read costs one transaction for the revision and, unless kept, one for the value. With a `SQL.Revision.Pin`, every read of one pass is answered at the revision the pass read first. Memo and pin each hold their state under one `Lock`: requests that run at once share them, and no look-up or keep suspends inside.
-- SQL Test Support's `Laws.violations(of:)` checks statements, rollbacks, transactions, `contains(literal:)`, reachability and the revision on any engine. `Laws.Collector` gathers the laws a run finds broken (`expect`, `attempt`, `record`) instead of stopping at the first; `Laws.absent` and `Laws.refusal` say whether and how a body refused.
-- `SQL.Counting` runs every transaction on its base and counts reads, writes and rollbacks, one each.
-- `Laws.lock(of:)` writes one line per migration, in the order they run: `SQL.Migration.lock(_:)`: its name and the SHA-256 of the statements it renders on a recording `SQL.Recording`, each statement's SQL and values. `Laws.violations(of:locked:)` reports a locked migration that renders other statements, one that runs and is not locked, and one locked that no longer runs. A migration that reads rows sees none there.
-- `Laws.violations(of:snapshot:ignoring:)` compares a migrated database's `ISO.9075.Schema`, as it prints, with a committed snapshot. Run on each engine against one snapshot, it also says the engines agree. `Laws.describing` and `Laws.described` are the tables and the schema every driver must read alike.
+- `Laws.absent(_:)`
+- `Laws.search(of:engine:create:)`
+- `Laws.violations(observing:)`
+- `Laws.violations(of:)`
+- `Laws.violations(of:locked:)`
+- `Laws.violations(of:snapshot:ignoring:)`
 
 ## Notice
 
