@@ -34,7 +34,7 @@ extension SQL.Mapping.Field {
     }
 
     public init(_ column: KeyPath<Record, Column>, _ property: KeyPath<Value, Property>)
-    where Property: RawRepresentable, Property.RawValue == Column {
+    where Property: RawRepresentable, Property.RawValue == Column, Column: Swift::Equatable {
         let raw = Property.prisms.rawValue
         self.read = { row throws(SQL.Unreadable) in
             switch raw.match(row[keyPath: column]) {
