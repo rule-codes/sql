@@ -7,10 +7,6 @@ extension SQL.Seeds {
             components.flatMap(\.self)
         }
 
-        public static func buildBlock(_ components: [SQL.Seed]) -> [SQL.Seed] {
-            components
-        }
-
         public static func buildEither(first component: [SQL.Seed]) -> [SQL.Seed] {
             component
         }

@@ -111,3 +111,53 @@ extension `Fetching Tests`.Unit {
         #expect(database.executed.map(\.sql).map { $0.hasSuffix("LIMIT 3") } == [true, false])
     }
 }
+
+extension `Fetching Tests`.Unit {
+    @Test func `every form of all reads the rows of its statement`() throws {
+        typealias Sample = `Fetching Tests`.Sample
+        let connection = `Fetching Tests`.Tallied(tally: .init())
+        let ids = [1, 2, 3, 4]
+
+        #expect(try Sample.fetch.all(connection).map(\.id) == ids)
+        #expect(try Sample.all.fetch.all(connection).map(\.id) == ids)
+        #expect(try Sample.select { $0.id }.fetch.all(connection) == ids)
+        let pairs: [(Int, Int)] = try Sample.select { ($0.id, $0.id) }.fetch.all(connection)
+        #expect(pairs.map { $0.1 } == ids)
+        let joined = try Sample.join(Sample.all) { $0.id.eq($1.id) }.fetch.all(connection)
+        #expect(joined.map { $0.1.id } == ids)
+    }
+
+    @Test func `every form of all with a maximum asks for at most one row past it`() async throws {
+        typealias Sample = `Fetching Tests`.Sample
+        let database = SQL.Recording()
+        for _ in 1...4 { database.script([SQL.Row(["id": .int(1), "other": .int(1)])]) }
+        try await database.read { connection throws(ISO.`9075`.Error) in
+            let rows = try Sample.all.fetch.all(connection, maximum: 2)
+            let values = try Sample.select { $0.id }.fetch.all(connection, maximum: 2)
+            let pairs: [(Int, Int)] = try Sample.select { ($0.id, $0.id) }.fetch.all(connection, maximum: 2)
+            let joined = try Sample.join(Sample.all) { $0.id.eq($1.id) }.fetch.all(connection, maximum: 2)
+            #expect([rows.count, values.count, pairs.count, joined.count] == [1, 1, 1, 1])
+        }
+        #expect(database.executed.map(\.sql).allSatisfy { $0.hasSuffix("LIMIT 3") })
+    }
+
+    @Test func `a page of one column reads its values`() throws {
+        let connection = `Fetching Tests`.Tallied(tally: .init())
+        let page = try `Fetching Tests`.Sample.select { $0.id }.fetch.page(connection, limit: 4)
+        #expect(page == SQL.Page(rows: [1, 2, 3, 4], more: false))
+    }
+}
+
+extension `Fetching Tests`.`Edge Case` {
+    @Test func `no answer is no row and a count of zero`() async throws {
+        let database = SQL.Recording()
+        let answer = try await database.read { connection throws(ISO.`9075`.Error) in
+            (
+                try `Fetching Tests`.Sample.all.fetch.exists(connection),
+                try `Fetching Tests`.Sample.fetch.count(connection)
+            )
+        }
+        #expect(answer.0 == false)
+        #expect(answer.1 == 0)
+    }
+}
