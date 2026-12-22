@@ -26,6 +26,17 @@ extension SQL {
     }
 }
 
+extension SQL.Related {
+    public init<Row: SQL.Table>(
+        _ rows: SQL.SelectOf<Row>,
+        by foreign: (Row.Definition) -> SQL.Columns.Stored<Row, Key>,
+        of key: (Record.Definition) -> SQL.Columns.Stored<Record, Key>,
+        maximum bound: Cardinal? = nil
+    ) where Child == SQL.Own<Row, Row> {
+        self.init(SQL.Own(\.self), in: rows, by: foreign, of: key, maximum: bound)
+    }
+}
+
 extension SQL.Related: SQL.Loading {
     public func values(
         of records: [Record],

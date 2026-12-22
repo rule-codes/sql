@@ -20,7 +20,7 @@ import Testing
         SQL.Loaded(
             Finding.init(rule:sites:),
             SQL.Own(\Finding.Record.rule),
-            SQL.Related(SQL.Own(\Site.Record.self), by: { $0.finding }, of: { (row: Finding.Record.Definition) in row.id })
+            SQL.Related(Site.Record.all.select(), by: { $0.finding }, of: { (row: Finding.Record.Definition) in row.id })
         )
     }
 
