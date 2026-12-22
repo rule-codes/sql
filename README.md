@@ -183,6 +183,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `SQL.Search.Query.Group` (struct)
 - `SQL.Search.Snippet` (struct)
 - `SQL.Search.Snippet.Run` (struct)
+- `SQL.Sectioning` (struct)
+- `SQL.Sectioning.Builder` (enum)
 - `SQL.Seed` (struct)
 - `SQL.Seeds` (struct)
 - `SQL.Seeds.Builder` (enum)
