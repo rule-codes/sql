@@ -197,6 +197,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `SQL.Statement` (protocol)
 - `SQL.Table` (protocol)
 - `SQL.Table.Columns` (typealias)
+- `SQL.Tally` (class)
+- `SQL.Tally.Sum` (struct)
 - `SQL.Transaction` (protocol)
 - `SQL.Update` (struct)
 - `SQL.Update.QueryValue` (typealias)
