@@ -161,6 +161,7 @@ let package = Package(
                 .target(name: "SQL"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "SQL Macros"),
+                .target(name: "SQL Revision"),
                 .target(name: "SQL Test Support"),
                 .target(name: "SQL Test"),
                 .product(name: "Optic", package: "optic"),
