@@ -369,14 +369,8 @@ extension TableMacro: ExtensionMacro {
                     )
                 }
 
-                let defaultValue =
-                    binding.initializer?.value.rewritten(selfRewriter)
-                    ?? (columnQueryValueType?.isOptionalType == true
-                        ? ExprSyntax(NilLiteralExprSyntax()) : nil)
                 let tableColumnType = isGenerated ? "SQL.Columns.Generated" : "_TableColumn"
                 let tableColumnInitializer = isGenerated ? "" : ".for"
-                let defaultParameter =
-                    defaultValue.map { ", default: \($0.trimmedDescription)" } ?? ""
                 func appendColumnProperty(primaryKey: Bool = false) {
                     columnsProperties.append(
                         """
@@ -388,7 +382,6 @@ extension TableMacro: ExtensionMacro {
                         >\(raw: tableColumnInitializer)(\
                         \(columnName), \
                         keyPath: \\QueryValue.\(identifier)\
-                        \(raw: defaultParameter)\
                         )
                         """
                     )
@@ -588,9 +581,6 @@ extension TableMacro: ExtensionMacro {
                     }
                 }
 
-                let defaultValue = parameter.defaultValue?.value.rewritten(selfRewriter)
-                let defaultParameter =
-                    defaultValue.map { ", default: \($0.trimmedDescription)" } ?? ""
                 func appendColumnProperty(primaryKey: Bool = false) {
                     columnsProperties.append(
                         """
@@ -602,7 +592,6 @@ extension TableMacro: ExtensionMacro {
                         >.for(\
                         \(columnName), \
                         keyPath: \\QueryValue._$\(raw: identifier.text.trimmingBackticks())\
-                        \(raw: defaultParameter)\
                         )
                         """
                     )
@@ -936,8 +925,6 @@ extension TableMacro: MemberMacro {
                         ? ExprSyntax(NilLiteralExprSyntax()) : nil)
                 let tableColumnType = isGenerated ? "SQL.Columns.Generated" : "_TableColumn"
                 let tableColumnInitializer = isGenerated ? "" : ".for"
-                let defaultParameter =
-                    defaultValue.map { ", default: \($0.trimmedDescription)" } ?? ""
                 func appendColumnProperty(primaryKey: Bool = false) {
                     columnsProperties.append(
                         """
@@ -949,7 +936,6 @@ extension TableMacro: MemberMacro {
                         >\(raw: tableColumnInitializer)(\
                         \(columnName), \
                         keyPath: \\QueryValue.\(identifier)\
-                        \(raw: defaultParameter)\
                         )
                         """
                     )
@@ -1278,8 +1264,6 @@ extension TableMacro: MemberMacro {
                 selectedColumns.append((identifier, columnQueryValueType))
 
                 let defaultValue = parameter.defaultValue?.value.rewritten(selfRewriter)
-                let defaultParameter =
-                    defaultValue.map { ", default: \($0.trimmedDescription)" } ?? ""
                 func appendColumnProperty(primaryKey: Bool = false) {
                     columnsProperties.append(
                         """
@@ -1291,7 +1275,6 @@ extension TableMacro: MemberMacro {
                         >.for(\
                         \(columnName), \
                         keyPath: \\QueryValue._$\(raw: identifier.text.trimmingBackticks())\
-                        \(raw: defaultParameter)\
                         )
                         """
                     )

@@ -12,6 +12,6 @@ extension SQL {
 
 extension SQL.Seeds {
     public func makeIterator() -> Iterator {
-        Iterator(seeds: seeds[...])
+        Iterator(seeds: ArraySlice(seeds))
     }
 }

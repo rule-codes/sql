@@ -69,4 +69,27 @@ private func sql(_ statement: some SQL.Statement) throws -> String {
         let rendered = try sql(statement)
         #expect(rendered.hasPrefix(#"SELECT "post"."title", "post"."url", "post"."width""#))
     }
+
+    @Test func `a case is written from what an update reads of it`() throws {
+        let payload = try sql(Post.update { $0.picture = $0.picture })
+        #expect(payload == #"UPDATE "post"\#nSET "url" = "post"."url", "width" = "post"."width", "title" = NULL, "views" = NULL"#)
+        let column = try sql(Entry.update { $0.post.title = $0.post.title })
+        #expect(column == #"UPDATE "entry"\#nSET "title" = "entry"."title", "views" = NULL, "url" = NULL, "width" = NULL"#)
+        let group = try sql(Entry.update { $0.post.picture = $0.post.picture })
+        #expect(group == #"UPDATE "entry"\#nSET "url" = "entry"."url", "width" = "entry"."width", "title" = NULL, "views" = NULL"#)
+    }
+
+    @Test func `an update reads a case as a value that can be absent`() throws {
+        var read: [String] = []
+        _ = Post.update { row in
+            let title: any SQL.Query.Expression<String?> = row.title
+            read.append(title.fragment.debugDescription)
+            read.append(row.picture.fragment.debugDescription)
+        }
+        _ = Entry.update { row in
+            let title: any SQL.Query.Expression<String?> = row.post.title
+            read.append(title.fragment.debugDescription)
+        }
+        #expect(read == [#""post"."title""#, #""post"."url", "post"."width""#, #""entry"."title""#])
+    }
 }

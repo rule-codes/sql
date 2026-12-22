@@ -185,6 +185,18 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "SQL Foundation Integration Tests",
+            dependencies: [
+                .target(name: "SQL"),
+                .target(name: "SQL Foundation Integration"),
+                .target(name: "SQL Test Support"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "ISO 9075", package: "iso-9075"),
+                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .testTarget(
             name: "SQL Migrations Tests",
             dependencies: [
                 .target(name: "SQL"),

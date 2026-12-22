@@ -31,22 +31,6 @@ extension SQL {
             self.statement = statement.query
             hasUpsertParsingAmbiguity = statement._hasUpsertParsingAmbiguity
         }
-
-        @_disfavoredOverload
-        public init<S: SQL.Query.Select>(
-            @SQL.CTE.Builder _ ctes: () -> [SQL.CTE],
-            query statement: () -> S
-        )
-        where
-            S.QueryValue == (),
-            S.Joins == (),
-            Base == SQL.Select<S.From, S.From, ()>
-        {
-            self.ctes = ctes()
-            let statement = statement()
-            self.statement = statement.query
-            hasUpsertParsingAmbiguity = statement._hasUpsertParsingAmbiguity
-        }
     }
 }
 

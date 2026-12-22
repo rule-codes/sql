@@ -521,4 +521,23 @@ private func joins(_ fragment: ISO.`9075`.Fragment) throws(ISO.`9075`.Value.Fail
         let rendered = try sql(SQL.Select(1).where { $0 > 0 }.order { $0 })
         #expect(rendered == "SELECT $1\nWHERE (($2) > ($3))\nORDER BY 1")
     }
+
+    @Test func `a fourth table joins left, right and full by the columns of any table before it`() throws {
+        let tagged = Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { r, _, t in r.id.eq(t.reminderID) }
+        let left = tagged.join(left: Annotation.all) { _, _, t, a in a.id.eq(t.reminderID) }.join(left: Marker.all) { _, _, _, a, m in a.id.eq(m.reminderID) }
+        #expect(try joins(left.query).suffix(2) == [#"LEFT JOIN "annotation""#, #"LEFT JOIN "marker""#])
+        let right = tagged.join(right: Annotation.all) { _, _, t, a in a.id.eq(t.reminderID) }
+        #expect(try joins(right.query).suffix(1) == [#"RIGHT JOIN "annotation""#])
+        let full = tagged.join(full: Annotation.all) { _, _, t, a in a.id.eq(t.reminderID) }
+        #expect(try joins(full.query).suffix(1) == [#"FULL JOIN "annotation""#])
+    }
+
+    @Test func `a count joins a select of three tables in every way`() throws {
+        let three = Subtask.join(Tagging.all) { $0.reminderID.eq($1.reminderID) }.join(Annotation.all) { s, _, a in s.reminderID.eq(a.reminderID) }
+        let rest = [#"JOIN "tagging""#, #"JOIN "annotation""#]
+        #expect(try joins(Reminder.count().join(three) { r, s, t, a in r.id.eq(s.reminderID) && t.id.eq(a.id) }.query) == [#"JOIN "subtask""#] + rest)
+        #expect(try joins(Reminder.count().join(left: three) { r, s, t, a in r.id.eq(s.reminderID) && t.id.eq(a.id) }.query) == [#"LEFT JOIN "subtask""#] + rest)
+        #expect(try joins(Reminder.count().join(right: three) { r, s, t, a in r.id.eq(s.reminderID) && t.id.eq(a.id) }.query) == [#"RIGHT JOIN "subtask""#] + rest)
+        #expect(try joins(Reminder.count().join(full: three) { r, s, t, a in r.id.eq(s.reminderID) && t.id.eq(a.id) }.query) == [#"FULL JOIN "subtask""#] + rest)
+    }
 }

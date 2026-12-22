@@ -26,7 +26,7 @@ extension SQL.Search {
                     if !literal.isEmpty && !literals.contains(literal) { literals.append(literal) }
                     joins = false
                 } else {
-                    let word = Self.word(token[...])
+                    let word = Self.word(token)
                     if word.isEmpty { continue }
                     if word.lowercased() == "or" {
                         joins = !groups.isEmpty

@@ -19,8 +19,6 @@ extension SQL.Columns.Case {
 
     public var name: String { base.name }
 
-    public var defaultValue: Payload.QueryOutput?? { base.defaultValue }
-
     public var keyPath: KeyPath<Root, Payload.QueryOutput?> { base.keyPath }
 
     public var fragment: ISO.`9075`.Fragment { base.fragment }
@@ -132,7 +130,7 @@ extension SQL.Updates {
     public subscript<Payload>(
         dynamicMember keyPath: KeyPath<Base.Definition, SQL.Columns.Variant<Base, Payload>>
     ) -> any SQL.Query.Expression<Payload> {
-        get { SQL.Expression(Base.columns[keyPath: keyPath].fragment) }
+        get { _CasePayload<Payload>(_allFragments: Base.columns[keyPath: keyPath]._columns.map(\.fragment)) }
         set {
             let group = Base.columns[keyPath: keyPath]
             let writableNames = Set(group._writableColumns.map(\.name))
@@ -147,6 +145,11 @@ extension SQL.Updates {
     }
 
     @_disfavoredOverload
+    @available(
+        *,
+        unavailable,
+        message: "Assign the entire case, instead: '$0.enum = .case(value)'"
+    )
     public subscript<Payload>(
         dynamicMember keyPath: KeyPath<Base.Definition, SQL.Columns.Variant<Base, Payload>>
     ) -> _CaseGroupUpdate<Payload> {
@@ -202,7 +205,7 @@ extension SQL.Updates.Group {
             Values.Definition, SQL.Columns.Variant<Values.QueryOutput, Member>
         >
     ) -> any SQL.Query.Expression<Member> {
-        get { SQL.Expression(group[dynamicMember: keyPath].fragment) }
+        get { _CasePayload<Member>(_allFragments: group[dynamicMember: keyPath]._columns.map(\.fragment)) }
         set {
             let caseGroup = group[dynamicMember: keyPath]
             let writableNames = Set(caseGroup._writableColumns.map(\.name))
@@ -218,6 +221,11 @@ extension SQL.Updates.Group {
     }
 
     @_disfavoredOverload
+    @available(
+        *,
+        unavailable,
+        message: "Assign the entire case, instead: '$0.enum = .case(value)'"
+    )
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<
             Values.Definition, SQL.Columns.Variant<Values.QueryOutput, Member>

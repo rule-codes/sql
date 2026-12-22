@@ -81,4 +81,17 @@ private func read<T: SQL.Query.Decodable>(_ type: T.Type, _ value: ISO.`9075`.Va
         #expect(try read(Code.self, .text("7")).number == 7)
         #expect(throws: SQL.Query.Decoding.Error.self) { try read(Code.self, .text("seven")) }
     }
+
+    @Test func `a column of a raw value is stored as the raw value`() throws {
+        typealias Raw = Colour.RawRepresentation
+        #expect(Raw(output: .red).parameter == .text("red"))
+        #expect(try read(Raw.self, .text("red")).output == .red)
+        #expect(throws: SQL.Query.Decoding.Error.self) { try read(Raw.self, .text("blue")) }
+    }
+
+    @Test func `a value without a JSON form of its own is written to and read from JSON as it is`() throws {
+        #expect(try Numbered().render(String._queryFragment(jsonDecoding: "x")).sql == "x")
+        #expect(try Numbered().render(String?._queryFragment(jsonDecoding: "x")).sql == "x")
+        #expect(try Numbered().render(Bool?._queryFragment(jsonEncoding: "x")).sql == Numbered().render(Bool._queryFragment(jsonEncoding: "x")).sql)
+    }
 }

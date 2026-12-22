@@ -18,7 +18,7 @@ extension ISO.`9075`.Fragment.StringInterpolation {
 
     @available(
         *,
-        deprecated,
+        unavailable,
         message: "Interpolating a string binds it as a value. Use '\\(bind:)' to bind it, or '\\(raw:)' to append raw SQL."
     )
     public mutating func appendInterpolation(_ string: String) {

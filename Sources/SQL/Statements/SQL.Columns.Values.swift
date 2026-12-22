@@ -36,7 +36,7 @@ extension SQL.Columns.Values {
     public subscript<Member>(
         dynamicMember keyPath: KeyPath<Value, Member>
     ) -> SQL.Expression<Member> {
-        column(at: (elements ?? []).columnIndex(of: keyPath), as: Member.self)
+        column(at: elements?.columnIndex(of: keyPath), as: Member.self)
     }
 
     private func column<Member>(at position: Ordinal?, as _: Member.Type) -> SQL.Expression<Member> {

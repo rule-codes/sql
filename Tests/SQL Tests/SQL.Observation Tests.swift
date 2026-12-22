@@ -1,0 +1,59 @@
+import Cardinal
+import SQL
+import Synchronization
+import Testing
+
+private final class Log: Sendable {
+    // SAFETY: an observer is synchronous, so no actor can own what it writes.
+    private let state = Mutex<[SQL.Observation]>([])
+
+    var seen: [SQL.Observation] { state.withLock { $0 } }
+
+    func add(_ observation: SQL.Observation) { state.withLock { $0.append(observation) } }
+}
+
+private struct Broken: Swift.Error, CustomStringConvertible {
+    var description: String { "broken" }
+}
+
+@Suite struct `SQL.Observation Tests` {
+    @Test func `an observer sees each statement with its rows, until it is cancelled`() {
+        let observers = SQL.Observation.Observers()
+        let log = Log()
+        #expect(observers.isEmpty)
+        let subscription = observers.observe { log.add($0) }
+        #expect(!observers.isEmpty)
+        let value = observers.measure("SELECT 1", { [1, 2] }, rows: { Cardinal(UInt($0.count)) })
+        #expect(value == [1, 2])
+        #expect(log.seen.map(\.statement) == ["SELECT 1"])
+        #expect(log.seen.map(\.rows) == [2])
+        #expect(log.seen.map(\.failure) == [nil])
+        subscription.cancel()
+        subscription.cancel()
+        #expect(observers.isEmpty)
+        #expect(observers.measure("SELECT 2", { 3 }, rows: { _ in 1 }) == 3)
+        #expect(log.seen.count == 1)
+    }
+
+    @Test func `a statement that fails is seen with its failure, and the error is thrown on`() {
+        let observers = SQL.Observation.Observers()
+        let log = Log()
+        let subscription = observers.observe { log.add($0) }
+        #expect(throws: Broken.self) {
+            try observers.measure("SELECT", { () throws(Broken) -> Int in throw Broken() }, rows: { _ in 1 })
+        }
+        #expect(log.seen.map(\.failure) == ["broken"])
+        #expect(log.seen.map(\.rows) == [0])
+        subscription.cancel()
+    }
+
+    @Test func `a subscription that is let go stops its observer`() {
+        let observers = SQL.Observation.Observers()
+        do {
+            let subscription = observers.observe { _ in }
+            #expect(!observers.isEmpty)
+            _ = consume subscription
+        }
+        #expect(observers.isEmpty)
+    }
+}

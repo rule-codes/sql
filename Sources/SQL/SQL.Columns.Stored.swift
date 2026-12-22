@@ -15,30 +15,23 @@ extension SQL.Columns {
         public let name: String
 
         @usableFromInline
-        let _defaultValue: () -> Value.QueryOutput?
-
-        @usableFromInline
         let _keyPath: () -> KeyPath<Root, Value.QueryOutput>
 
         @inlinable
         public init(
             _ name: String,
-            keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
-            default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
+            keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>
         ) {
             self.name = name
-            self._defaultValue = defaultValue
             self._keyPath = keyPath
         }
 
         @inlinable
         public init(
             _ name: String,
-            keyPath: @autoclosure @escaping () -> KeyPath<Root, Value>,
-            default defaultValue: @autoclosure @escaping () -> Value? = nil
+            keyPath: @autoclosure @escaping () -> KeyPath<Root, Value>
         ) where Value == Value.QueryOutput {
             self.name = name
-            self._defaultValue = defaultValue
             self._keyPath = keyPath
         }
     }
@@ -46,8 +39,6 @@ extension SQL.Columns {
 
 extension SQL.Columns.Stored {
     public typealias QueryValue = Value
-
-    public var defaultValue: Value.QueryOutput? { _defaultValue() }
 
     public var keyPath: KeyPath<Root, Value.QueryOutput> { _keyPath() }
 
@@ -67,57 +58,50 @@ extension _TableColumn {
     @inlinable
     public static func `for`(
         _ name: String,
-        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
-        default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
+        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>
     ) -> SQL.Columns.Stored<Root, Value>
     where Value: SQL.Query.Bindable {
-        SQL.Columns.Stored(name, keyPath: keyPath(), default: defaultValue())
+        SQL.Columns.Stored(name, keyPath: keyPath())
     }
 
     @inlinable
     public static func `for`(
         _ name: String,
-        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value>,
-        default defaultValue: @autoclosure @escaping () -> Value? = nil
+        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value>
     ) -> SQL.Columns.Stored<Root, Value>
     where Value: SQL.Query.Bindable, Value == Value.QueryOutput {
-        SQL.Columns.Stored(name, keyPath: keyPath(), default: defaultValue())
+        SQL.Columns.Stored(name, keyPath: keyPath())
     }
 
     @_disfavoredOverload
     public static func `for`(
         _ name: String,
-        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
-        default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
+        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>
     ) -> SQL.Columns.Group<Root, Value>
     where Value: SQL.Table, Value.QueryOutput: SQL.Table {
-        SQL.Columns.Group(name, keyPath: keyPath(), default: defaultValue())
+        SQL.Columns.Group(name, keyPath: keyPath())
     }
 
     @_disfavoredOverload
     public static func `for`(
         _ name: String,
-        keyPath: KeyPath<Root, Value>,
-        default defaultValue: Value? = nil
+        keyPath: KeyPath<Root, Value>
     ) -> SQL.Columns.Group<Root, Value>
     where Value: SQL.Table, Value == Value.QueryOutput {
-        SQL.Columns.Group(name, keyPath: keyPath, default: defaultValue)
+        SQL.Columns.Group(name, keyPath: keyPath)
     }
 
     public static func `for`<Wrapped>(
         _ name: String,
-        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>,
-        default defaultValue: @autoclosure @escaping () -> Value.QueryOutput? = nil
+        keyPath: @autoclosure @escaping () -> KeyPath<Root, Value.QueryOutput>
     ) -> SQL.Columns.Nullable<Root, Wrapped>
     where Value == Wrapped?, Wrapped: SQL.Table, Wrapped.QueryOutput: SQL.Table {
-        SQL.Columns.Nullable(base: SQL.Columns.Group(name, keyPath: keyPath(), default: defaultValue()))
+        SQL.Columns.Nullable(base: SQL.Columns.Group(name, keyPath: keyPath()))
     }
 }
 
 extension SQL.Columns.Generated {
     public typealias QueryValue = Value
-
-    public var defaultValue: Value.QueryOutput? { _defaultValue() }
 
     public var keyPath: KeyPath<Root, Value.QueryOutput> { _keyPath() }
 

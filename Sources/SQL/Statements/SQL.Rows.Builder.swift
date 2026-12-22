@@ -62,17 +62,6 @@ extension SQL.Rows {
             buildExpression([expression])
         }
 
-        @_disfavoredOverload
-        public static func buildExpression<V: SQL.Query.Expression>(
-            _ expression: V
-        ) -> SQL.Rows<Value>
-        where
-            Value == V.QueryValue,
-            V.QueryValue: SQL.Query.Representable & SQL.Query.Bindable
-        {
-            buildExpression([expression])
-        }
-
         public static func buildExpression(
             _ expression: Value.QueryOutput
         ) -> SQL.Rows<Value>
@@ -139,10 +128,6 @@ extension SQL.Rows {
                 rows.append(component)
             }
             return rows
-        }
-
-        public static func buildBlock(_ components: SQL.Rows<Value>) -> SQL.Rows<Value> {
-            components
         }
 
         public static func buildEither(first component: SQL.Rows<Value>) -> SQL.Rows<Value> {

@@ -40,11 +40,11 @@ extension Rows {
             let values = mirror.displayStyle == .tuple ? mirror.children.map(\.value) : [row]
             return values.map { cell($0).split(separator: "\n", omittingEmptySubsequences: false).map(Swift.String.init) }
         }
-        let width = cellRows.map(\.count).max() ?? 0
+        let width = cellRows.reduce(0) { max($0, $1.count) }
         var spans = [Int](repeating: 0, count: width)
         for row in cellRows {
             for (index, lines) in row.enumerated() {
-                spans[index] = max(spans[index], lines.map(\.count).max() ?? 0)
+                spans[index] = lines.reduce(spans[index]) { max($0, $1.count) }
             }
         }
         let isMultiline = cellRows.contains { row in row.contains { $0.count > 1 } }
@@ -52,7 +52,7 @@ extension Rows {
             left + spans.map { Swift.String(repeating: "─", count: $0) }.joined(separator: middle) + right
         }
         let rendered = cellRows.map { row in
-            (0..<(row.map(\.count).max() ?? 0)).map { offset in
+            (0..<row.reduce(0) { max($0, $1.count) }).map { offset in
                 "│ "
                     + zip(row, spans).map { lines, span in
                         let text = offset < lines.count ? lines[offset] : ""
@@ -79,9 +79,9 @@ extension Rows {
             guard !(value is any CustomStringConvertible), !(value is any CustomDebugStringConvertible),
                 !(value is any SQL.Query.Bindable), !mirror.children.isEmpty
             else { return inline(value) }
-            let fields = mirror.children.map { child in
-                "  \(child.label ?? "_"): "
-                    + inline(child.value).split(separator: "\n", omittingEmptySubsequences: false)
+            let fields = zip(mirror.children.lazy.compactMap(\.label), mirror.children.lazy.map(\.value)).map { label, value in
+                "  \(label): "
+                    + inline(value).split(separator: "\n", omittingEmptySubsequences: false)
                     .joined(separator: "\n  ")
             }
             return "\(type(of: value))(\n" + fields.joined(separator: ",\n") + "\n)"

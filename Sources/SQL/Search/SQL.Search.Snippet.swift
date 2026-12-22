@@ -53,7 +53,7 @@ extension SQL.Search.Snippet {
         runs.reserveCapacity(first.runs.count)
         var offset = 0
         for run in first.runs {
-            var rest = run.text.utf8[...]
+            var rest = Substring(run.text).utf8
             while !rest.isEmpty {
                 var highlighted = false
                 var length = rest.count

@@ -52,6 +52,32 @@ extension `Rows Strategy Tests` {
             }
         }
 
+        @Test func `draws an optional property that has a value as the value`() async {
+            await snapshot(as: .rows { _ in [Row(id: 1, title: "One", note: "x")] }) {
+                Row.all
+            } matches: {
+                """
+                ┌─────────────────┐
+                │ Row(            │
+                │   id: 1,        │
+                │   title: "One", │
+                │   note: "x"     │
+                │ )               │
+                └─────────────────┘
+                """
+            }
+        }
+
+        @Test func `writes an expression as its SQL`() async {
+            await snapshot(as: .sql) {
+                Row.columns.id + 1
+            } matches: {
+                """
+                ("row"."id") + (1)
+                """
+            }
+        }
+
         @Test func `draws a bindable value without a description as the literal it binds as`() async {
             await snapshot(as: .rows { _ in [(1, Time.Instant(secondsSinceUnixEpoch: 42))] }) {
                 Row.all

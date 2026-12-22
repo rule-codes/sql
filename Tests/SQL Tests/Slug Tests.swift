@@ -1,6 +1,7 @@
 #if Slug
     import Byte
     import IETF_RFC_4122
+    import ISO_9075
     import Slug
     import SQL
     import Testing
@@ -21,6 +22,13 @@
                 mutating func decode(_ columnType: Bool.Type) throws(SQL.Query.Decoding.Error) -> Bool? { throw .typeMismatch(expected: "text") }
                 mutating func decode(_ columnType: Time.Instant.Type) throws(SQL.Query.Decoding.Error) -> Time.Instant? { throw .typeMismatch(expected: "text") }
                 mutating func decode(_ columnType: IETF.RFC.`4122`.UUID.Type) throws(SQL.Query.Decoding.Error) -> IETF.RFC.`4122`.UUID? { throw .typeMismatch(expected: "text") }
+            }
+
+            @Test func `a decoder that knows only text gives a value as text`() throws {
+                var column = Column(text: "a")
+                #expect(try column.decode(ISO.`9075`.Value.self) == .text("a"))
+                var absent = Column(text: nil)
+                #expect(try absent.decode(ISO.`9075`.Value.self) == nil)
             }
 
             @Test func `it binds as the slug's text`() throws {

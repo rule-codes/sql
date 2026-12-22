@@ -99,4 +99,19 @@ private func sql(_ statement: some SQL.Statement) throws -> String {
         let rendered = try sql(Reminder.select { $0.count() })
         #expect(rendered == "SELECT count(\"reminder\".\"id\")\nFROM \"reminder\"")
     }
+
+    @Test func `finding primary keys on a select, an update and a delete of the draft`() throws {
+        let one = "WHERE ((\"reminder\".\"id\") IN (($1)))"
+        let two = "WHERE ((\"reminder\".\"id\") IN (($1), ($2)))"
+        #expect(try sql(Reminder.Draft.select(\.title).find(1)).hasSuffix(one))
+        #expect(try sql(Reminder.Draft.select(\.title).find([1, 2])).hasSuffix(two))
+        #expect(try sql(Reminder.Draft.delete().find(1)).hasSuffix(one))
+        #expect(try sql(Reminder.Draft.delete().find([1, 2])).hasSuffix(two))
+        #expect(try sql(Reminder.Draft.update { $0.isCompleted = true }.find(1)).hasSuffix("IN (($2)))"))
+        #expect(try sql(Reminder.Draft.update { $0.isCompleted = true }.find([1, 2])).hasSuffix("IN (($2), ($3)))"))
+    }
+
+    @Test func `a row gives its primary key`() {
+        #expect(Reminder(id: 4, title: "a").primaryKey == 4)
+    }
 }

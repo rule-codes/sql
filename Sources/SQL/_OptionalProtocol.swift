@@ -4,16 +4,9 @@ public import ISO_9075
 
 public protocol _OptionalProtocol<Wrapped> {
     associatedtype Wrapped
-    var _wrapped: Wrapped? { get }
-    static var _none: Self { get }
-    static func _some(_ wrapped: Wrapped) -> Self
 }
 
-extension Optional: _OptionalProtocol {
-    public var _wrapped: Wrapped? { self }
-    public static var _none: Self { .none }
-    public static func _some(_ wrapped: Wrapped) -> Self { .some(wrapped) }
-}
+extension Optional: _OptionalProtocol {}
 
 extension Optional: _OptionalPromotable {
     public typealias _Optionalized = Self
@@ -136,10 +129,6 @@ extension Optional.Definition.Primary {
 
     public var _names: [String] {
         Wrapped.columns.primaryKey._names
-    }
-
-    public var defaultValue: Wrapped.PrimaryKey.QueryOutput?? {
-        Wrapped.columns.primaryKey.defaultValue
     }
 
     public var keyPath: KeyPath<Wrapped?, Wrapped.PrimaryKey.QueryOutput?> {

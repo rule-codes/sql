@@ -15,6 +15,12 @@ private struct SeedLink: Equatable {
     var to: Int
 }
 
+@Table("seed_stamps")
+struct Stamping {
+    @Column(lazyInitializable: true) let at: Int
+    var label: String
+}
+
 private func inserts(_ seeds: SQL.Seeds) throws -> [String] {
     try seeds.map { try Numbered().render($0.query).sql }
 }
@@ -79,5 +85,19 @@ private func inserts(_ seeds: SQL.Seeds) throws -> [String] {
                     ? [notes + "($1, $2), ($3, $4)", links + "($1, $2), ($3, $4), ($5, $6)"]
                     : [notes + "($1, $2), ($3, $4), ($5, $6)", links + "($1, $2)"])
         )
+    }
+
+    @Test func `drafts of a table without a key are written as they are`() throws {
+        let rendered = try inserts(
+            SQL.Seeds {
+                Stamping.Draft(label: "a")
+                [Stamping.Draft(label: "b")]
+            }
+        )
+        #expect(rendered == ["INSERT INTO \"seed_stamps\"\n(\"at\", \"label\")\nVALUES\n(NULL, $1), (NULL, $2)"])
+        let one = try Numbered().render(Stamping.insert { Stamping.Draft(label: "a") }.query).sql
+        #expect(one.hasSuffix("(NULL, $1)"))
+        let two = try Numbered().render(Stamping.insert { [Stamping.Draft(label: "a"), Stamping.Draft(label: "b")] }.query).sql
+        #expect(two.hasSuffix("(NULL, $1), (NULL, $2)"))
     }
 }

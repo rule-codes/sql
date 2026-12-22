@@ -21,8 +21,6 @@ extension SQL.Columns.Nullable {
 
     public var _names: [String] { base._names }
 
-    public var defaultValue: Values.QueryOutput?? { base.defaultValue }
-
     public var keyPath: KeyPath<Root, Values.QueryOutput?> { base.keyPath }
 
     public var fragment: ISO.`9075`.Fragment { base.fragment }

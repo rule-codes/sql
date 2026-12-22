@@ -12,7 +12,7 @@ extension SQL.Query.Select where QueryValue == (), Joins == () {
         )
         var inner = select()
         inner.clauses.columns =
-            ($_isSelecting.withValue(true) { From._fromTable.map { [$0.columns] } ?? [] })
+            $_isSelecting.withValue(true) { [From._fromTable?.columns].compactMap(\.self) }
             + ["\(SQL.Window.rowNumber().over { _ in window }) AS \(quote: rank)"]
         let name = From.primary.correlation ?? From.primary.name
         var outer = SQL.SelectOf<From>(clauses: _SelectClauses())

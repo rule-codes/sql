@@ -280,20 +280,6 @@ extension SQL.Query.Expression where QueryValue: Numeric {
     }
 }
 
-@_documentation(visibility: private)
-public prefix func - <QueryValue: Numeric>(
-    expression: some SQL.Query.Expression<QueryValue>
-) -> some SQL.Query.Expression<QueryValue> {
-    SQL.Expression<QueryValue>(UnaryOperator(operator: "-", base: expression, separator: ""))
-}
-
-@_documentation(visibility: private)
-public prefix func + <QueryValue: Numeric>(
-    expression: some SQL.Query.Expression<QueryValue>
-) -> some SQL.Query.Expression<QueryValue> {
-    SQL.Expression<QueryValue>(UnaryOperator(operator: "+", base: expression, separator: ""))
-}
-
 extension SQL.Expression where QueryValue: Numeric {
     public static func += (lhs: inout Self, rhs: some SQL.Query.Expression<QueryValue>) {
         lhs = Self(lhs + rhs)
@@ -355,13 +341,6 @@ extension SQL.Query.Expression where QueryValue: BinaryInteger {
     public static prefix func ~ (expression: Self) -> some SQL.Query.Expression<QueryValue> {
         UnaryOperator(operator: "~", base: expression, separator: "")
     }
-}
-
-@_documentation(visibility: private)
-public prefix func ~ <QueryValue: BinaryInteger>(
-    expression: some SQL.Query.Expression<QueryValue>
-) -> some SQL.Query.Expression<QueryValue> {
-    SQL.Expression<QueryValue>(UnaryOperator(operator: "~", base: expression, separator: ""))
 }
 
 extension SQL.Expression where QueryValue: BinaryInteger {

@@ -68,7 +68,7 @@ extension SQL.Query.Decoder where Self: ~Escapable {
         _ column: Column
     ) throws(SQL.Query.Decoding.Error) -> Value.QueryOutput?
     where Column.Value == Value? {
-        // swiftlint:disable:next redundant_nil_coalescing
-        try decode(column) ?? nil
+        let value: Column.Value.QueryOutput? = try decode(column)
+        return value.flatMap { $0 }
     }
 }

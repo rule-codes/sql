@@ -20,7 +20,7 @@ extension SQL.Seeds {
         }
 
         public static func buildExpression<T: SQL.Draft>(_ expression: T) -> [SQL.Seed] {
-            [SQL.Seed(draft: expression)]
+            [SQL.Seed(draft: expression, primaryKeys: [])]
         }
 
         public static func buildExpression<T: SQL.Table>(_ expression: [T]) -> [SQL.Seed] {
@@ -28,7 +28,7 @@ extension SQL.Seeds {
         }
 
         public static func buildExpression<T: SQL.Draft>(_ expression: [T]) -> [SQL.Seed] {
-            expression.map { SQL.Seed(draft: $0) }
+            expression.map { SQL.Seed(draft: $0, primaryKeys: []) }
         }
 
         public static func buildExpression<T: SQL.Draft>(_ expression: T) -> [SQL.Seed]

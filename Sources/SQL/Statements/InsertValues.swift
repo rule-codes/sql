@@ -2,7 +2,6 @@ public import ISO_9075
 
 extension SQL.Table {
     public static func insert(
-        _ columns: (Definition) -> Definition = { $0 },
         @SQL.Rows<Self>.Builder values: () -> SQL.Rows<Self>,
         onConflictDoUpdate updates: ((inout SQL.Updates<Self>, SQL.Aliased<Self, _ExcludedName>.Definition) -> Void)?,
         @SQL.Query.Builder<Bool>
@@ -19,14 +18,12 @@ extension SQL.Table {
     }
 
     public static func insert(
-        _ columns: (Definition) -> Definition = { $0 },
         @SQL.Rows<Self>.Builder values: () -> SQL.Rows<Self>,
         onConflictDoUpdate updates: ((inout SQL.Updates<Self>) -> Void)? = nil,
         @SQL.Query.Builder<Bool>
         where updateFilter: (Definition) -> [ISO.`9075`.Fragment] = { _ in [] }
     ) -> SQL.InsertOf<Self> {
         insert(
-            columns,
             values: values,
             onConflictDoUpdate: updates.map { updates in { row, _ in updates(&row) } },
             where: { columns, _ in return updateFilter(columns) }
@@ -34,7 +31,6 @@ extension SQL.Table {
     }
 
     public static func insert<T1: _TableColumnExpression, each T2: _TableColumnExpression>(
-        _ columns: (Definition) -> Definition = { $0 },
         @SQL.Rows<Self>.Builder values: () -> SQL.Rows<Self>,
         existing conflictTargets: (Definition) -> (T1, repeat each T2),
         @SQL.Query.Builder<Bool>
@@ -56,7 +52,6 @@ extension SQL.Table {
     }
 
     public static func insert<T1: _TableColumnExpression, each T2: _TableColumnExpression>(
-        _ columns: (Definition) -> Definition = { $0 },
         @SQL.Rows<Self>.Builder values: () -> SQL.Rows<Self>,
         existing conflictTargets: (Definition) -> (T1, repeat each T2),
         @SQL.Query.Builder<Bool>
@@ -66,7 +61,6 @@ extension SQL.Table {
         where updateFilter: (Definition) -> [ISO.`9075`.Fragment] = { _ in [] }
     ) -> SQL.InsertOf<Self> {
         insert(
-            columns,
             values: values,
             existing: conflictTargets,
             where: targetFilter,
@@ -172,10 +166,10 @@ extension SQL.Table {
         values: () -> SQL.Rows<(repeat (each Value).Value)>,
         existing conflictTargets: (Definition) -> (repeat each ConflictTarget)?,
         @SQL.Query.Builder<Bool>
-        where targetFilter: (Definition) -> [ISO.`9075`.Fragment] = { _ in [] },
+        where targetFilter: (Definition) -> [ISO.`9075`.Fragment],
         doUpdate updates: ((inout SQL.Updates<Self>, SQL.Aliased<Self, _ExcludedName>.Definition) -> Void)?,
         @SQL.Query.Builder<Bool>
-        where updateFilter: (Definition, SQL.Aliased<Self, _ExcludedName>.Definition) -> [ISO.`9075`.Fragment] = { _, _ in [] }
+        where updateFilter: (Definition, SQL.Aliased<Self, _ExcludedName>.Definition) -> [ISO.`9075`.Fragment]
     ) -> SQL.InsertOf<Self> {
         var columnNames: [String] = []
         for column in repeat each columns(Self.columns) {
@@ -356,10 +350,10 @@ extension SQL.Table {
         select selection: () -> some SQL.Query.Partial<(repeat (each Value).Value)>,
         existing conflictTargets: (Definition) -> (repeat each ConflictTarget)?,
         @SQL.Query.Builder<Bool>
-        where targetFilter: (Definition) -> [ISO.`9075`.Fragment] = { _ in [] },
+        where targetFilter: (Definition) -> [ISO.`9075`.Fragment],
         doUpdate updates: ((inout SQL.Updates<Self>, SQL.Aliased<Self, _ExcludedName>.Definition) -> Void)?,
         @SQL.Query.Builder<Bool>
-        where updateFilter: (Definition, SQL.Aliased<Self, _ExcludedName>.Definition) -> [ISO.`9075`.Fragment] = { _, _ in [] }
+        where updateFilter: (Definition, SQL.Aliased<Self, _ExcludedName>.Definition) -> [ISO.`9075`.Fragment]
     ) -> SQL.InsertOf<Self> {
         var columnNames: [String] = []
         for column in repeat each columns(Self.columns) {
@@ -391,10 +385,10 @@ extension SQL.Table {
         values: InsertValues,
         existing conflictTargets: (Definition) -> (repeat each ConflictTarget)?,
         @SQL.Query.Builder<Bool>
-        where targetFilter: (Definition) -> [ISO.`9075`.Fragment] = { _ in [] },
+        where targetFilter: (Definition) -> [ISO.`9075`.Fragment],
         doUpdate updates: ((inout SQL.Updates<Self>, SQL.Aliased<Self, _ExcludedName>.Definition) -> Void)?,
         @SQL.Query.Builder<Bool>
-        where updateFilter: (Definition, SQL.Aliased<Self, _ExcludedName>.Definition) -> [ISO.`9075`.Fragment] = { _, _ in [] }
+        where updateFilter: (Definition, SQL.Aliased<Self, _ExcludedName>.Definition) -> [ISO.`9075`.Fragment]
     ) -> SQL.InsertOf<Self> {
         var conflictTargetColumnNames: [String] = []
         if let conflictTargets = conflictTargets(Self.columns) {

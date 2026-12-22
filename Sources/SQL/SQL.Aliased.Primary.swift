@@ -14,10 +14,6 @@ extension SQL.Aliased.Primary {
         Base.columns.primaryKey._names
     }
 
-    public var defaultValue: Base.PrimaryKey.QueryOutput? {
-        Base.columns.primaryKey.defaultValue
-    }
-
     public var keyPath: KeyPath<SQL.Aliased<Base, Name>, Base.PrimaryKey.QueryOutput> {
         \.[member: \Base.PrimaryKey.self, column: Base.columns.primaryKey.keyPath]
     }

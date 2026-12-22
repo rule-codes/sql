@@ -15,12 +15,6 @@ extension SQL.CTE {
             expression
         }
 
-        public static func buildBlock(
-            _ component: SQL.CTE
-        ) -> [SQL.CTE] {
-            [component]
-        }
-
         public static func buildPartialBlock(
             first: SQL.CTE
         ) -> [SQL.CTE] {

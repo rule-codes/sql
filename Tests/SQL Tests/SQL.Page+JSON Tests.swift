@@ -13,6 +13,11 @@
                 #expect(text == #"{"rows":["a","b"],"more":true}"#)
                 #expect(try SQL.Page<String>.deserialize(page.json) == page)
             }
+
+            @Test func `a page has the shape of an object of its two parts`() {
+                let shape = JSON.Object(JSON.Member("rows", JSON.Array(String.coder)), JSON.Member("more", JSON.Bool())).shape
+                #expect(SQL.Page<String>.coder.shape == shape)
+            }
         }
     }
 #endif

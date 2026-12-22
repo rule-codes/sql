@@ -60,4 +60,11 @@ extension Memo {
         let query = Memo.Record.where { $0.body.eq("a") && $0.value.eq("b") }.select { ($0.body, $0.value) }
         #expect("\(query.query)".contains("body"))
     }
+
+    @Test func `an unreadable value that is no column is named by its path`() {
+        let error = SQL.Unreadable(\Memo.Record.name.count, 3)
+        #expect(error.table == "notes")
+        #expect(error.column.contains("Record.name."))
+        #expect(error.stored == "3")
+    }
 }

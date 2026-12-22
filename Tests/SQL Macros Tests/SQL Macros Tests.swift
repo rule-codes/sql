@@ -166,10 +166,10 @@ extension `SQL Macros Tests` {
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_PrimaryKeyDefault public var primaryKey = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_ColumnDefinition public var listID = SQL::_TableColumn<QueryValue, Int>.for("listID", keyPath: \QueryValue.listID)
-                    @SQL_Macros::_ColumnDefinition public var title = SQL::_TableColumn<QueryValue, String>.for("title", keyPath: \QueryValue.title, default: "Untitled")
-                    @SQL_Macros::_ColumnDefinition public var notes = SQL::_TableColumn<QueryValue, String?>.for("notes", keyPath: \QueryValue.notes, default: nil)
-                    @SQL_Macros::_ColumnDefinition public var priority = SQL::_TableColumn<QueryValue, Optional<Int>>.for("priority", keyPath: \QueryValue.priority, default: nil)
-                    @SQL_Macros::_ColumnDefinition public var isCompleted = SQL::_TableColumn<QueryValue, Swift.Bool>.for("isCompleted", keyPath: \QueryValue.isCompleted, default: false)
+                    @SQL_Macros::_ColumnDefinition public var title = SQL::_TableColumn<QueryValue, String>.for("title", keyPath: \QueryValue.title)
+                    @SQL_Macros::_ColumnDefinition public var notes = SQL::_TableColumn<QueryValue, String?>.for("notes", keyPath: \QueryValue.notes)
+                    @SQL_Macros::_ColumnDefinition public var priority = SQL::_TableColumn<QueryValue, Optional<Int>>.for("priority", keyPath: \QueryValue.priority)
+                    @SQL_Macros::_ColumnDefinition public var isCompleted = SQL::_TableColumn<QueryValue, Swift.Bool>.for("isCompleted", keyPath: \QueryValue.isCompleted)
                     @_optimize(none)
                     public static var all: [SQL::SQL.Column<QueryValue>] {
                       var all: [SQL::SQL.Column<QueryValue>] = []
@@ -324,8 +324,8 @@ extension `SQL Macros Tests` {
                     typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_PrimaryKeyDefault var primaryKey = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
-                    @SQL_Macros::_ColumnDefinition var title = SQL::_TableColumn<QueryValue, Swift.String>.for("title", keyPath: \QueryValue.title, default: "")
-                    @SQL_Macros::_ColumnDefinition var notes = SQL::_TableColumn<QueryValue, String?>.for("notes", keyPath: \QueryValue.notes, default: nil)
+                    @SQL_Macros::_ColumnDefinition var title = SQL::_TableColumn<QueryValue, Swift.String>.for("title", keyPath: \QueryValue.title)
+                    @SQL_Macros::_ColumnDefinition var notes = SQL::_TableColumn<QueryValue, String?>.for("notes", keyPath: \QueryValue.notes)
                     @_optimize(none)
                     static var all: [SQL::SQL.Column<QueryValue>] {
                       var all: [SQL::SQL.Column<QueryValue>] = []
@@ -437,11 +437,11 @@ extension `SQL Macros Tests` {
                   package nonisolated struct Definition: SQL::SQL.Definition, SQL::SQL.Keyed.Definition {
                     package typealias QueryValue = Counter
                     package typealias PrimaryKey = Swift.Int
-                    @SQL_Macros::_ColumnDefinition package var id = SQL::_TableColumn<QueryValue, Swift.Int>.for("id", keyPath: \QueryValue.id, default: 1)
-                    @SQL_Macros::_PrimaryKeyDefault package var primaryKey = SQL::_TableColumn<QueryValue, Swift.Int>.for("id", keyPath: \QueryValue.id, default: 1)
-                    @SQL_Macros::_ColumnDefinition package var label = SQL::_TableColumn<QueryValue, Swift.String>.for("label", keyPath: \QueryValue.label, default: "count")
-                    @SQL_Macros::_ColumnDefinition package var ratio = SQL::_TableColumn<QueryValue, Swift.Double>.for("ratio", keyPath: \QueryValue.ratio, default: 0.5)
-                    @SQL_Macros::_ColumnDefinition package var isActive = SQL::_TableColumn<QueryValue, Swift.Bool>.for("isActive", keyPath: \QueryValue.isActive, default: true)
+                    @SQL_Macros::_ColumnDefinition package var id = SQL::_TableColumn<QueryValue, Swift.Int>.for("id", keyPath: \QueryValue.id)
+                    @SQL_Macros::_PrimaryKeyDefault package var primaryKey = SQL::_TableColumn<QueryValue, Swift.Int>.for("id", keyPath: \QueryValue.id)
+                    @SQL_Macros::_ColumnDefinition package var label = SQL::_TableColumn<QueryValue, Swift.String>.for("label", keyPath: \QueryValue.label)
+                    @SQL_Macros::_ColumnDefinition package var ratio = SQL::_TableColumn<QueryValue, Swift.Double>.for("ratio", keyPath: \QueryValue.ratio)
+                    @SQL_Macros::_ColumnDefinition package var isActive = SQL::_TableColumn<QueryValue, Swift.Bool>.for("isActive", keyPath: \QueryValue.isActive)
                     @_optimize(none)
                     package static var all: [SQL::SQL.Column<QueryValue>] {
                       var all: [SQL::SQL.Column<QueryValue>] = []
@@ -587,7 +587,7 @@ extension `SQL Macros Tests` {
                     public typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_PrimaryKeyDefault public var primaryKey = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
-                    @SQL_Macros::_ColumnDefinition public var title = SQL::_TableColumn<QueryValue, _>.for("title", keyPath: \QueryValue.title, default: String(repeating: "a", count: 2))
+                    @SQL_Macros::_ColumnDefinition public var title = SQL::_TableColumn<QueryValue, _>.for("title", keyPath: \QueryValue.title)
                     @_optimize(none)
                     public static var all: [SQL::SQL.Column<QueryValue>] {
                       var all: [SQL::SQL.Column<QueryValue>] = []
@@ -688,7 +688,7 @@ extension `SQL Macros Tests` {
                     public typealias PrimaryKey = Int
                     @SQL_Macros::_ColumnDefinition public var id = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
                     @SQL_Macros::_PrimaryKeyDefault public var primaryKey = SQL::_TableColumn<QueryValue, Int>.for("id", keyPath: \QueryValue.id)
-                    @SQL_Macros::_ColumnDefinition public var title = SQL::_TableColumn<QueryValue, Swift.String>.for("title", keyPath: \QueryValue.title, default: "")
+                    @SQL_Macros::_ColumnDefinition public var title = SQL::_TableColumn<QueryValue, Swift.String>.for("title", keyPath: \QueryValue.title)
                     @_optimize(none)
                     public static var all: [SQL::SQL.Column<QueryValue>] {
                       var all: [SQL::SQL.Column<QueryValue>] = []
@@ -879,8 +879,8 @@ extension `SQL Macros Tests` {
 
                       nonisolated struct Definition: SQL::SQL.Definition {
                         typealias QueryValue = Draft
-                        @SQL_Macros::_ColumnDefinition var id = SQL::_TableColumn<QueryValue, Int?>.for("id", keyPath: \QueryValue.id, default: nil)
-                        @SQL_Macros::_ColumnDefinition var date = SQL::_TableColumn<QueryValue, _>.for("date", keyPath: \QueryValue.date, default: Time.Instant(secondsSinceUnixEpoch: 42))
+                        @SQL_Macros::_ColumnDefinition var id = SQL::_TableColumn<QueryValue, Int?>.for("id", keyPath: \QueryValue.id)
+                        @SQL_Macros::_ColumnDefinition var date = SQL::_TableColumn<QueryValue, _>.for("date", keyPath: \QueryValue.date)
                         @_optimize(none)
                         static var all: [SQL::SQL.Column<QueryValue>] {
                           var all: [SQL::SQL.Column<QueryValue>] = []

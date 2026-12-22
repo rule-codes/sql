@@ -6,17 +6,13 @@ extension SQL.Columns {
     where Values.QueryOutput: SQL.Table {
         public let field: String
 
-        private let _defaultValue: () -> Values.QueryOutput?
-
         private let _keyPath: () -> KeyPath<Root, Values.QueryOutput>
 
         public init(
             _ name: String,
-            keyPath: @autoclosure @escaping () -> KeyPath<Root, Values.QueryOutput>,
-            default defaultValue: @autoclosure @escaping () -> Values.QueryOutput? = nil
+            keyPath: @autoclosure @escaping () -> KeyPath<Root, Values.QueryOutput>
         ) {
             self.field = name
-            self._defaultValue = defaultValue
             self._keyPath = keyPath
         }
     }
@@ -28,8 +24,6 @@ extension SQL.Columns.Group {
     public var _names: [String] { Values.Definition.all.map(\.name) }
 
     public typealias QueryValue = Values
-
-    public var defaultValue: Values.QueryOutput? { _defaultValue() }
 
     public var keyPath: KeyPath<Root, Values.QueryOutput> { _keyPath() }
 
@@ -43,8 +37,7 @@ extension SQL.Columns.Group {
         let column = Values.columns[keyPath: keyPath]
         return SQL.Columns.Stored<Root, Member>(
             column.name,
-            keyPath: self.keyPath.appending(path: column.keyPath),
-            default: column.defaultValue
+            keyPath: self.keyPath.appending(path: column.keyPath)
         )
     }
 
@@ -56,8 +49,7 @@ extension SQL.Columns.Group {
         let column = Values.columns[keyPath: keyPath]
         return SQL.Columns.Generated<Root, Member>(
             column.name,
-            keyPath: self.keyPath.appending(path: column.keyPath),
-            default: column.defaultValue
+            keyPath: self.keyPath.appending(path: column.keyPath)
         )
     }
 
@@ -67,8 +59,7 @@ extension SQL.Columns.Group {
         let column = Values.columns[keyPath: keyPath]
         return SQL.Columns.Group<Root, Member>(
             column.field,
-            keyPath: self.keyPath.appending(path: column.keyPath),
-            default: column.defaultValue
+            keyPath: self.keyPath.appending(path: column.keyPath)
         )
     }
 

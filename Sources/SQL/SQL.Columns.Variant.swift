@@ -21,8 +21,6 @@ extension SQL.Columns.Variant {
 
     public var _names: [String] { base._names }
 
-    public var defaultValue: Payload.QueryOutput?? { base.defaultValue }
-
     public var keyPath: KeyPath<Root, Payload.QueryOutput?> { base.keyPath }
 
     public var fragment: ISO.`9075`.Fragment { base.fragment }

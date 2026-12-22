@@ -20,7 +20,7 @@ extension SQL.Keyed.Table {
 extension SQL {
     public struct Delete<From: SQL.Table, Returning> {
         var isEmpty: Bool
-        var `where`: [ISO.`9075`.Fragment] = []
+        var `where`: [ISO.`9075`.Fragment]
         var returning: [ISO.`9075`.Fragment] = []
     }
 }
