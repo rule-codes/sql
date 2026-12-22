@@ -20,6 +20,6 @@ extension SQL {
 
 extension SQL.Migration where Connection: ~Copyable & ~Escapable {
     public func lock(_ text: String) -> String {
-        "\(name) \(NIST.FIPS.`180`.`4`.SHA256.digest([Byte](utf8: text)).hex)"
+        "\(name) \(NIST.FIPS.`180-4`.SHA256.digest([Byte](utf8: text)).hex)"
     }
 }
