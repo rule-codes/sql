@@ -45,7 +45,7 @@ extension MappedMacro: ExtensionMacro {
                   \(raw: access)static var fields: \(raw: record).Fields { \(raw: record).Fields() }
                   \(raw: access)static var body: SQL::SQL.Mapping<Self, \(raw: value)> {
                     let fields = Self.fields
-                    return SQL::SQL.Mapping(Self.init(\(raw: labels)), \(raw: value).init(\(raw: labels))) {
+                    return SQL::SQL.Mapping(Self.init(\(raw: labels)), value: \(raw: value).init(\(raw: labels))) {
                       \(raw: uses)
                     }
                   }
