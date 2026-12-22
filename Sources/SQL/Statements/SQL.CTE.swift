@@ -28,3 +28,6 @@ extension SQL.CTE {
         return select.contains("FROM \(name)") || select.contains("JOIN \(name)")
     }
 }
+
+extension SQL.CTE: Swift.Equatable {}
+extension SQL.CTE: Swift.Hashable {}

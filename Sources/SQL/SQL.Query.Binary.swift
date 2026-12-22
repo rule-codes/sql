@@ -23,3 +23,7 @@ extension SQL.Query.Binary {
         "(\(lhs)) \(`operator`) (\(rhs))"
     }
 }
+
+extension SQL.Query.Binary: Swift.Sendable where QueryValue: Swift.Sendable {}
+extension SQL.Query.Binary: Swift.Equatable where QueryValue: Swift.Equatable {}
+extension SQL.Query.Binary: Swift.Hashable where QueryValue: Swift.Hashable {}

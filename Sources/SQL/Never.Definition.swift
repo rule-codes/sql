@@ -32,3 +32,7 @@ extension Never.Selection {
 }
 
 extension Never: _Selection {}
+
+extension Never.Definition: Swift.Sendable {}
+extension Never.Definition: Swift.Equatable {}
+extension Never.Definition: Swift.Hashable {}

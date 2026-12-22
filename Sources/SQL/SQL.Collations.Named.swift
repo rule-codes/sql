@@ -13,3 +13,6 @@ extension SQL.Collations {
         }
     }
 }
+
+extension SQL.Collations.Named: Swift.Equatable {}
+extension SQL.Collations.Named: Swift.Hashable {}

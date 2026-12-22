@@ -31,3 +31,7 @@ extension SQL.Query.Coalesce where QueryValue: _OptionalProtocol {
         Self([lhs.fragment] + rhs.arguments)
     }
 }
+
+extension SQL.Query.Coalesce: Swift.Sendable where QueryValue: Swift.Sendable {}
+extension SQL.Query.Coalesce: Swift.Equatable where QueryValue: Swift.Equatable {}
+extension SQL.Query.Coalesce: Swift.Hashable where QueryValue: Swift.Hashable {}

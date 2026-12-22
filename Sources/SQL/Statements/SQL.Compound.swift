@@ -110,3 +110,7 @@ extension SQL.Compound.Operator {
     fileprivate static var union: Self { Self(fragment: "UNION") }
     fileprivate static var unionAll: Self { Self(fragment: "UNION ALL") }
 }
+
+extension SQL.Compound: Swift.Sendable where QueryValue: Swift.Sendable {}
+extension SQL.Compound: Swift.Equatable where QueryValue: Swift.Equatable {}
+extension SQL.Compound: Swift.Hashable where QueryValue: Swift.Hashable {}

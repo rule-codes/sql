@@ -111,3 +111,6 @@ extension SQL.Window.Specification {
         framed(SQL.Window.Frame(.groups, from: start, excluding: exclusion))
     }
 }
+
+extension SQL.Window.Specification: Swift.Equatable {}
+extension SQL.Window.Specification: Swift.Hashable {}

@@ -5,3 +5,5 @@ extension SQL.Columns {
         case virtual, stored
     }
 }
+
+extension SQL.Columns.Storage: Swift.Sendable {}

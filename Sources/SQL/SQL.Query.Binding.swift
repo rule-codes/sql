@@ -18,3 +18,7 @@ extension SQL.Query.Binding {
         base.fragment
     }
 }
+
+extension SQL.Query.Binding: Swift.Sendable where QueryValue: Swift.Sendable {}
+extension SQL.Query.Binding: Swift.Equatable where QueryValue: Swift.Equatable {}
+extension SQL.Query.Binding: Swift.Hashable where QueryValue: Swift.Hashable {}

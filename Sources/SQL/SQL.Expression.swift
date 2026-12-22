@@ -31,3 +31,6 @@ extension SQL.Expression {
 
     public var query: ISO.`9075`.Fragment { fragment }
 }
+
+extension SQL.Expression: Swift.Equatable where QueryValue: Swift.Equatable {}
+extension SQL.Expression: Swift.Hashable where QueryValue: Swift.Hashable {}
