@@ -30,14 +30,23 @@ extension MappedMacro: ExtensionMacro {
                 }
             }
         let labels = stored.map { "\($0.name):" }.joined()
-        let fields = stored.map { "Field(\\.\($0.name), \\.\($0.name)\($0.conversion.map { ", \($0)" } ?? ""))" }.joined(separator: "\n      ")
+        let record = type.trimmedDescription
+        let fields = stored.map { field in
+            "\(access)let \(field.name) = \(record).Field(\\.\(field.name), \\.\(field.name)\(field.conversion.map { ", \($0)" } ?? ""))"
+        }.joined(separator: "\n    ")
+        let uses = stored.map { "fields.\($0.name)" }.joined(separator: "\n      ")
         return [
             try ExtensionDeclSyntax(
                 """
                 extension \(type.trimmed)\(raw: protocols.isEmpty ? "" : ": SQL::SQL.Mapped") {
+                  \(raw: access)struct Fields {
+                    \(raw: fields)
+                  }
+                  \(raw: access)static var fields: \(raw: record).Fields { \(raw: record).Fields() }
                   \(raw: access)static var body: SQL::SQL.Mapping<Self, \(raw: value)> {
-                    SQL::SQL.Mapping(Self.init(\(raw: labels)), \(raw: value).init(\(raw: labels))) {
-                      \(raw: fields)
+                    let fields = Self.fields
+                    return SQL::SQL.Mapping(Self.init(\(raw: labels)), \(raw: value).init(\(raw: labels))) {
+                      \(raw: uses)
                     }
                   }
                 }

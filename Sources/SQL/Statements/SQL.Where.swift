@@ -358,3 +358,13 @@ extension SQL.Where: SQL.Query.Select {
         select().query
     }
 }
+
+extension SQL.Where {
+    public init<Input, each Property>(
+        every _: (repeat each Property) -> Input,
+        of _: Input,
+        _ rows: Self...
+    ) {
+        self = rows.reduce(Self(), +)
+    }
+}

@@ -14,6 +14,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "SQL Foundation Integration", package: "sql")`
 - `.product(name: "SQL Migrations", package: "sql")`
 - `.product(name: "SQL Revision", package: "sql")`
+- `.product(name: "SQL Interface", package: "sql")`
 - `.product(name: "SQL Test Support", package: "sql")`
 - `.product(name: "SQL Test", package: "sql")`
 
@@ -24,6 +25,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `SQL Foundation Integration` (library)
 - `SQL Migrations` (library)
 - `SQL Revision` (library)
+- `SQL Interface` (library)
 - `SQL Test Support` (library)
 - `SQL Test` (library)
 
@@ -38,6 +40,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO_4217`
 - `NIST_FIPS_180_4`
 - `JSON`
+- `Interface`
 - `Test`
 
 ## Platforms

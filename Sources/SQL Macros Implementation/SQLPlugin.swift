@@ -18,6 +18,7 @@ package struct SQLPlugin: CompilerPlugin {
             ConvertMacro.self,
             EphemeralMacro.self,
             MappedMacro.self,
+            MatchingMacro.self,
             PrimaryKeyDefaultMacro.self,
             SQLMacro.self,
             TableMacro.self,

@@ -980,14 +980,39 @@ extension `SQL Macros Tests` {
                     }
 
                     extension Record {
+                      struct Fields {
+                        let name = Record.Field(\.name, \.name, Name.lowercased)
+                        let text = Record.Field(\.text, \.text)
+                      }
+                      static var fields: Record.Fields {
+                        Record.Fields()
+                      }
                       static var body: SQL::SQL.Mapping<Self, Note> {
-                        SQL::SQL.Mapping(Self.init(name:text:), Note.init(name:text:)) {
-                          Field(\.name, \.name, Name.lowercased)
-                          Field(\.text, \.text)
+                        let fields = Self.fields
+                        return SQL::SQL.Mapping(Self.init(name:text:), Note.init(name:text:)) {
+                          fields.name
+                          fields.text
                         }
                       }
                     }
                     """#
+                }
+            )
+        }
+    }
+}
+
+extension `SQL Macros Tests` {
+    @Suite
+    struct `Matching macro` {
+        static let macros = ["matching": MacroSpec(type: MatchingMacro.self)]
+
+        @Test func `every field is held to the column of its name, except those left out`() {
+            assertTableMacro(
+                { #"#matching(asked, Record.self, \.name, \.state, \.limit, except: \.limit)"# },
+                macros: Self.macros,
+                expansion: {
+                    "SQL::SQL.Where<Record>(every: type(of: asked).init(name:state:limit:), of: asked, Record.fields.name.rows(holding: asked.name, in: Record.columns.name), Record.fields.state.rows(holding: asked.state, in: Record.columns.state))"
                 }
             )
         }

@@ -4,8 +4,13 @@ public import Optic
 extension SQL.Mapping {
     public struct Field<Column, Property> {
         let read: (Record) throws(SQL.Unreadable) -> Property
-        let write: (Value) -> Column
+        let property: KeyPath<Value, Property>
+        let store: (Property) -> Column
     }
+}
+
+extension SQL.Mapping.Field {
+    func write(_ value: Value) -> Column { store(value[keyPath: property]) }
 }
 
 extension SQL.Mapping.Field {
@@ -18,12 +23,14 @@ extension SQL.Mapping.Field {
             let stored = row[keyPath: column]
             do throws(Reason) { return try conversion.forward(stored) } catch { throw .init(column, stored) }
         }
-        self.write = { conversion.backward($0[keyPath: property]) }
+        self.property = property
+        self.store = conversion.backward
     }
 
     public init(_ column: KeyPath<Record, Column>, _ property: KeyPath<Value, Property>) where Column == Property {
         self.read = { row throws(SQL.Unreadable) in row[keyPath: column] }
-        self.write = { $0[keyPath: property] }
+        self.property = property
+        self.store = { $0 }
     }
 
     public init(_ column: KeyPath<Record, Column>, _ property: KeyPath<Value, Property>)
@@ -35,7 +42,24 @@ extension SQL.Mapping.Field {
             case .right(let property): return property
             }
         }
-        self.write = { raw.embed($0[keyPath: property]) }
+        self.property = property
+        self.store = { raw.embed($0) }
+    }
+}
+
+extension SQL.Mapping.Field {
+    public func rows<Stored: SQL.Query.Bindable>(
+        holding property: Property?,
+        in column: SQL.Columns.Stored<Record, Stored>
+    ) -> SQL.Where<Record> where Stored.QueryValue == Stored, Stored.QueryOutput == Column {
+        Record.where { _ in if let property { column.eq(Stored(output: store(property))) } }
+    }
+
+    public func rows<Wrapped, Stored: SQL.Query.Bindable>(
+        holding property: Wrapped?,
+        in column: SQL.Columns.Stored<Record, Stored>
+    ) -> SQL.Where<Record> where Stored.QueryValue == Stored, Stored.QueryOutput == Column, Property == Wrapped? {
+        Record.where { _ in if let property { column.eq(Stored(output: store(property))) } }
     }
 }
 
