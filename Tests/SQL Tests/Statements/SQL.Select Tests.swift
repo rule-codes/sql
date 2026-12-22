@@ -21,6 +21,10 @@ struct Marker {
     var reminderID: Int
 }
 
+private func sql(_ statement: some SQL.Statement) throws -> String {
+    try Numbered().render(statement.query).sql
+}
+
 private func joins(_ fragment: ISO.`9075`.Fragment) throws(ISO.`9075`.Value.Failure) -> [String] {
     try Numbered().render(fragment).sql.split(separator: "\n").compactMap { line in
         guard line.contains("JOIN ") else { return nil }
@@ -237,4 +241,277 @@ private func joins(_ fragment: ISO.`9075`.Fragment) throws(ISO.`9075`.Value.Fail
         #expect(try joins(statement.query) == [#"FULL JOIN "subtask""#, #"JOIN "tagging""#])
     }
 
+    @Test func `a join filtered by an expression`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.where { r, _ in r.id > 1 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nWHERE ((\"reminder\".\"id\") > ($1))"
+        )
+    }
+
+    @Test func `a join filtered by a builder`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.where { r, _ in r.id > 1 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nWHERE ((\"reminder\".\"id\") > ($1))"
+        )
+    }
+
+    @Test func `a join grouped by one column`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.group { r, _ in r.id })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nGROUP BY \"reminder\".\"id\""
+        )
+    }
+
+    @Test func `a join grouped by two columns`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.group { r, _ in (r.id, r.title) })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nGROUP BY \"reminder\".\"id\", \"reminder\".\"title\""
+        )
+    }
+
+    @Test func `a join with a having expression`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.group { r, _ in r.id }.having { r, _ in r.id > 1 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nGROUP BY \"reminder\".\"id\"\nHAVING ((\"reminder\".\"id\") > ($1))"
+        )
+    }
+
+    @Test func `a join with a having builder`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.group { r, _ in r.id }.having { r, _ in r.id > 1 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nGROUP BY \"reminder\".\"id\"\nHAVING ((\"reminder\".\"id\") > ($1))"
+        )
+    }
+
+    @Test func `a join ordered by its columns`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.order { r, _ in r.title })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nORDER BY \"reminder\".\"title\""
+        )
+    }
+
+    @Test func `a join limited from its columns`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.limit { _, _ in 2 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nLIMIT $1"
+        )
+    }
+
+    @Test func `a join offset from its columns`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.limit(3).offset { _, _ in 2 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nLIMIT $1 OFFSET $2"
+        )
+    }
+
+    @Test func `a join counted`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.count())
+        #expect(rendered == "SELECT count(*)\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")")
+    }
+
+    @Test func `a join counted with a filter`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.count { r, _ in r.id > 1 })
+        #expect(rendered == "SELECT count(*) FILTER (WHERE (\"reminder\".\"id\") > ($1))\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")")
+    }
+
+    @Test func `a join with columns counted`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.select { r, _ in (r.id, r.title) }.count())
+        #expect(rendered == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", count(*)\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")")
+    }
+
+    @Test func `a join with columns counted with a filter`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.select { r, _ in (r.id, r.title) }.count { r, _ in r.id > 1 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", count(*) FILTER (WHERE (\"reminder\".\"id\") > ($1))\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")"
+        )
+    }
+
+    @Test func `two joins filtered by an expression`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.where { r, _, _ in r.id > 1 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\", \"tagging\".\"id\", \"tagging\".\"reminderID\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")\nWHERE ((\"reminder\".\"id\") > ($1))"
+        )
+    }
+
+    @Test func `two joins filtered by a builder`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.where { r, _, _ in r.id > 1 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\", \"tagging\".\"id\", \"tagging\".\"reminderID\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")\nWHERE ((\"reminder\".\"id\") > ($1))"
+        )
+    }
+
+    @Test func `two joins grouped by one column`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.group { r, _, _ in r.id })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\", \"tagging\".\"id\", \"tagging\".\"reminderID\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")\nGROUP BY \"reminder\".\"id\""
+        )
+    }
+
+    @Test func `two joins grouped by two columns`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.group { r, _, _ in (r.id, r.title) })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\", \"tagging\".\"id\", \"tagging\".\"reminderID\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")\nGROUP BY \"reminder\".\"id\", \"reminder\".\"title\""
+        )
+    }
+
+    @Test func `two joins with a having expression`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.group { r, _, _ in r.id }.having { r, _, _ in r.id > 1 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\", \"tagging\".\"id\", \"tagging\".\"reminderID\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")\nGROUP BY \"reminder\".\"id\"\nHAVING ((\"reminder\".\"id\") > ($1))"
+        )
+    }
+
+    @Test func `two joins with a having builder`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.group { r, _, _ in r.id }.having { r, _, _ in r.id > 1 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\", \"tagging\".\"id\", \"tagging\".\"reminderID\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")\nGROUP BY \"reminder\".\"id\"\nHAVING ((\"reminder\".\"id\") > ($1))"
+        )
+    }
+
+    @Test func `two joins ordered by its columns`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.order { r, _, _ in r.title })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\", \"tagging\".\"id\", \"tagging\".\"reminderID\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")\nORDER BY \"reminder\".\"title\""
+        )
+    }
+
+    @Test func `two joins limited from its columns`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.limit { _, _, _ in 2 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\", \"tagging\".\"id\", \"tagging\".\"reminderID\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")\nLIMIT $1"
+        )
+    }
+
+    @Test func `two joins offset from its columns`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.limit(3).offset { _, _, _ in 2 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"subtask\".\"id\", \"subtask\".\"reminderID\", \"subtask\".\"name\", \"tagging\".\"id\", \"tagging\".\"reminderID\"\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")\nLIMIT $1 OFFSET $2"
+        )
+    }
+
+    @Test func `two joins counted`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.count())
+        #expect(
+            rendered
+                == "SELECT count(*)\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")"
+        )
+    }
+
+    @Test func `two joins counted with a filter`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.count { r, _, _ in r.id > 1 })
+        #expect(
+            rendered
+                == "SELECT count(*) FILTER (WHERE (\"reminder\".\"id\") > ($1))\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")"
+        )
+    }
+
+    @Test func `two joins with columns counted`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.select { r, _, _ in (r.id, r.title) }.count())
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", count(*)\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")"
+        )
+    }
+
+    @Test func `two joins with columns counted with a filter`() throws {
+        let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.select { r, _, _ in (r.id, r.title) }.count { r, _, _ in r.id > 1 })
+        #expect(
+            rendered
+                == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", count(*) FILTER (WHERE (\"reminder\".\"id\") > ($1))\nFROM \"reminder\"\nJOIN \"subtask\" ON (\"reminder\".\"id\") = (\"subtask\".\"reminderID\")\nJOIN \"tagging\" ON (\"reminder\".\"id\") = (\"tagging\".\"reminderID\")"
+        )
+    }
+
+    @Test func `a select ordered by a key path`() throws {
+        let rendered = try sql(Reminder.select(\.title).order(by: \.title))
+        #expect(rendered == "SELECT \"reminder\".\"title\"\nFROM \"reminder\"\nORDER BY \"reminder\".\"title\"")
+    }
+
+    @Test func `a select filtered by a key path`() throws {
+        let rendered = try sql(Reminder.select(\.title).where(\.isCompleted))
+        #expect(rendered == "SELECT \"reminder\".\"title\"\nFROM \"reminder\"\nWHERE (\"reminder\".\"isCompleted\")")
+    }
+
+    @Test func `a select and a filter`() throws {
+        let rendered = try sql(Reminder.select(\.title).and(Reminder.where(\.isCompleted)))
+        #expect(rendered == "SELECT \"reminder\".\"title\"\nFROM \"reminder\"\nWHERE (\"reminder\".\"isCompleted\")")
+    }
+
+    @Test func `a select or a filter`() throws {
+        let rendered = try sql(Reminder.select(\.title).where { $0.id > 1 }.or(Reminder.where(\.isCompleted)))
+        #expect(rendered == "SELECT \"reminder\".\"title\"\nFROM \"reminder\"\nWHERE (((\"reminder\".\"id\") > ($1) OR \"reminder\".\"isCompleted\"))")
+    }
+
+    @Test func `a select without a filter or a filter`() throws {
+        let rendered = try sql(Reminder.select(\.title).or(Reminder.where(\.isCompleted)))
+        #expect(rendered == "SELECT \"reminder\".\"title\"\nFROM \"reminder\"\nWHERE (\"reminder\".\"isCompleted\")")
+    }
+
+    @Test func `a select of nothing`() throws {
+        let rendered = try sql(Reminder.select(\.title).none)
+        #expect(rendered.isEmpty)
+    }
+
+    @Test func `a select of all it holds`() throws {
+        let rendered = try sql(Reminder.select(\.title).all)
+        #expect(rendered == "SELECT \"reminder\".\"title\"\nFROM \"reminder\"")
+    }
+
+    @Test func `the unscoped table of a select`() throws {
+        let rendered = try sql(Reminder.select(\.title).unscoped)
+        #expect(rendered == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\"\nFROM \"reminder\"")
+    }
+
+    @Test func `a limit of the table`() throws {
+        let rendered = try sql(Reminder.limit(2))
+        #expect(rendered == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\"\nFROM \"reminder\"\nLIMIT $1")
+    }
+
+    @Test func `a limit of the table built from its columns`() throws {
+        let rendered = try sql(Reminder.limit { _ in 2 })
+        #expect(rendered == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\"\nFROM \"reminder\"\nLIMIT $1")
+    }
+
+    @Test func `an offset of the table`() throws {
+        let rendered = try sql(Reminder.limit(3).offset(2))
+        #expect(rendered == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\"\nFROM \"reminder\"\nLIMIT $1 OFFSET $2")
+    }
+
+    @Test func `grouping the table`() throws {
+        let rendered = try sql(Reminder.group { ($0.id, $0.title) })
+        #expect(rendered == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\"\nFROM \"reminder\"\nGROUP BY \"reminder\".\"id\", \"reminder\".\"title\"")
+    }
+
+    @Test func `a having clause on the table`() throws {
+        let rendered = try sql(Reminder.having { $0.id > 1 })
+        #expect(rendered == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\"\nFROM \"reminder\"\nHAVING ((\"reminder\".\"id\") > ($1))")
+    }
+
+    @Test func `a filtered count of the table`() throws {
+        let rendered = try sql(Reminder.count { $0.id > 1 })
+        #expect(rendered == "SELECT count(*) FILTER (WHERE (\"reminder\".\"id\") > ($1))\nFROM \"reminder\"")
+    }
+
+    @Test func `values of one expression filtered and ordered`() throws {
+        let rendered = try sql(SQL.Select(1).where { $0 > 0 }.order { $0 })
+        #expect(rendered == "SELECT $1\nWHERE (($2) > ($3))\nORDER BY 1")
+    }
 }

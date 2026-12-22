@@ -680,38 +680,6 @@ extension SQL.Select where From: SQL.Table {
         )
     }
 
-    @_disfavoredOverload
-    @_documentation(visibility: private)
-    public func join<F: SQL.Table>(
-        _ other: some SQL.SelectStatementOf<F>,
-        on constraint: (
-            (From.Definition, Joins.Definition, F.Definition)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(), From, (Joins, F)> where Joins: SQL.Table {
-        let other = other.select()
-        let join = _JoinClause(
-            operator: nil,
-            tableReference: other.tableReference,
-            table: F.self,
-            constraint: constraint(
-                (From.columns, Joins.columns, F.columns)
-            )
-        )
-        return SQL.Select<(), From, (Joins, F)>(
-            isEmpty: isEmpty || other.isEmpty,
-            distinct: isDistinct || other.isDistinct,
-            columns: columns + other.columns,
-            from: from,
-            joins: joins + [join] + other.joins,
-            where: `where` + other.where,
-            group: group + other.group,
-            having: having + other.having,
-            window: window + other.window,
-            order: order + other.order,
-            limit: other.limit ?? limit
-        )
-    }
-
     @_documentation(visibility: private)
     public func join<each C1: SQL.Query.Representable, each C2: SQL.Query.Representable, F: SQL.Table>(
         left other: some SQL.Query.Select<(repeat each C2), F, ()>,
@@ -869,39 +837,6 @@ extension SQL.Select where From: SQL.Table {
         )
     }
 
-    @_disfavoredOverload
-    @_documentation(visibility: private)
-    public func join<F: SQL.Table>(
-        left other: some SQL.SelectStatementOf<F>,
-        on constraint: (
-            (From.Definition, Joins.Definition, F.Definition)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(), From, (Joins, F._Optionalized)>
-    where Joins: SQL.Table {
-        let other = other.select()
-        let join = _JoinClause(
-            operator: .left,
-            tableReference: other.tableReference,
-            table: F.self,
-            constraint: constraint(
-                (From.columns, Joins.columns, F.columns)
-            )
-        )
-        return SQL.Select<(), From, (Joins, F._Optionalized)>(
-            isEmpty: isEmpty || other.isEmpty,
-            distinct: isDistinct || other.isDistinct,
-            columns: columns + other.columns,
-            from: from,
-            joins: joins + [join] + other.joins,
-            where: `where` + other.where,
-            group: group + other.group,
-            having: having + other.having,
-            window: window + other.window,
-            order: order + other.order,
-            limit: other.limit ?? limit
-        )
-    }
-
     @_documentation(visibility: private)
     public func join<each C1: SQL.Query.Representable, each C2: SQL.Query.Representable, F: SQL.Table>(
         right other: some SQL.Query.Select<(repeat each C2), F, ()>,
@@ -1045,39 +980,6 @@ extension SQL.Select where From: SQL.Table {
             )
         )
         return SQL.Select<QueryValue, From._Optionalized, (F, repeat each J)>(
-            isEmpty: isEmpty || other.isEmpty,
-            distinct: isDistinct || other.isDistinct,
-            columns: columns + other.columns,
-            from: from,
-            joins: joins + [join] + other.joins,
-            where: `where` + other.where,
-            group: group + other.group,
-            having: having + other.having,
-            window: window + other.window,
-            order: order + other.order,
-            limit: other.limit ?? limit
-        )
-    }
-
-    @_disfavoredOverload
-    @_documentation(visibility: private)
-    public func join<F: SQL.Table>(
-        right other: some SQL.SelectStatementOf<F>,
-        on constraint: (
-            (From.Definition, Joins.Definition, F.Definition)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(), From._Optionalized, (Joins._Optionalized, F)>
-    where Joins: SQL.Table {
-        let other = other.select()
-        let join = _JoinClause(
-            operator: .right,
-            tableReference: other.tableReference,
-            table: F.self,
-            constraint: constraint(
-                (From.columns, Joins.columns, F.columns)
-            )
-        )
-        return SQL.Select<(), From._Optionalized, (Joins._Optionalized, F)>(
             isEmpty: isEmpty || other.isEmpty,
             distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
@@ -1258,39 +1160,6 @@ extension SQL.Select where From: SQL.Table {
         )
     }
 
-    @_disfavoredOverload
-    @_documentation(visibility: private)
-    public func join<F: SQL.Table>(
-        full other: some SQL.SelectStatementOf<F>,
-        on constraint: (
-            (From.Definition, Joins.Definition, F.Definition)
-        ) -> some SQL.Query.Expression<Bool>
-    ) -> SQL.Select<(), From._Optionalized, (Joins._Optionalized, F._Optionalized)>
-    where Joins: SQL.Table {
-        let other = other.select()
-        let join = _JoinClause(
-            operator: .full,
-            tableReference: other.tableReference,
-            table: F.self,
-            constraint: constraint(
-                (From.columns, Joins.columns, F.columns)
-            )
-        )
-        return SQL.Select<(), From._Optionalized, (Joins._Optionalized, F._Optionalized)>(
-            isEmpty: isEmpty || other.isEmpty,
-            distinct: isDistinct || other.isDistinct,
-            columns: columns + other.columns,
-            from: from,
-            joins: joins + [join] + other.joins,
-            where: `where` + other.where,
-            group: group + other.group,
-            having: having + other.having,
-            window: window + other.window,
-            order: order + other.order,
-            limit: other.limit ?? limit
-        )
-    }
-
     public func `where`(
         _ keyPath: KeyPath<From.Definition, some SQL.Query.Expression<some _OptionalPromotable<Bool?>>>
     ) -> Self
@@ -1319,28 +1188,6 @@ extension SQL.Select where From: SQL.Table {
     where Joins == (repeat each J) {
         var select = self
         select.where.append(contentsOf: predicate(From.columns, repeat (each J).columns))
-        return select
-    }
-
-    @_disfavoredOverload
-    public func `where`(
-        _ predicate: (From.Definition, Joins.Definition) -> some SQL.Query.Expression<
-            some _OptionalPromotable<Bool?>
-        >
-    ) -> Self
-    where Joins: SQL.Table {
-        var select = self
-        select.where.append(predicate(From.columns, Joins.columns).fragment)
-        return select
-    }
-
-    public func `where`(
-        @SQL.Query.Builder<Bool>
-        _ predicate: (From.Definition, Joins.Definition) -> [ISO.`9075`.Fragment]
-    ) -> Self
-    where Joins: SQL.Table {
-        var select = self
-        select.where.append(contentsOf: predicate(From.columns, Joins.columns))
         return select
     }
 
@@ -1385,22 +1232,6 @@ extension SQL.Select where From: SQL.Table {
         _group(by: grouping)
     }
 
-    public func group<C: SQL.Query.Expression>(
-        by grouping: (From.Definition, Joins.Definition) -> C
-    ) -> Self where Joins: SQL.Table {
-        _group(by: grouping)
-    }
-
-    public func group<
-        C1: SQL.Query.Expression,
-        C2: SQL.Query.Expression,
-        each C3: SQL.Query.Expression
-    >(
-        by grouping: (From.Definition, Joins.Definition) -> (C1, C2, repeat each C3)
-    ) -> Self where Joins: SQL.Table {
-        _group(by: grouping)
-    }
-
     @_disfavoredOverload
     private func _group<
         each C: SQL.Query.Expression,
@@ -1412,17 +1243,6 @@ extension SQL.Select where From: SQL.Table {
         select.group
             .append(
                 contentsOf: Array(repeat each grouping(From.columns, repeat (each J).columns))
-            )
-        return select
-    }
-
-    private func _group<each C: SQL.Query.Expression>(
-        by grouping: (From.Definition, Joins.Definition) -> (repeat each C)
-    ) -> Self where Joins: SQL.Table {
-        var select = self
-        select.group
-            .append(
-                contentsOf: Array(repeat each grouping(From.columns, Joins.columns))
             )
         return select
     }
@@ -1449,28 +1269,6 @@ extension SQL.Select where From: SQL.Table {
         return select
     }
 
-    @_disfavoredOverload
-    public func having(
-        _ predicate: (From.Definition, Joins.Definition) -> some SQL.Query.Expression<
-            some _OptionalPromotable<Bool?>
-        >
-    ) -> Self
-    where Joins: SQL.Table {
-        var select = self
-        select.having.append(predicate(From.columns, Joins.columns).fragment)
-        return select
-    }
-
-    public func having(
-        @SQL.Query.Builder<Bool>
-        _ predicate: (From.Definition, Joins.Definition) -> [ISO.`9075`.Fragment]
-    ) -> Self
-    where Joins: SQL.Table {
-        var select = self
-        select.having.append(contentsOf: predicate(From.columns, Joins.columns))
-        return select
-    }
-
     public func order(by ordering: KeyPath<From.Definition, some SQL.Query.Expression>) -> Self
     where Joins == () {
         var select = self
@@ -1488,16 +1286,6 @@ extension SQL.Select where From: SQL.Table {
         return select
     }
 
-    public func order(
-        @SQL.Query.Builder<()>
-        by ordering: (From.Definition, Joins.Definition) -> [ISO.`9075`.Fragment]
-    ) -> Self
-    where Joins: SQL.Table {
-        var select = self
-        select.order.append(contentsOf: ordering(From.columns, Joins.columns))
-        return select
-    }
-
     public func limit<each J: SQL.Table>(
         @SQL.Query.Builder<Int>
         _ maxLength: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.Fragment]
@@ -1506,28 +1294,12 @@ extension SQL.Select where From: SQL.Table {
         _limit(maxLength(From.columns, repeat (each J).columns).last)
     }
 
-    public func limit(
-        @SQL.Query.Builder<Int>
-        _ maxLength: (From.Definition, Joins.Definition) -> [ISO.`9075`.Fragment]
-    ) -> Self
-    where Joins: SQL.Table {
-        _limit(maxLength(From.columns, Joins.columns).last)
-    }
-
     public func offset<each J: SQL.Table>(
         @SQL.Query.Builder<Int>
         _ offset: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.Fragment]
     ) -> Self
     where Joins == (repeat each J) {
         _offset(offset(From.columns, repeat (each J).columns).last)
-    }
-
-    public func offset(
-        @SQL.Query.Builder<Int>
-        _ offset: (From.Definition, Joins.Definition) -> [ISO.`9075`.Fragment]
-    ) -> Self
-    where Joins: SQL.Table {
-        _offset(offset(From.columns, Joins.columns).last)
     }
 
     public func count<each J: SQL.Table>() -> SQL.Select<Int, From, Joins>
@@ -1560,38 +1332,6 @@ extension SQL.Select where From: SQL.Table {
     where Columns == (C1, repeat each C2), Joins == (repeat each J) {
         let filter = filter(From.columns, repeat (each J).columns)
         return select { _ in .count(filter: filter) }
-    }
-
-    public func count() -> SQL.Select<Int, From, Joins>
-    where Columns == (), Joins: SQL.Table {
-        select { _, _ in .count() }
-    }
-
-    public func count<Filter: SQL.Query.Expression<Bool>>(
-        filter: (From.Definition, Joins.Definition) -> Filter
-    ) -> SQL.Select<Int, From, Joins>
-    where Columns == (), Joins: SQL.Table {
-        let filter = filter(From.columns, Joins.columns)
-        return select { _, _ in .count(filter: filter) }
-    }
-
-    public func count<C1: SQL.Query.Representable, each C2: SQL.Query.Representable>()
-        -> SQL.Select<
-            (C1, repeat each C2, Int), From, Joins
-        >
-    where Columns == (C1, repeat each C2), Joins: SQL.Table {
-        select { _, _ in .count() }
-    }
-
-    public func count<C1: SQL.Query.Representable, each C2: SQL.Query.Representable, Filter: SQL.Query.Expression<Bool>>(
-        filter: (From.Definition, Joins.Definition) -> Filter
-    )
-        -> SQL.Select<
-            (C1, repeat each C2, Int), From, Joins
-        >
-    where Columns == (C1, repeat each C2), Joins: SQL.Table {
-        let filter = filter(From.columns, Joins.columns)
-        return select { _, _ in .count(filter: filter) }
     }
 
     public func map<each C1: SQL.Query.Representable, each C2: SQL.Query.Expression>(
