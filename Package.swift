@@ -175,6 +175,7 @@ let package = Package(
                 .product(name: "Decimal", package: "decimal", condition: .when(traits: ["Decimal"])),
                 .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["ISO_4217"])),
                 .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4", condition: .when(traits: ["NIST_FIPS_180_4"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
                 .product(name: "ISO 9075", package: "iso-9075"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
