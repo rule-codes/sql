@@ -32,6 +32,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Tagged`
 - `ISO_639`
 - `IETF_RFC_3986`
+- `IETF_RFC_9110`
 - `Slug`
 - `Decimal`
 - `ISO_4217`
