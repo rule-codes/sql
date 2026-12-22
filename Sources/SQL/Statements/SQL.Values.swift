@@ -141,3 +141,5 @@ extension SQL.Select where Joins == () {
         )
     }
 }
+
+extension SQL.Values: Swift.Sendable where QueryValue: Swift.Sendable {}

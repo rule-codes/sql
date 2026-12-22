@@ -165,3 +165,7 @@ extension SQL.Query.Expression where QueryValue: _OptionalPromotable<Time.Instan
         adding(days: -days)
     }
 }
+
+extension SQL.Query.Function: Swift.Sendable where QueryValue: Swift.Sendable {}
+extension SQL.Query.Function: Swift.Equatable where QueryValue: Swift.Equatable {}
+extension SQL.Query.Function: Swift.Hashable where QueryValue: Swift.Hashable {}

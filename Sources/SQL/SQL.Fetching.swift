@@ -169,3 +169,7 @@ extension SQL.Fetching where Base: SQL.Query.Select, Base.QueryValue == () {
         }
     }
 }
+
+extension SQL.Fetching: Swift.Sendable where Base: Swift.Sendable {}
+extension SQL.Fetching: Swift.Equatable where Base: Swift.Equatable {}
+extension SQL.Fetching: Swift.Hashable where Base: Swift.Hashable {}

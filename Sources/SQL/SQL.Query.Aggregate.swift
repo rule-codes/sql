@@ -163,3 +163,6 @@ extension SQL.Query.Expression where QueryValue: _OptionalPromotable<String?> {
         )
     }
 }
+
+extension SQL.Query.Aggregate: Swift.Equatable where QueryValue: Swift.Equatable {}
+extension SQL.Query.Aggregate: Swift.Hashable where QueryValue: Swift.Hashable {}

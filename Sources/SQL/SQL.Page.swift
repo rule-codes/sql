@@ -24,3 +24,5 @@ extension SQL.Page {
         self.init(rows: Swift.Array(rows.prefix(bound)), more: rows.count > bound)
     }
 }
+
+extension SQL.Page: Swift.Hashable where Row: Swift.Hashable {}

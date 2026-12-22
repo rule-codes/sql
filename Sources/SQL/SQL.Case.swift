@@ -41,3 +41,7 @@ extension SQL.Case {
         )
     }
 }
+
+extension SQL.Case: Swift.Sendable where Base: Swift.Sendable, QueryValue: Swift.Sendable {}
+extension SQL.Case: Swift.Equatable where Base: Swift.Equatable, QueryValue: Swift.Equatable {}
+extension SQL.Case: Swift.Hashable where Base: Swift.Hashable, QueryValue: Swift.Hashable {}

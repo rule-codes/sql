@@ -33,3 +33,6 @@ extension SQL.Fetching where Base: SQL.Statement {
         try connection.fetchAll(base.query) { (row: borrowing _) throws(ISO.`9075`.Error) in try SQL.Row(row) }
     }
 }
+
+extension SQL.Row: Swift.Equatable {}
+extension SQL.Row: Swift.Hashable {}
