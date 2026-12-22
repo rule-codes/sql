@@ -28,6 +28,6 @@ extension SQL.Window {
 
     public static func ntile(_ buckets: Cardinal) -> Function<Int> {
         precondition(buckets > 0, "ntile buckets must be positive")
-        return Function("ntile", ["\(raw: buckets.description)"])
+        return Function("ntile", [ISO.`9075`.Fragment(buckets.description)])
     }
 }

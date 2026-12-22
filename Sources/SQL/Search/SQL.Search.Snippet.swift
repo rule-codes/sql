@@ -40,7 +40,7 @@ extension SQL.Search.Snippet {
 
     public var text: String { runs.map(\.text).joined() }
 
-    public var highlighted: [String] { runs.filter(\.highlighted).map(\.text) }
+    public var highlighted: [String] { runs.compactMap { $0.highlighted ? $0.text : nil } }
 }
 
 extension SQL.Search.Snippet {
@@ -49,27 +49,42 @@ extension SQL.Search.Snippet {
             self.init(runs: [])
             return
         }
-        let text = Array(first.text)
-        var marked = Array(repeating: false, count: text.count)
-        for snippet in snippets where snippet.text == first.text {
-            var offset = 0
-            for run in snippet.runs {
-                if run.highlighted {
-                    for index in offset..<(offset + run.text.count) { marked[index] = true }
-                }
-                offset += run.text.count
-            }
-        }
         var runs: [Run] = []
-        for (character, highlighted) in zip(text, marked) {
-            if let last = runs.last, last.highlighted == highlighted {
-                runs.removeLast()
-                runs.append(Run(text: last.text + String(character), highlighted: highlighted))
-            } else {
-                runs.append(Run(text: String(character), highlighted: highlighted))
+        runs.reserveCapacity(first.runs.count)
+        var offset = 0
+        for run in first.runs {
+            var rest = run.text.utf8[...]
+            while !rest.isEmpty {
+                var highlighted = false
+                var length = rest.count
+                for snippet in snippets where snippet.bytes.elementsEqual(first.bytes) {
+                    guard let found = snippet.run(at: offset) else { continue }
+                    highlighted = highlighted || found.highlighted
+                    length = min(length, found.rest)
+                }
+                let text = String(Substring(rest.prefix(length)))
+                if let last = runs.last, last.highlighted == highlighted {
+                    runs.removeLast()
+                    runs.append(Run(text: last.text + text, highlighted: highlighted))
+                } else {
+                    runs.append(Run(text: text, highlighted: highlighted))
+                }
+                rest = rest.dropFirst(length)
+                offset += length
             }
         }
         self.init(runs: runs)
+    }
+
+    private var bytes: some Swift.Sequence<UInt8> { runs.lazy.flatMap { $0.text.utf8 } }
+
+    private func run(at offset: Int) -> (highlighted: Bool, rest: Int)? {
+        var end = 0
+        for run in runs {
+            end += run.text.utf8.count
+            if offset < end { return (run.highlighted, end - offset) }
+        }
+        return nil
     }
 }
 

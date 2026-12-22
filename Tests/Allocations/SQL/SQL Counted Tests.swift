@@ -4,6 +4,8 @@
     import Cardinal
     import ISO_9075
     import SQL
+    import Tagged
+    import Time
     import Testing
 
     extension Allocations {
@@ -44,7 +46,7 @@
             Self.record("SQL.Query.Expression.count(filter:)", expected: 3) {
                 Benchmark.consume(SQL.Query.Aggregate<Int>.count())
             }
-            Self.record("SQL.Query.Aggregate.fragment", expected: 4) {
+            Self.record("SQL.Query.Aggregate.fragment", expected: 1) {
                 Benchmark.consume(aggregate.fragment)
             }
             Self.record("SQL.Query.Bindable.fragment", expected: 1) {
@@ -64,8 +66,69 @@
         @Test
         func `SQL Window ntile builds its call`() {
             let buckets: Cardinal = 1
-            Self.record("SQL.Window.ntile(_:)", expected: 6) {
+            Self.record("SQL.Window.ntile(_:)", expected: 2) {
                 Benchmark.consume(SQL.Window.ntile(buckets))
+            }
+        }
+
+        @Test
+        func `SQL Window functions hold the segments of their call`() {
+            let aggregate = SQL.Query.Aggregate<Int>(ISO.`9075`.Fragment.newline)
+            Self.record("SQL.Window.rowNumber()", expected: 1) {
+                Benchmark.consume(SQL.Window.rowNumber())
+            }
+            Self.record("SQL.Window.rank()", expected: 1) {
+                Benchmark.consume(SQL.Window.rank())
+            }
+            Self.record("SQL.Window.denseRank()", expected: 1) {
+                Benchmark.consume(SQL.Window.denseRank())
+            }
+            Self.record("SQL.Window.percentRank()", expected: 1) {
+                Benchmark.consume(SQL.Window.percentRank())
+            }
+            Self.record("SQL.Window.cumeDist()", expected: 1) {
+                Benchmark.consume(SQL.Window.cumeDist())
+            }
+            Self.record("SQL.Query.Aggregate.over()", expected: 1) {
+                Benchmark.consume(aggregate.over())
+            }
+            Self.record("SQL.Query.Aggregate.over(_:)", expected: 1) {
+                Benchmark.consume(aggregate.over { $0 })
+            }
+        }
+
+        @Test
+        func `SQL Primary and Search Snippet hold what they are made of`() {
+            let run = SQL.Search.Snippet.Run(text: "a", highlighted: true)
+            let snippets = [SQL.Search.Snippet(runs: [run])]
+            Self.record("SQL.Primary.init(name:schema:correlation:fragment:)", expected: 1) {
+                Benchmark.consume(SQL.Primary(name: "a"))
+            }
+            Self.record("SQL.Search.Snippet.init(merging:)", expected: 1) {
+                Benchmark.consume(SQL.Search.Snippet(merging: snippets))
+            }
+        }
+
+        @Test
+        func `SQL parameters allocate only the text they hold`() {
+            let instant = Time.Instant.Text(output: Time.Instant(secondsSinceUnixEpoch: 1))
+            let optional: Int? = 1
+            let tagged = Tagged<Bool, Int>(1)
+            var interpolation = ISO.`9075`.Fragment.StringInterpolation(literalCapacity: 1, interpolationCount: 1)
+            Self.record("Time.Instant.Text.parameter", expected: 1) {
+                Benchmark.consume(instant.parameter)
+            }
+            Self.record("Optional.parameter", expected: 0) {
+                Benchmark.consume(optional.parameter)
+            }
+            Self.record("Tagged.parameter", expected: 0) {
+                Benchmark.consume(tagged.parameter)
+            }
+            Self.record("Tagged.fragment", expected: 1) {
+                Benchmark.consume(tagged.fragment)
+            }
+            Self.record("ISO.`9075`.Fragment.StringInterpolation.appendInterpolation(bind: QueryValue?)", expected: 0) {
+                Benchmark.consume(interpolation.appendInterpolation(bind: optional))
             }
         }
     }
