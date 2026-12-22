@@ -165,8 +165,8 @@ let package = Package(
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
                 .product(name: "ISO 9075", package: "iso-9075"),
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
-                .product(name: "Test Inline Snapshot", package: "test-runner"),
-                .product(name: "Test Apple Testing Bridge", package: "test-runner"),
+                .product(name: "Test Runner Inline Snapshot", package: "test-runner"),
+                .product(name: "Test Runner Apple Testing Bridge", package: "test-runner"),
             ]
         ),
         .testTarget(
