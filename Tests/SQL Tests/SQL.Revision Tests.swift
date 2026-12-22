@@ -56,7 +56,7 @@ extension `SQL.Revision Tests` {
         func `A revision that is not one row of one cardinal is a decoding error`(_ rows: [SQL.Row]) async {
             let database = SQL.Recording()
             database.script(rows)
-            await #expect(throws: (any Error).self) {
+            await #expect(throws: (any Swift.Error).self) {
                 try await database.read { connection throws(ISO.`9075`.Error) in
                     try SQL.Revision().number(in: connection)
                 }
