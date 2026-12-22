@@ -42,6 +42,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4122", branch: "main"),
+        .package(url: "https://github.com/rule-codes/either", branch: "main"),
+        .package(url: "https://github.com/rule-codes/optic", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/slug", branch: "main"),
@@ -70,6 +72,8 @@ let package = Package(
                 .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ownership", package: "ownership"),
+                .product(name: "Either", package: "either"),
+                .product(name: "Optic", package: "optic"),
                 .product(name: "ISO 639", package: "iso-639", condition: .when(traits: ["ISO_639"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["IETF_RFC_3986"])),
                 .product(name: "Slug", package: "slug", condition: .when(traits: ["Slug"])),
@@ -96,6 +100,7 @@ let package = Package(
             dependencies: [
                 .target(name: "SQL"),
                 .product(name: "ISO 9075", package: "iso-9075"),
+                .product(name: "Optic", package: "optic"),
                 .target(name: "SQL Macros Implementation"),
             ]
         ),
@@ -155,6 +160,7 @@ let package = Package(
                 .target(name: "SQL Macros"),
                 .target(name: "SQL Test Support"),
                 .target(name: "SQL Test"),
+                .product(name: "Optic", package: "optic"),
                 .product(name: "Order", package: "order"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),

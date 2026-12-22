@@ -1,4 +1,5 @@
 public import ISO_9075
+public import Optic
 public import SQL
 
 @attached(
@@ -289,3 +290,11 @@ public macro CaseCheck<T>(_ type: T.Type) =
 @attached(peer)
 public macro CaseCheck<T: SQL::_OptionalProtocol>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "CaseCheckFailMacro")
+
+@attached(extension, conformances: SQL.Mapped, names: named(body))
+public macro Mapped<Value>(_ value: Value.Type) = #externalMacro(module: "SQL_Macros_Implementation", type: "MappedMacro")
+
+@attached(peer)
+public macro Convert<Column, Property, Reason: Swift.Error>(
+    _ conversion: Optic<Column, Column, Property, Property>.Isomorphism.Partial<Reason, Never>
+) = #externalMacro(module: "SQL_Macros_Implementation", type: "ConvertMacro")

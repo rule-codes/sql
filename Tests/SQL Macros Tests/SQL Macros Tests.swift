@@ -950,3 +950,46 @@ extension `SQL Macros Tests` {
         }
     }
 }
+
+extension `SQL Macros Tests` {
+    @Suite
+    struct `Mapped macro` {
+        static let macros = ["Mapped": MacroSpec(type: MappedMacro.self), "Convert": MacroSpec(type: ConvertMacro.self)]
+
+        @Test func `the body names every stored property, with the conversion of the one that differs`() {
+            assertTableMacro(
+                {
+                    """
+                    @Mapped(Note.self)
+                    struct Record {
+                      @Convert(Name.lowercased) let name: String
+                      let text: String
+                      static let count = 1
+                      var long: Bool { true }
+                    }
+                    """
+                },
+                macros: Self.macros,
+                expansion: {
+                    #"""
+                    struct Record {
+                      let name: String
+                      let text: String
+                      static let count = 1
+                      var long: Bool { true }
+                    }
+
+                    extension Record {
+                      static var body: SQL::SQL.Mapping<Self, Note> {
+                        SQL::SQL.Mapping(Self.init(name:text:), Note.init(name:text:)) {
+                          Field(\.name, \.name, Name.lowercased)
+                          Field(\.text, \.text)
+                        }
+                      }
+                    }
+                    """#
+                }
+            )
+        }
+    }
+}
