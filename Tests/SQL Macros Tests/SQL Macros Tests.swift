@@ -989,7 +989,7 @@ extension `SQL Macros Tests` {
                       }
                       static var body: SQL::SQL.Mapping<Self, Note> {
                         let fields = Self.fields
-                        return SQL::SQL.Mapping(Self.init(name:text:), Note.init(name:text:)) {
+                        return SQL::SQL.Mapping(Self.init(name:text:), value: Note.init(name:text:)) {
                           fields.name
                           fields.text
                         }

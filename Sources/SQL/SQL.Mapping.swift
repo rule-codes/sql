@@ -6,7 +6,7 @@ extension SQL {
 
         public init<each Column, each Property>(
             _ record: @escaping (repeat each Column) -> Record,
-            _ value: @escaping (repeat each Property) -> Value,
+            value: @escaping (repeat each Property) -> Value,
             @Builder fields: () -> (repeat Field<each Column, each Property>)
         ) {
             let fields = fields()
