@@ -14,8 +14,12 @@
         ) -> Function {
             function { (asked: Input) async throws(Failure) -> Output in
                 let context = context()
-                return try await database.write(lifting: Failure.self) { (connection: borrowing Database.Connection) throws(Failure) -> Output in
-                    try answer(asked, connection, in: context)
+                do throws(Thrown) {
+                    return try await database.write(lifting: Thrown.self) { (connection: borrowing Database.Connection) throws(Thrown) -> Output in
+                        try answer(asked, connection, in: context)
+                    }
+                } catch {
+                    throw failure(error)
                 }
             }
         }

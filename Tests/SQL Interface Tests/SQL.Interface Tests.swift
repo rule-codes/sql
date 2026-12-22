@@ -23,13 +23,13 @@
     extension Counter: SQL.Interface { typealias Context = String? }
 
     extension Counter.Count: SQL.Reading {
-        static func answer(_: Input, _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable, in _: String?) throws(Refusal) -> Int {
-            try Refusal.database { () throws(ISO.`9075`.Error) in try SQL.Expression<Int>("SELECT 1").fetch.one(connection) ?? 0 }
+        static func answer(_: Input, _ connection: borrowing some SQL.Connection, in _: String?) throws(ISO.`9075`.Error) -> Int {
+            try SQL.Expression<Int>("SELECT 1").fetch.one(connection) ?? 0
         }
     }
 
     extension Counter.Add: SQL.Writing {
-        static func answer(_ asked: Input, _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable, in holder: String?) throws(Refusal) -> String {
+        static func answer(_ asked: Input, _ connection: borrowing some SQL.Connection, in holder: String?) throws(Refusal) -> String {
             guard let holder else { throw .unsigned }
             return "\(holder) \(asked.amount)"
         }
@@ -50,6 +50,13 @@
             await #expect(throws: Refusal.unsigned) { try await Counter(over: recording, in: { nil }).add(amount: 1) }
             recording.fail(.decoding("lost"))
             await #expect(throws: Refusal.unavailable) { try await Counter(over: recording, in: { nil }).count() }
+        }
+
+        @Test func `a database that is not there yet is a database error, and one that came answers`() async throws {
+            let recording = SQL.Recording()
+            recording.script([.init(["count": .int(4)])])
+            await #expect(throws: Refusal.unavailable) { try await Counter(over: SQL.Awaited { nil as SQL.Recording? }, in: { nil }).count() }
+            #expect(try await Counter(over: SQL.Awaited { recording }, in: { nil }).count() == 4)
         }
     }
 #endif
