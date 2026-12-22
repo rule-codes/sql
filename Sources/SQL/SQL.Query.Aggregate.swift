@@ -113,20 +113,25 @@ extension SQL.Query {
 
 extension SQL.Query.Aggregate {
     public var fragment: ISO.`9075`.Fragment {
-        var query: ISO.`9075`.Fragment = "\(name)("
-        if quantifier == .distinct {
-            query.append("DISTINCT ")
-        }
-        query.append(arguments.joined(separator: ", "))
+        var query = ISO.`9075`.Fragment()
+        query.segments.reserveCapacity(arguments.reduce(name.segments.count + 2) { $0 + $1.segments.count + 1 })
+        query.append(name)
+        query.append(sql: quantifier == .distinct ? "(DISTINCT " : "(")
+        query.append(arguments, separator: ", ")
         if let order {
-            query.append(" ORDER BY \(order)")
+            query.append(sql: " ORDER BY ")
+            query.append(order)
         }
-        query.append(")")
+        query.append(sql: ")")
         if let group {
-            query.append(" WITHIN GROUP (ORDER BY \(group))")
+            query.append(sql: " WITHIN GROUP (ORDER BY ")
+            query.append(group)
+            query.append(sql: ")")
         }
         if let filter {
-            query.append(" FILTER (WHERE \(filter))")
+            query.append(sql: " FILTER (WHERE ")
+            query.append(filter)
+            query.append(sql: ")")
         }
         return query
     }

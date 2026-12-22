@@ -69,6 +69,29 @@ extension `SQL.Search Tests` {
         #expect(merged.text == "the Store runs effects")
         #expect(merged.highlighted == ["Store", "effects"])
     }
+
+    @Test func `merging snippets joins highlights that overlap or touch`() {
+        let merged = SQL.Search.Snippet(merging: [
+            SQL.Search.Snippet(marked: "a ⟪bé⟫c d"),
+            SQL.Search.Snippet(marked: "a b⟪éc⟫ d"),
+            SQL.Search.Snippet(marked: "a béc⟪ ⟫d"),
+        ])
+        #expect(
+            merged.runs == [
+                .init(text: "a ", highlighted: false),
+                .init(text: "béc ", highlighted: true),
+                .init(text: "d", highlighted: false),
+            ]
+        )
+    }
+
+    @Test func `merging keeps a combining mark that begins a run`() {
+        let snippet = SQL.Search.Snippet(runs: [
+            .init(text: "e", highlighted: false),
+            .init(text: "\u{301}a", highlighted: true),
+        ])
+        #expect(SQL.Search.Snippet(merging: [snippet, snippet]) == snippet)
+    }
 }
 
 extension `SQL.Search Tests` {

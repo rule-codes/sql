@@ -22,13 +22,20 @@ extension SQL.Window.Specification: Sendable {}
 
 extension SQL.Window.Specification {
     var fragment: ISO.`9075`.Fragment {
-        ([
-            partitions.isEmpty ? nil : "PARTITION BY \(partitions.joined(separator: ", "))",
-            orderings.isEmpty ? nil : "ORDER BY \(orderings.joined(separator: ", "))",
-            frame?.fragment,
-        ] as [ISO.`9075`.Fragment?])
-        .compactMap(\.self)
-        .joined(separator: " ")
+        var specification = ISO.`9075`.Fragment()
+        if !partitions.isEmpty {
+            specification.append(sql: "PARTITION BY ")
+            specification.append(partitions, separator: ", ")
+        }
+        if !orderings.isEmpty {
+            specification.append(sql: partitions.isEmpty ? "ORDER BY " : " ORDER BY ")
+            specification.append(orderings, separator: ", ")
+        }
+        if let frame {
+            if !specification.segments.isEmpty { specification.append(sql: " ") }
+            specification.append(frame.fragment)
+        }
+        return specification
     }
 }
 

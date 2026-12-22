@@ -19,3 +19,16 @@ extension ISO.`9075`.Fragment {
         return Self(segments: indented)
     }
 }
+
+extension ISO.`9075`.Fragment {
+    mutating func append(sql: String) {
+        segments.append(.sql(sql))
+    }
+
+    mutating func append(_ fragments: [Self], separator: String) {
+        for (index, fragment) in fragments.enumerated() {
+            if index > 0 { append(sql: separator) }
+            append(fragment)
+        }
+    }
+}
