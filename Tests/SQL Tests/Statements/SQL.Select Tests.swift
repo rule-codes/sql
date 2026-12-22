@@ -392,6 +392,13 @@ private func joins(_ fragment: ISO.`9075`.Fragment) throws(ISO.`9075`.Value.Fail
         )
     }
 
+    @Test func `a fourth and a fifth table join by the columns of any table before them`() throws {
+        let tagged = Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { r, _, t in r.id.eq(t.reminderID) }
+        let annotated = tagged.join(Annotation.all) { _, _, t, a in a.id.eq(t.reminderID) }
+        let rendered = try sql(annotated.join(Marker.all) { _, _, _, a, m in m.id.eq(a.id) }.select { _, _, _, a, _ in a.id })
+        #expect(rendered.hasSuffix(#"ON ("annotation"."id") = ("tagging"."reminderID")\#nJOIN "marker" ON ("marker"."id") = ("annotation"."id")"#), "\(rendered)")
+    }
+
     @Test func `two joins limited from its columns`() throws {
         let rendered = try sql(Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.join(Tagging.all) { $0.id.eq($2.reminderID) }.limit { _, _, _ in 2 })
         #expect(

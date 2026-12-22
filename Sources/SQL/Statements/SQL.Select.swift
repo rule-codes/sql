@@ -611,6 +611,76 @@ extension SQL.Select where From: SQL.Table {
     }
 
     @_documentation(visibility: private)
+    @_disfavoredOverload
+    public func join<
+        each C1: SQL.Query.Representable,
+        each C2: SQL.Query.Representable,
+        F: SQL.Table,
+        each J: SQL.Table
+    >(
+        _ other: some SQL.Query.Select<(repeat each C2), F, ()>,
+        on constraint: (
+            (From.Definition, repeat (each J).Definition, F.Definition)
+        ) -> some SQL.Query.Expression<Bool>
+    ) -> SQL.Select<(repeat each C1, repeat each C2), From, (repeat each J, F)>
+    where Columns == (repeat each C1), Joins == (repeat each J) {
+        let other = other.select()
+        let join = _JoinClause(
+            operator: nil,
+            tableReference: other.tableReference,
+            table: F.self,
+            constraint: constraint(
+                (From.columns, repeat (each J).columns, F.columns)
+            )
+        )
+        return SQL.Select<(repeat each C1, repeat each C2), From, (repeat each J, F)>(
+            isEmpty: isEmpty || other.isEmpty,
+            distinct: isDistinct || other.isDistinct,
+            columns: columns + other.columns,
+            from: from,
+            joins: joins + [join] + other.joins,
+            where: `where` + other.where,
+            group: group + other.group,
+            having: having + other.having,
+            window: window + other.window,
+            order: order + other.order,
+            limit: other.limit ?? limit
+        )
+    }
+
+    @_disfavoredOverload
+    @_documentation(visibility: private)
+    public func join<F: SQL.Table, each J: SQL.Table>(
+        _ other: some SQL.Query.Select<(), F, (repeat each J)>,
+        on constraint: (
+            (From.Definition, F.Definition, repeat (each J).Definition)
+        ) -> some SQL.Query.Expression<Bool>
+    ) -> SQL.Select<QueryValue, From, (F, repeat each J)> where QueryValue: SQL.Query.Representable {
+        let other = other.select()
+        let join = _JoinClause(
+            operator: nil,
+            tableReference: other.tableReference,
+            table: F.self,
+            constraint: constraint(
+                (From.columns, F.columns, repeat (each J).columns)
+            )
+        )
+        return SQL.Select<QueryValue, From, (F, repeat each J)>(
+            isEmpty: isEmpty || other.isEmpty,
+            distinct: isDistinct || other.isDistinct,
+            columns: columns + other.columns,
+            from: from,
+            joins: joins + [join] + other.joins,
+            where: `where` + other.where,
+            group: group + other.group,
+            having: having + other.having,
+            window: window + other.window,
+            order: order + other.order,
+            limit: other.limit ?? limit
+        )
+    }
+
+    @_documentation(visibility: private)
     public func join<each C1: SQL.Query.Representable, each C2: SQL.Query.Representable, F: SQL.Table>(
         left other: some SQL.Query.Select<(repeat each C2), F, ()>,
         on constraint: ((From.Definition, F.Definition)) -> some SQL.Query.Expression<Bool>
@@ -673,6 +743,86 @@ extension SQL.Select where From: SQL.Table {
             From,
             (repeat each J1, F._Optionalized, repeat (each J2)._Optionalized)
         >(
+            isEmpty: isEmpty || other.isEmpty,
+            distinct: isDistinct || other.isDistinct,
+            columns: columns + other.columns,
+            from: from,
+            joins: joins + [join] + other.joins,
+            where: `where` + other.where,
+            group: group + other.group,
+            having: having + other.having,
+            window: window + other.window,
+            order: order + other.order,
+            limit: other.limit ?? limit
+        )
+    }
+
+    @_disfavoredOverload
+    @_documentation(visibility: private)
+    public func join<
+        each C1: SQL.Query.Representable,
+        each C2: SQL.Query.Representable,
+        F: SQL.Table,
+        each J: SQL.Table
+    >(
+        left other: some SQL.Query.Select<(repeat each C2), F, ()>,
+        on constraint: (
+            (From.Definition, repeat (each J).Definition, F.Definition)
+        ) -> some SQL.Query.Expression<Bool>
+    )
+        -> SQL.Select<
+            (repeat each C1, repeat (each C2)._Optionalized),
+            From,
+            (repeat each J, F._Optionalized)
+        >
+    where Columns == (repeat each C1), Joins == (repeat each J) {
+        let other = other.select()
+        let join = _JoinClause(
+            operator: .left,
+            tableReference: other.tableReference,
+            table: F.self,
+            constraint: constraint(
+                (From.columns, repeat (each J).columns, F.columns)
+            )
+        )
+        return SQL.Select<
+            (repeat each C1, repeat (each C2)._Optionalized),
+            From,
+            (repeat each J, F._Optionalized)
+        >(
+            isEmpty: isEmpty || other.isEmpty,
+            distinct: isDistinct || other.isDistinct,
+            columns: columns + other.columns,
+            from: from,
+            joins: joins + [join] + other.joins,
+            where: `where` + other.where,
+            group: group + other.group,
+            having: having + other.having,
+            window: window + other.window,
+            order: order + other.order,
+            limit: other.limit ?? limit
+        )
+    }
+
+    @_disfavoredOverload
+    @_documentation(visibility: private)
+    public func join<F: SQL.Table, each J: SQL.Table>(
+        left other: some SQL.Query.Select<(), F, (repeat each J)>,
+        on constraint: (
+            (From.Definition, F.Definition, repeat (each J).Definition)
+        ) -> some SQL.Query.Expression<Bool>
+    ) -> SQL.Select<QueryValue, From, (F._Optionalized, repeat (each J)._Optionalized)>
+    where QueryValue: SQL.Query.Representable {
+        let other = other.select()
+        let join = _JoinClause(
+            operator: .left,
+            tableReference: other.tableReference,
+            table: F.self,
+            constraint: constraint(
+                (From.columns, F.columns, repeat (each J).columns)
+            )
+        )
+        return SQL.Select<QueryValue, From, (F._Optionalized, repeat (each J)._Optionalized)>(
             isEmpty: isEmpty || other.isEmpty,
             distinct: isDistinct || other.isDistinct,
             columns: columns + other.columns,
@@ -764,6 +914,86 @@ extension SQL.Select where From: SQL.Table {
         )
     }
 
+    @_disfavoredOverload
+    @_documentation(visibility: private)
+    public func join<
+        each C1: SQL.Query.Representable,
+        each C2: SQL.Query.Representable,
+        F: SQL.Table,
+        each J: SQL.Table
+    >(
+        right other: some SQL.Query.Select<(repeat each C2), F, ()>,
+        on constraint: (
+            (From.Definition, repeat (each J).Definition, F.Definition)
+        ) -> some SQL.Query.Expression<Bool>
+    )
+        -> SQL.Select<
+            (repeat (each C1)._Optionalized, repeat each C2),
+            From._Optionalized,
+            (repeat (each J)._Optionalized, F)
+        >
+    where Columns == (repeat each C1), Joins == (repeat each J) {
+        let other = other.select()
+        let join = _JoinClause(
+            operator: .right,
+            tableReference: other.tableReference,
+            table: F.self,
+            constraint: constraint(
+                (From.columns, repeat (each J).columns, F.columns)
+            )
+        )
+        return SQL.Select<
+            (repeat (each C1)._Optionalized, repeat each C2),
+            From._Optionalized,
+            (repeat (each J)._Optionalized, F)
+        >(
+            isEmpty: isEmpty || other.isEmpty,
+            distinct: isDistinct || other.isDistinct,
+            columns: columns + other.columns,
+            from: from,
+            joins: joins + [join] + other.joins,
+            where: `where` + other.where,
+            group: group + other.group,
+            having: having + other.having,
+            window: window + other.window,
+            order: order + other.order,
+            limit: other.limit ?? limit
+        )
+    }
+
+    @_disfavoredOverload
+    @_documentation(visibility: private)
+    public func join<F: SQL.Table, each J: SQL.Table>(
+        right other: some SQL.Query.Select<(), F, (repeat each J)>,
+        on constraint: (
+            (From.Definition, F.Definition, repeat (each J).Definition)
+        ) -> some SQL.Query.Expression<Bool>
+    ) -> SQL.Select<QueryValue, From._Optionalized, (F, repeat each J)>
+    where QueryValue: SQL.Query.Representable {
+        let other = other.select()
+        let join = _JoinClause(
+            operator: .right,
+            tableReference: other.tableReference,
+            table: F.self,
+            constraint: constraint(
+                (From.columns, F.columns, repeat (each J).columns)
+            )
+        )
+        return SQL.Select<QueryValue, From._Optionalized, (F, repeat each J)>(
+            isEmpty: isEmpty || other.isEmpty,
+            distinct: isDistinct || other.isDistinct,
+            columns: columns + other.columns,
+            from: from,
+            joins: joins + [join] + other.joins,
+            where: `where` + other.where,
+            group: group + other.group,
+            having: having + other.having,
+            window: window + other.window,
+            order: order + other.order,
+            limit: other.limit ?? limit
+        )
+    }
+
     @_documentation(visibility: private)
     public func join<each C1: SQL.Query.Representable, each C2: SQL.Query.Representable, F: SQL.Table>(
         full other: some SQL.Query.Select<(repeat each C2), F, ()>,
@@ -833,6 +1063,88 @@ extension SQL.Select where From: SQL.Table {
             (repeat (each C1)._Optionalized, repeat (each C2)._Optionalized),
             From._Optionalized,
             (repeat (each J1)._Optionalized, F._Optionalized, repeat (each J2)._Optionalized)
+        >(
+            isEmpty: isEmpty || other.isEmpty,
+            distinct: isDistinct || other.isDistinct,
+            columns: columns + other.columns,
+            from: from,
+            joins: joins + [join] + other.joins,
+            where: `where` + other.where,
+            group: group + other.group,
+            having: having + other.having,
+            window: window + other.window,
+            order: order + other.order,
+            limit: other.limit ?? limit
+        )
+    }
+
+    @_disfavoredOverload
+    @_documentation(visibility: private)
+    public func join<
+        each C1: SQL.Query.Representable,
+        each C2: SQL.Query.Representable,
+        F: SQL.Table,
+        each J: SQL.Table
+    >(
+        full other: some SQL.Query.Select<(repeat each C2), F, ()>,
+        on constraint: (
+            (From.Definition, repeat (each J).Definition, F.Definition)
+        ) -> some SQL.Query.Expression<Bool>
+    )
+        -> SQL.Select<
+            (repeat (each C1)._Optionalized, repeat (each C2)._Optionalized),
+            From._Optionalized,
+            (repeat (each J)._Optionalized, F._Optionalized)
+        >
+    where Columns == (repeat each C1), Joins == (repeat each J) {
+        let other = other.select()
+        let join = _JoinClause(
+            operator: .full,
+            tableReference: other.tableReference,
+            table: F.self,
+            constraint: constraint(
+                (From.columns, repeat (each J).columns, F.columns)
+            )
+        )
+        return SQL.Select<
+            (repeat (each C1)._Optionalized, repeat (each C2)._Optionalized),
+            From._Optionalized,
+            (repeat (each J)._Optionalized, F._Optionalized)
+        >(
+            isEmpty: isEmpty || other.isEmpty,
+            distinct: isDistinct || other.isDistinct,
+            columns: columns + other.columns,
+            from: from,
+            joins: joins + [join] + other.joins,
+            where: `where` + other.where,
+            group: group + other.group,
+            having: having + other.having,
+            window: window + other.window,
+            order: order + other.order,
+            limit: other.limit ?? limit
+        )
+    }
+
+    @_disfavoredOverload
+    @_documentation(visibility: private)
+    public func join<F: SQL.Table, each J: SQL.Table>(
+        full other: some SQL.Query.Select<(), F, (repeat each J)>,
+        on constraint: (
+            (From.Definition, F.Definition, repeat (each J).Definition)
+        ) -> some SQL.Query.Expression<Bool>
+    ) -> SQL.Select<QueryValue, From._Optionalized, (F._Optionalized, repeat (each J)._Optionalized)>
+    where QueryValue: SQL.Query.Representable {
+        let other = other.select()
+        let join = _JoinClause(
+            operator: .full,
+            tableReference: other.tableReference,
+            table: F.self,
+            constraint: constraint(
+                (From.columns, F.columns, repeat (each J).columns)
+            )
+        )
+        return SQL.Select<
+            QueryValue, From._Optionalized, (F._Optionalized, repeat (each J)._Optionalized)
         >(
             isEmpty: isEmpty || other.isEmpty,
             distinct: isDistinct || other.isDistinct,
