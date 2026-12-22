@@ -18,6 +18,7 @@ let package = Package(
         .library(name: "SQL Foundation Integration", targets: ["SQL Foundation Integration"]),
         .library(name: "SQL Migrations", targets: ["SQL Migrations"]),
         .library(name: "SQL Revision", targets: ["SQL Revision"]),
+        .library(name: "SQL Interface", targets: ["SQL Interface"]),
         .library(name: "SQL Test Support", targets: ["SQL Test Support"]),
         .library(name: "SQL Test", targets: ["SQL Test"]),
     ],
@@ -31,6 +32,7 @@ let package = Package(
         .trait(name: "ISO_4217", description: "SQL conformances for ISO 4217 currency codes"),
         .trait(name: "NIST_FIPS_180_4", description: "SQL conformances for a FIPS 180-4 digest, stored as its lowercase hex"),
         .trait(name: "JSON", description: "The JSON coding of a page of rows"),
+        .trait(name: "Interface", description: "SQL Interface: an interface answered over a database, each operation by one transaction"),
         .trait(name: "Test", description: "SQL Test: the snapshot strategies of a statement, an expression and the rows a query returns, over the package snapshot"),
     ],
     dependencies: [
@@ -43,6 +45,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4122", branch: "main"),
+        .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
         .package(url: "https://github.com/rule-codes/optic", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
@@ -136,6 +139,14 @@ let package = Package(
             ]
         ),
         .target(
+            name: "SQL Interface",
+            dependencies: [
+                .target(name: "SQL"),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075", condition: .when(traits: ["Interface"])),
+            ]
+        ),
+        .target(
             name: "SQL Test Support",
             dependencies: [
                 .target(name: "SQL"),
@@ -194,6 +205,16 @@ let package = Package(
                 .product(name: "ISO 9075", package: "iso-9075"),
                 .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
                 .product(name: "Time", package: "time"),
+            ]
+        ),
+        .testTarget(
+            name: "SQL Interface Tests",
+            dependencies: [
+                .target(name: "SQL"),
+                .target(name: "SQL Interface"),
+                .target(name: "SQL Test Support"),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
+                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
             ]
         ),
         .testTarget(
