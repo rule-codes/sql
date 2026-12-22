@@ -306,3 +306,12 @@ public macro matching<Input, Record: SQL.Mapped>(
     _ fields: PartialKeyPath<Input>...,
     except: PartialKeyPath<Input>...
 ) -> SQL.Where<Record> = #externalMacro(module: "SQL_Macros_Implementation", type: "MatchingMacro")
+
+@freestanding(expression)
+public macro matching<Input, Record: SQL.Mapped>(
+    _ asked: Input,
+    _ record: Record.Type,
+    _ fields: PartialKeyPath<Input>...,
+    then: PartialKeyPath<Input>,
+    _ rest: PartialKeyPath<Input>...
+) -> (first: SQL.Where<Record>, then: SQL.Where<Record>) = #externalMacro(module: "SQL_Macros_Implementation", type: "MatchingMacro")

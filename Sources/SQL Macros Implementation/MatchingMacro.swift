@@ -18,17 +18,22 @@ extension MatchingMacro: ExpressionMacro {
             throw MacroExpansionErrorMessage("'#matching' takes what is asked, the record's type and every field of what is asked, as in '#matching(asked, Record.self, \\.name)'")
         }
         let asked = arguments[0].expression.trimmedDescription
-        let split = arguments.firstIndex { $0.label?.text == "except" } ?? arguments.endIndex
+        let split = arguments.firstIndex { $0.label != nil } ?? arguments.endIndex
         let fields = try arguments[2..<split].map(name)
-        let excepted = try arguments[split...].map(name)
-        if let stranger = excepted.first(where: { !fields.contains($0) }) {
-            throw MacroExpansionErrorMessage("'#matching' leaves out '\(stranger)', which its list of fields does not name")
+        let apart = try arguments[split...].map(name)
+        if let stranger = apart.first(where: { !fields.contains($0) }) {
+            throw MacroExpansionErrorMessage("'#matching' sets '\(stranger)' apart, which its list of fields does not name")
         }
-        let labels = fields.map { "\($0):" }.joined()
-        let rows = fields.filter { !excepted.contains($0) }.map { field in
-            ", \(table).fields.\(field).rows(holding: \(asked).\(field), in: \(table).columns.\(field))"
-        }.joined()
-        return "SQL::SQL.Where<\(raw: table)>(every: type(of: \(raw: asked)).init(\(raw: labels)), of: \(raw: asked)\(raw: rows))"
+        func rows(_ matched: [String]) -> String {
+            let labels = fields.map { "\($0):" }.joined()
+            let rows = matched.map { field in
+                ", \(table).fields.\(field).rows(holding: \(asked).\(field), in: \(table).columns.\(field))"
+            }.joined()
+            return "SQL::SQL.Where<\(table)>(every: type(of: \(asked)).init(\(labels)), of: \(asked)\(rows))"
+        }
+        let first = rows(fields.filter { !apart.contains($0) })
+        guard split < arguments.endIndex, arguments[split].label?.text == "then" else { return "\(raw: first)" }
+        return "(first: \(raw: first), then: \(raw: rows(apart)))"
     }
 
     private static func name(_ argument: LabeledExprSyntax) throws(MacroExpansionErrorMessage) -> String {

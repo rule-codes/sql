@@ -1016,5 +1016,15 @@ extension `SQL Macros Tests` {
                 }
             )
         }
+
+        @Test func `every field is in exactly one of two parts`() {
+            assertTableMacro(
+                { #"#matching(asked, Record.self, \.name, \.state, then: \.state)"# },
+                macros: Self.macros,
+                expansion: {
+                    "(first: SQL::SQL.Where<Record>(every: type(of: asked).init(name:state:), of: asked, Record.fields.name.rows(holding: asked.name, in: Record.columns.name)), then: SQL::SQL.Where<Record>(every: type(of: asked).init(name:state:), of: asked, Record.fields.state.rows(holding: asked.state, in: Record.columns.state)))"
+                }
+            )
+        }
     }
 }

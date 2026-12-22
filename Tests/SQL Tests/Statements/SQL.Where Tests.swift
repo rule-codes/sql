@@ -110,4 +110,17 @@ extension `SQL.Where Tests` {
         #expect(rows(Asked(name: nil, state: nil, limit: 3)).query == Memo.Record.all.query)
         #expect(rows(Asked(name: nil, state: .open, limit: 3)).query == Memo.Record.where { $0.state.eq("open") }.query)
     }
+
+    struct Staged {
+        let name: Memo.Name?
+        let state: Memo.State?
+    }
+
+    @Test func `a question in two parts holds each field in one of them`() {
+        let asked = Staged(name: .init(text: "One"), state: .closed)
+        let parts = #matching(asked, Memo.Record.self, \.name, \.state, then: \.state)
+        #expect(parts.first.query == Memo.Record.where { $0.name.eq("one") }.query)
+        #expect(parts.then.query == Memo.Record.where { $0.state.eq("closed") }.query)
+        #expect(#matching(asked, Memo.Record.self, \.name, \.state).query == (parts.first + parts.then).query)
+    }
 }
