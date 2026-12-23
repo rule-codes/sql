@@ -161,3 +161,29 @@ extension `Fetching Tests`.`Edge Case` {
         #expect(answer.1 == 0)
     }
 }
+
+extension `Fetching Tests`.Unit {
+    @Test func `fetching each decodes the rows of a typed statement and stops when told`() throws {
+        typealias Sample = `Fetching Tests`.Sample
+        let connection = `Fetching Tests`.Tallied(tally: `Fetching Tests`.Tally())
+        var seen: [Int] = []
+
+        try Sample.fetch.each(connection) { sample in
+            seen.append(sample.id)
+            return sample.id < 2 ? .proceed : .stop
+        }
+        try Sample.select { $0.id }.fetch.each(connection) { id in
+            seen.append(id)
+            return .stop
+        }
+        try Sample.select { ($0.id, $0.id) }.fetch.each(connection) { first, second in
+            seen.append(first + second)
+            return .stop
+        }
+        try Sample.join(Sample.all) { $0.id.eq($1.id) }.fetch.each(connection) { left, right in
+            seen.append(left.id + right.id)
+            return .stop
+        }
+        #expect(seen == [1, 2, 1, 2, 2])
+    }
+}
