@@ -5,12 +5,12 @@
 
     extension SQL {
         public protocol Interface: Interface::Interface.Structured
-        where Structure.Operations: SQL.Operations, Structure.Members.Children == Void {
+        where Structure.Operations: SQL.Operations {
             associatedtype Context: Sendable = Void
         }
     }
 
-    extension SQL.Interface {
+    extension SQL.Interface where Structure.Members.Children == Void {
         public init(
             over database: some ISO.`9075`.Database,
             in context: @escaping @Sendable () -> Context
@@ -19,7 +19,7 @@
         }
     }
 
-    extension SQL.Interface where Context == Void {
+    extension SQL.Interface where Context == Void, Structure.Members.Children == Void {
         public init(over database: some ISO.`9075`.Database) {
             self.init(over: database, in: {})
         }

@@ -23,6 +23,12 @@
         }
     }
 
+    extension SQL.Answered where Owner.Context == Void {
+        public static func function(over database: some ISO.`9075`.Database) -> Function {
+            function(over: database, in: {})
+        }
+    }
+
     extension SQL.Answered where Thrown == Failure {
         public static func failure(_ thrown: Thrown) -> Failure { thrown }
     }

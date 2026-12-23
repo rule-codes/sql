@@ -35,7 +35,38 @@
         }
     }
 
+    @Interface
+    struct Office: Office.Interface, Sendable {
+        protocol Interface {
+            func open() async throws(Refusal) -> Int
+            var counter: Counter { get }
+            var spare: Counter { get }
+        }
+    }
+
+    extension Office: SQL.Interface {}
+
+    extension Office.Open: SQL.Reading {
+        static func answer(_: Input, _ connection: borrowing some SQL.Connection, in _: Void) throws(ISO.`9075`.Error) -> Int {
+            try SQL.Expression<Int>("SELECT 1").fetch.one(connection) ?? 0
+        }
+    }
+
     @Suite struct `SQL.Interface Tests` {
+        @Test func `an operation of an interface with children is answered by itself`() async throws {
+            let recording = SQL.Recording()
+            recording.script([.init(["count": .int(7)])])
+            let office = Office(
+                open: Office.Open.function(over: recording),
+                counter: Counter(over: recording, in: { "Ada" }),
+                spare: Counter(over: recording, in: { "Bo" })
+            )
+            #expect(try await office.open() == 7)
+            #expect(try await office.counter.add(amount: 2) == "Ada 2")
+            #expect(try await office.spare.add(amount: 3) == "Bo 3")
+            #expect(recording.scopes == [.read, .write, .write])
+        }
+
         @Test func `a reading operation is one read, a writing one is one write`() async throws {
             let recording = SQL.Recording()
             recording.script([.init(["count": .int(4)])])
