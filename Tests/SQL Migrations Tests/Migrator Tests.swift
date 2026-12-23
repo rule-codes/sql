@@ -166,6 +166,12 @@ extension `Migrator Tests` {
             #expect(try await Laws.violations(of: migrator, locked: lock) == [])
         }
 
+        @Test func `a lock checked out with Windows line endings agrees`() async throws {
+            let migrator = Self.migrator(["a": "CREATE TABLE \"a\" (\"id\" INTEGER)", "b": "CREATE TABLE \"b\" (\"id\" INTEGER)"])
+            let lock = try await Laws.lock(of: migrator).split(separator: "\n").joined(separator: "\r\n") + "\r\n"
+            #expect(try await Laws.violations(of: migrator, locked: lock) == [])
+        }
+
         @Test func `a locked migration that renders other statements is a violation`() async throws {
             let lock = try await Laws.lock(of: Self.migrator(["a": "CREATE TABLE \"a\" (\"id\" INTEGER)"]))
             let changed = Self.migrator(["a": "CREATE TABLE \"a\" (\"id\" TEXT)"])
