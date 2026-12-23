@@ -1,5 +1,3 @@
-public import Cardinal
-
 extension SQL {
     public struct Page<Row> {
         public let rows: [Row]
@@ -16,13 +14,5 @@ extension SQL {
 extension SQL.Page: Swift.Sendable where Row: Swift.Sendable {}
 
 extension SQL.Page: Swift.Equatable where Row: Swift.Equatable {}
-
-extension SQL.Page {
-    @usableFromInline
-    init(reading rows: [Row], limit: Cardinal) {
-        let bound = Swift.Int(clamping: limit)
-        self.init(rows: Swift.Array(rows.prefix(bound)), more: rows.count > bound)
-    }
-}
 
 extension SQL.Page: Swift.Hashable where Row: Swift.Hashable {}

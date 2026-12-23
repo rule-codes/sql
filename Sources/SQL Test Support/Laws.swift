@@ -196,10 +196,16 @@ extension Laws {
         expect("a compound select orders its rows by a result column", try labels.order().fetch.all(connection), ["ada", "cobol", "edsger", "grace", "navy"])
         expect("a compound select gives no more rows than its limit", try labels.order().limit(2).fetch.all(connection), ["ada", "cobol"])
         expect(
-            "a page of a compound select is bounded in SQL",
-            try labels.order().fetch.page(connection, limit: 3),
-            SQL.Page(rows: ["ada", "cobol", "edsger"], more: true)
+            "a compound select within its bound returns every row",
+            try labels.order().fetch.all(connection, maximum: 5),
+            ["ada", "cobol", "edsger", "grace", "navy"]
         )
+        do throws(ISO.`9075`.Error) {
+            let rows = try labels.order().fetch.all(connection, maximum: 3)
+            violations.append(Violation(law: "a compound select past its bound is refused", expected: "a cardinality violation", actual: "\(rows.count) rows"))
+        } catch {
+            expect("a compound select past its bound is refused as a cardinality violation", error.state, .cardinalityViolation)
+        }
         expect("a fetch within its bound returns every row", try Tag.order(by: \.id).fetch.all(connection, maximum: 3), tags)
         do throws(ISO.`9075`.Error) {
             let rows = try Tag.order(by: \.id).fetch.all(connection, maximum: 2)
@@ -462,10 +468,16 @@ extension Laws {
             accounts
         )
         collector.expect(
-            "a select that holds its rows is bounded as any other",
-            try await written { connection throws(ISO.`9075`.Error) in try Account.order(by: \.id).held().fetch.page(connection, limit: 1) },
-            SQL.Page(rows: [accounts[0]], more: true)
+            "a select that holds its rows returns every row within its bound",
+            try await written { connection throws(ISO.`9075`.Error) in try Account.order(by: \.id).held().fetch.all(connection, maximum: 2) },
+            accounts
         )
+        do throws(ISO.`9075`.Error) {
+            let rows = try await written { connection throws(ISO.`9075`.Error) in try Account.order(by: \.id).held().fetch.all(connection, maximum: 1) }
+            collector.expect("a select that holds its rows is bounded as any other", "\(rows.count) rows", "a cardinality violation")
+        } catch {
+            collector.expect("a select that holds its rows is bounded as any other", error.state, .cardinalityViolation)
+        }
         collector.expect(
             "a select that finds no row holds none",
             try await written { connection throws(ISO.`9075`.Error) in try Account.where { $0.id.eq(9) }.held().fetch.one(connection) },

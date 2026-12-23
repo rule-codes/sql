@@ -34,7 +34,10 @@ import Testing
 
     static func scripted() -> SQL.Recording {
         let recording = SQL.Recording()
-        recording.script([.init(["id": .int(1), "name": .text("one")]), .init(["id": .int(2), "name": .text("two")])])
+        recording.script([
+            .init(["id": .int(1), "name": .text("one"), "id 2": .int(1)]),
+            .init(["id": .int(2), "name": .text("two"), "id 2": .int(2)]),
+        ])
         recording.script([
             .init(["id": .int(10), "check": .int(2), "rule": .text("x")]),
             .init(["id": .int(11), "check": .int(1), "rule": .text("y")]),
@@ -71,7 +74,7 @@ import Testing
     @Test func `a page loads the children of the rows it shows`() async throws {
         let recording = Self.scripted()
         let page = try await recording.read { connection throws(ISO.`9075`.Error) in
-            try Check.Record.all.order { $0.id }.fetch.page(connection, limit: 1, as: Self.check())
+            try Check.Record.all.fetch.page(connection, after: nil, limit: 1, as: Self.check()).page
         }
         #expect(page == SQL.Page(rows: [Check(name: "one", findings: [.init(rule: "y", sites: [])])], more: true))
     }

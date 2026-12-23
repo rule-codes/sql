@@ -97,13 +97,13 @@ extension `Fetching Tests`.`Edge Case` {
 extension `Fetching Tests`.Unit {
     @Test(.timeLimit(.minutes(1))) func `a page reads one row past its limit, to tell whether more are left`() async throws {
         let database = SQL.Recording()
-        let rows = (1...3).map { SQL.Row(["id": .int($0)]) }
+        let rows = (1...3).map { SQL.Row(["id": .int($0), "id 2": .int($0)]) }
         database.script(rows)
         database.script(rows)
         let pages = try await database.read { connection throws(ISO.`9075`.Error) in
             (
-                try `Fetching Tests`.Sample.all.fetch.page(connection, limit: 2),
-                try `Fetching Tests`.Sample.all.fetch.page(connection, limit: 3)
+                try `Fetching Tests`.Sample.all.fetch.page(connection, after: nil, limit: 2).page,
+                try `Fetching Tests`.Sample.all.fetch.page(connection, after: nil, limit: 3).page
             )
         }
         #expect(pages.0 == SQL.Page(rows: [.init(id: 1), .init(id: 2)], more: true))
@@ -143,7 +143,7 @@ extension `Fetching Tests`.Unit {
 
     @Test func `a page of one column reads its values`() throws {
         let connection = `Fetching Tests`.Tallied(tally: .init())
-        let page = try `Fetching Tests`.Sample.select { $0.id }.fetch.page(connection, limit: 4)
+        let page = try `Fetching Tests`.Sample.all.fetch.page(connection, select: { $0.id }, after: nil, limit: 4).page
         #expect(page == SQL.Page(rows: [1, 2, 3, 4], more: false))
     }
 }

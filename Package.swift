@@ -46,6 +46,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4122", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/compiler", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
         .package(url: "https://github.com/rule-codes/optic", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
@@ -193,7 +194,9 @@ let package = Package(
                 .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
                 .product(name: "Test Runner Inline Snapshot", package: "test-runner"),
                 .product(name: "Test Runner Apple Testing Bridge", package: "test-runner"),
-            ]
+                .product(name: "Compiler Test Support", package: "compiler"),
+            ],
+            resources: [.copy("Fixtures")]
         ),
         .testTarget(
             name: "SQL Foundation Integration Tests",
