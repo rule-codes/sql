@@ -72,6 +72,7 @@ extension Laws {
 
     public static func violations(of database: some ISO.`9075`.Database) async throws(ISO.`9075`.Error) -> [Violation] {
         try await database.withRollback { connection throws(ISO.`9075`.Error) in try Self.violations(on: connection) }
+            + database.withRollback { connection throws(ISO.`9075`.Error) in try Self.pages(on: connection) }
             + Self.rollbacks(of: database)
             + Self.revisions(guarding: database)
             + Self.holds(guarding: database)

@@ -1,0 +1,3 @@
+extension Laws {
+    enum Turned {}
+}

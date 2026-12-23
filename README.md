@@ -157,6 +157,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `SQL.Observation.Subscription` (class)
 - `SQL.Page` (struct)
 - `SQL.Page.Coder` (struct)
+- `SQL.Paged` (struct)
 - `SQL.Primary` (struct)
 - `SQL.Quantifier` (enum)
 - `SQL.Query` (enum)
