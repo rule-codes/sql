@@ -13,7 +13,9 @@ public import SQL
 )
 @attached(
     member,
-    conformances: SQL.Table,
+    conformances: Decodable,
+    Encodable,
+    SQL.Table,
     SQL.Query.Partial,
     _SelectSource,
     SQL.Keyed.Table,
@@ -55,7 +57,9 @@ public macro Table(
 )
 @attached(
     member,
-    conformances: _Selection,
+    conformances: Decodable,
+    Encodable,
+    _Selection,
     SQL.Table,
     SQL.Query.Partial,
     _SelectSource,
@@ -146,6 +150,8 @@ public macro _ColumnDefault() =
 
 @attached(
     member,
+    conformances: Decodable,
+    Encodable,
     names: named(_$ColumnTypes),
     arbitrary,
     named(_$ColumnWitness),
@@ -154,7 +160,8 @@ public macro _ColumnDefault() =
     named(Selection),
     named(Definition),
     named(_columnWidth),
-    named(columns)
+    named(columns),
+    named(CodingKeys)
 )
 @attached(
     extension,

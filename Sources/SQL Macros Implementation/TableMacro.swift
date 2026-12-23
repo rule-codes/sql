@@ -730,7 +730,7 @@ extension TableMacro: MemberMacro {
         var all: [(name: TokenSyntax, firstName: TokenSyntax, type: TypeSyntax?, default: ExprSyntax?)] =
             []
         var allColumnNames: [TokenSyntax] = []
-        var codingKeys: [(identifier: TokenSyntax, rawValue: ExprSyntax?)] = []
+        var codingKeys: [(identifier: TokenSyntax, column: ExprSyntax?)] = []
         var codableEnumCases: [(identifier: TokenSyntax, label: TokenSyntax?, payloadType: TypeSyntax)] = []
         var enumColumnChecks: [DeclSyntax] = []
         var caseAccessors: [DeclSyntax] = []
@@ -896,7 +896,7 @@ extension TableMacro: MemberMacro {
                     && columnName.as(StringLiteralExprSyntax.self)?.representedLiteralValue
                         != identifier.text.trimmingBackticks()
                 codingKeys.append(
-                    (identifier: identifier, rawValue: isRenamedColumn ? columnName : nil)
+                    (identifier: identifier, column: isRenamedColumn ? columnName : nil)
                 )
 
                 guard !isEphemeral
@@ -1250,7 +1250,7 @@ extension TableMacro: MemberMacro {
                     columnName.as(StringLiteralExprSyntax.self)?.representedLiteralValue
                     != identifier.text.trimmingBackticks()
                 codingKeys.append(
-                    (identifier: identifier, rawValue: isRenamedColumn ? columnName : nil)
+                    (identifier: identifier, column: isRenamedColumn ? columnName : nil)
                 )
                 codableEnumCases.append(
                     (
@@ -1463,6 +1463,13 @@ extension TableMacro: MemberMacro {
             ]
             + tableMembers
         members += caseAccessors
+        members += Self.codingMembers(
+            of: declaration,
+            keys: codingKeys,
+            cases: codableEnumCases,
+            lacking: protocols,
+            access: access
+        )
         if !enumColumnChecks.isEmpty {
             members.append(
                 """
