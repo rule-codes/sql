@@ -4,7 +4,7 @@
     public import SQL
 
     extension SQL {
-        public protocol Reading: SQL.Answered {}
+        public protocol Reading: SQL.Transacted {}
     }
 
     extension SQL.Reading {

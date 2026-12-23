@@ -4,7 +4,7 @@
     public import SQL
 
     extension SQL {
-        public protocol Writing: SQL.Answered {}
+        public protocol Writing: SQL.Transacted {}
     }
 
     extension SQL.Writing {

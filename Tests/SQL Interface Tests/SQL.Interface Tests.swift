@@ -52,7 +52,47 @@
         }
     }
 
+    @Interface
+    struct Desk: Desk.Interface, Sendable {
+        protocol Interface {
+            func send(line: String) async throws(Refusal) -> Int
+        }
+    }
+
+    extension Desk: SQL.Interface { typealias Context = @Sendable (String) async -> Void }
+
+    extension Desk.Send: SQL.Coordinating {
+        static func answer(
+            _ asked: Input,
+            over database: some ISO.`9075`.Database,
+            in tell: @escaping @Sendable (String) async -> Void
+        ) async throws(Refusal) -> Int {
+            guard !asked.line.isEmpty else { throw .unsigned }
+            let kept = try await Counter(over: database, in: { "Ada" }).add(amount: 1)
+            let count = try await Counter(over: database, in: { nil }).count()
+            await tell("\(kept): \(asked.line)")
+            return count
+        }
+    }
+
+    actor Told {
+        var lines: [String] = []
+        func tell(_ line: String) { lines.append(line) }
+    }
+
     @Suite struct `SQL.Interface Tests` {
+        @Test func `a coordinating operation runs its own transactions, and works before and after them`() async throws {
+            let recording = SQL.Recording()
+            recording.script([.init(["count": .int(4)])])
+            let told = Told()
+            let desk = Desk(over: recording, in: { { await told.tell($0) } })
+            await #expect(throws: Refusal.unsigned) { try await desk.send(line: "") }
+            #expect(recording.scopes == [])
+            #expect(try await desk.send(line: "hello") == 4)
+            #expect(recording.scopes == [.write, .read])
+            #expect(await told.lines == ["Ada 1: hello"])
+        }
+
         @Test func `an operation of an interface with children is answered by itself`() async throws {
             let recording = SQL.Recording()
             recording.script([.init(["count": .int(7)])])

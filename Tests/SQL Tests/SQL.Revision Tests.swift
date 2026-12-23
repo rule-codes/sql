@@ -52,6 +52,29 @@ extension `SQL.Revision Tests` {
             #expect(database.scopes == [.write, .write])
         }
 
+        @Test func `A transaction inside a write holds or moves the revision before its own work`() async throws {
+            let database = SQL.Recording()
+            let revision = SQL.Revision()
+            let values = try await database.write(as: Refusal.self) { connection throws(ISO.`9075`.Error) -> [Int] in
+                do throws(Refusal) {
+                    return [
+                        try Answer(value: 1).run(connection, holding: revision),
+                        try Answer(value: 2).run(connection, moving: revision),
+                    ]
+                } catch {
+                    throw .decoding("\(error)")
+                }
+            }
+            #expect(values == [1, 2])
+            #expect(
+                database.executed.map(\.sql) == [
+                    #"UPDATE "_sql_revision" SET "number" = "number""#,
+                    #"UPDATE "_sql_revision" SET "number" = "number" + 1"#,
+                ]
+            )
+            #expect(database.scopes == [.write])
+        }
+
         @Test(arguments: [[SQL.Row](), [SQL.Row(["number": .text("1")])], [SQL.Row(["number": .int(-1)])]])
         func `A revision that is not one row of one cardinal is a decoding error`(_ rows: [SQL.Row]) async {
             let database = SQL.Recording()
