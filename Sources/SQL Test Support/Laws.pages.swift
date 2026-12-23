@@ -1,19 +1,12 @@
 import SQL
 
 extension Laws {
-    static let turned: [ISO.`9075`.Fragment] = [
-        #"CREATE TABLE "sql_page_laws_entries" ("id" INTEGER PRIMARY KEY, "due" INTEGER NOT NULL, "seen" INTEGER, "list" TEXT NOT NULL)"#,
-        #"CREATE TABLE "sql_page_laws_words" ("name" TEXT NOT NULL PRIMARY KEY, "due" INTEGER NOT NULL)"#,
-        #"CREATE TABLE "sql_page_laws_places" ("shelf" TEXT NOT NULL, "slot" INTEGER NOT NULL, "due" INTEGER NOT NULL, PRIMARY KEY ("shelf", "slot"))"#,
-        #"CREATE TABLE "sql_page_laws_marks" ("list" TEXT NOT NULL, "entry" INTEGER NOT NULL)"#,
-    ]
-
     static func pages(on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Violation] {
         typealias Entry = Turned.Entry
         typealias Word = Turned.Word
         typealias Place = Turned.Place
         typealias Mark = Turned.Mark
-        for statement in turned { _ = try connection.execute(statement) }
+        for statement in Turned.statements { _ = try connection.execute(statement) }
         let collector = Collector()
 
         let entries = [
