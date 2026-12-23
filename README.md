@@ -257,8 +257,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Laws.Collector` (class)
 - `Laws.Lock` (enum)
 - `Laws.Violation` (struct)
-- `SQL.Counting` (struct)
-- `SQL.Counting.Connection` (typealias)
 - `SQL.Recording` (class)
 - `SQL.Recording.Connection` (struct)
 - `SQL.Recording.Dialect` (struct)
