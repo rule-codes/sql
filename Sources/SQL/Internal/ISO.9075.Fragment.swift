@@ -1,4 +1,5 @@
 public import ISO_9075
+import Standard_Library_Extensions
 
 extension ISO.`9075`.Fragment {
     public static var newline: Self { "\n" }

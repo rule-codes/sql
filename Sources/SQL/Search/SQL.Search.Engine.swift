@@ -1,5 +1,6 @@
 public import Cardinal
 public import ISO_9075
+import Standard_Library_Extensions
 
 extension SQL.Search {
     public struct Engine: Sendable {
