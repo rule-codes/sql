@@ -71,8 +71,32 @@ extension `SQL.Paged Tests` {
 }
 
 extension `SQL.Paged Tests` {
+    @Table("marks")
+    struct Mark {
+        let list: String
+        let task: Int
+    }
+
+    static var marked: SQL.Select<String, Task, Mark> {
+        Task.join(Mark.all) { $0.id.eq($1.task) }.select { $1.list }
+    }
+
+    @Test func `a page of a stated statement with one join orders by both of its tables`() async throws {
+        let recording = SQL.Recording()
+        recording.script([SQL.Row(["list": .text("a"), "id": .int(1), "list 2": .text("a")]), SQL.Row(["list": .text("b"), "id": .int(1), "list 2": .text("b")])])
+        try await recording.read { connection throws(ISO.`9075`.Error) in
+            let page = try Self.marked.fetch.page(connection, unique: { ($0.id.asc(), $1.list.asc()) }, after: nil, limit: 1)
+            #expect(page.rows == ["a"])
+            #expect(page.next.map { $0 == (1, "a") } == true)
+        }
+        #expect(recording.executed.map(\.sql).joined().hasSuffix("ORDER BY \"tasks\".\"id\" ASC, \"marks\".\"list\" ASC\nLIMIT 2"))
+    }
+}
+
+extension `SQL.Paged Tests` {
     @Test func `a statement with an order of its own is refused before it runs`() async {
         #expect(await Self.refusal { connection throws(ISO.`9075`.Error) in try Task.order(by: \.due).fetch.page(connection, unique: { $0.id.asc() }, after: nil, limit: 2) })
+        #expect(await Self.refusal { connection throws(ISO.`9075`.Error) in try Task.order(by: \.due).select { $0.due }.fetch.page(connection, unique: { $0.id.asc() }, after: nil, limit: 2) })
     }
 
     @Test func `a statement with a bound of its own is refused before it runs`() async {
