@@ -66,3 +66,18 @@ extension DeclGroupSyntax {
         }
     }
 }
+
+extension DeclGroupSyntax {
+    func implements(_ name: Swift.String, label: Swift.String) -> Bool {
+        memberBlock.members.contains { member in
+            let signature: FunctionSignatureSyntax? =
+                if name == "init" {
+                    member.decl.as(InitializerDeclSyntax.self)?.signature
+                } else {
+                    member.decl.as(FunctionDeclSyntax.self).flatMap { $0.name.text == name ? $0.signature : nil }
+                }
+            guard let parameters = signature?.parameterClause.parameters, parameters.count == 1 else { return false }
+            return parameters.first?.firstName.text == label
+        }
+    }
+}
