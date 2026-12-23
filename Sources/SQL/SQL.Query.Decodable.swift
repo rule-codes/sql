@@ -52,7 +52,7 @@ extension Bool: SQL.Query.Decodable {
     }
 }
 
-extension Cardinal: SQL.Query.Decodable {
+extension Cardinal: SQL.Query.Decodable, SendableMetatype {
     @inlinable
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
         let n = try Int64(decoder: &decoder)

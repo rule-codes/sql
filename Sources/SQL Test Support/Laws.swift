@@ -290,7 +290,7 @@ extension Laws {
     public static func violations(of migrator: SQL.Migrator<SQL.Recording>, locked: String) async throws(ISO.`9075`.Error) -> [Violation] {
         let collector = Collector()
         let now = try await lock(of: migrator).split(separator: "\n").map(String.init)
-        let before = locked.split(separator: "\n").map(String.init)
+        let before = locked.split(whereSeparator: \.isNewline).map(String.init)
         for (index, line) in now.enumerated() {
             if index < before.count {
                 collector.expect("a migration does not change once it is locked", line, before[index])
