@@ -65,6 +65,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/snapshot", branch: "main"),
         .package(url: "https://github.com/rule-codes/test-runner", branch: "main", traits: ["SwiftSyntax"]),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -91,6 +92,7 @@ let package = Package(
                 .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["ISO_4217"])),
                 .product(name: "NIST FIPS 180", package: "nist-fips-180", condition: .when(traits: ["NIST_FIPS_180"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .macro(

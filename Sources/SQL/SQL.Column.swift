@@ -1,6 +1,8 @@
 public import ISO_9075_2
+import Product_Macro
 
 extension SQL {
+    @Memberwise
     public struct Column<Root: SQL.Table> {
         public let name: String
         public let isWritable: Bool
@@ -9,24 +11,6 @@ extension SQL {
         package let decoding: @Sendable (ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
         public let jsonEncoding: @Sendable (ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
         public let keyPath: PartialKeyPath<Root>?
-
-        package init(
-            name: String,
-            isWritable: Bool,
-            render: @escaping (Root) -> ISO.`9075`.`2`.Fragment,
-            isNull: @escaping (Root) -> Bool,
-            decoding: @escaping @Sendable (ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment,
-            jsonEncoding: @escaping @Sendable (ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment,
-            keyPath: PartialKeyPath<Root>?
-        ) {
-            self.name = name
-            self.isWritable = isWritable
-            self.render = render
-            self.isNull = isNull
-            self.decoding = decoding
-            self.jsonEncoding = jsonEncoding
-            self.keyPath = keyPath
-        }
 
         package init<Value: SQL.Query.Representable & SQL.Query.Bindable>(
             name: String,
