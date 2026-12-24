@@ -24,8 +24,8 @@
         public static func functions(
             over database: some ISO.`9075`.`3`.Database,
             in context: @escaping @Sendable () -> Head.Owner.Context
-        ) -> (Head.Function, Tail.Functions) {
-            (Head.function(over: database, in: context), Tail.functions(over: database, in: context))
+        ) -> Interface::Interface.Values<Head.Function, Tail.Functions> {
+            .init(Head.function(over: database, in: context), Tail.functions(over: database, in: context))
         }
     }
 #endif
