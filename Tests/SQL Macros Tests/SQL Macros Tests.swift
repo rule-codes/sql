@@ -1,6 +1,8 @@
 import SQL_Macros_Implementation
+import SwiftParser
 import SwiftSyntax
 import SwiftSyntaxMacroExpansion
+import SwiftSyntaxMacros
 import SwiftSyntaxMacrosGenericTestSupport
 import Testing
 
@@ -41,6 +43,29 @@ enum `SQL Macros Tests` {}
 extension `SQL Macros Tests` {
     @Suite
     struct `Table macro` {
+        @Test func `availability inside a condition stands on its own lines before the extension`() {
+            let file = Parser.parse(
+                source: """
+                    #if os(iOS)
+                    @available(iOS 18, *)
+                    #endif
+                    @Table
+                    struct Reminder {
+                      let id: Int
+                    }
+                    """
+            )
+            let context = BasicMacroExpansionContext(
+                sourceFiles: [file: .init(moduleName: "Module", fullFilePath: "/Reminder.swift")]
+            )
+            let expansion = file.expand(
+                macroSpecs: ["Table": MacroSpec(type: TableMacro.self)],
+                contextGenerator: { _ in context }
+            )
+
+            #expect(expansion.description.contains("#if os(iOS)\n@available(iOS 18, *)\n#endif\nnonisolated extension"))
+        }
+
         @Test func `a table names its columns through SQL module selectors`() {
             assertTableMacro {
                 """

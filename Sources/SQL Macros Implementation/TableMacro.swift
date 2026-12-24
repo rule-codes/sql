@@ -1,3 +1,4 @@
+import Algebra_Shape_Syntax
 import SwiftBasicFormat
 import SwiftDiagnostics
 import SwiftParser
@@ -698,7 +699,7 @@ extension TableMacro: ExtensionMacro {
         return [
             DeclSyntax(
                 """
-                \(declaration.attributes.availability)\(nonisolated)extension \(type)\
+                \(Algebra.Shape.Syntax.Availability.attributes(of: declaration.attributes))\(nonisolated)extension \(type)\
                 \(conformances.isEmpty ? "" : ": \(conformances, separator: ", ")") {
                 \(raw: extensionMembers.map(\.trimmedDescription).joined(separator: "\n"))
                 }

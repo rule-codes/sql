@@ -36,6 +36,7 @@ let package = Package(
         .trait(name: "Test", description: "SQL Test: the snapshot strategies of a statement, an expression and the rows a query returns, over the package snapshot"),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/algebra", branch: "main", traits: [.defaults, "Syntax"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/cache", branch: "main"),
@@ -95,6 +96,7 @@ let package = Package(
         .macro(
             name: "SQL Macros Implementation",
             dependencies: [
+                .product(name: "Algebra Shape Syntax", package: "algebra"),
                 .product(name: "SwiftBasicFormat", package: "swift-syntax"),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
                 .product(name: "SwiftDiagnostics", package: "swift-syntax"),
