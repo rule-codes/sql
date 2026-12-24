@@ -71,14 +71,6 @@ extension SQL.Query.Decoding.Row where Source: ~Escapable {
     }
 
     @inlinable
-    public mutating func decode(_ columnType: UInt64.Type) throws(SQL.Query.Decoding.Error) -> UInt64? {
-        try decode(Int64.self).map { value throws(SQL.Query.Decoding.Error) in
-            guard let unsigned = UInt64(exactly: value) else { throw .overflow("\(value) as UInt64") }
-            return unsigned
-        }
-    }
-
-    @inlinable
     public mutating func decode(_ columnType: String.Type) throws(SQL.Query.Decoding.Error) -> String? {
         try next { value in
             switch value {

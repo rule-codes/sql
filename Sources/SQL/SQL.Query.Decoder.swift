@@ -33,6 +33,19 @@ extension SQL.Query {
 
 extension SQL.Query.Decoder where Self: ~Escapable {
     @inlinable
+    public mutating func decode(_ columnType: UInt64.Type) throws(SQL.Query.Decoding.Error) -> UInt64? {
+        try decode(Int64.self).map { value throws(SQL.Query.Decoding.Error) in
+            guard let unsigned = UInt64(exactly: value) else { throw .overflow("\(value) as UInt64") }
+            return unsigned
+        }
+    }
+
+    @inlinable
+    public mutating func decode(_ columnType: Bool.Type) throws(SQL.Query.Decoding.Error) -> Bool? {
+        try decode(Int64.self).map { $0 != 0 }
+    }
+
+    @inlinable
     public mutating func decode(_ columnType: ISO.`9075`.`2`.Value.Type) throws(SQL.Query.Decoding.Error) -> ISO.`9075`.`2`.Value? {
         try decode(String.self).map(ISO.`9075`.`2`.Value.text)
     }
