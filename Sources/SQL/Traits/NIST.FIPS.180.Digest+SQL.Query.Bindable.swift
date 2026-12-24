@@ -1,4 +1,4 @@
-#if NIST_FIPS_180_4
+#if NIST_FIPS_180
     public import ISO_9075_2
     public import NIST_FIPS_180
 

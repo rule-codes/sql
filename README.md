@@ -38,6 +38,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Slug`
 - `Decimal`
 - `ISO_4217`
+- `NIST_FIPS_180`
 - `NIST_FIPS_180_4`
 - `JSON`
 - `Interface`

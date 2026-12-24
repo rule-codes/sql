@@ -1,4 +1,4 @@
-#if NIST_FIPS_180_4
+#if NIST_FIPS_180
     import Byte
     import IETF_RFC_9562
     import NIST_FIPS_180
