@@ -1,17 +1,17 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL {
     public struct Expression<QueryValue>: Sendable, SQL.Statement {
-        public let fragment: ISO.`9075`.Fragment
+        public let fragment: ISO.`9075`.`2`.Fragment
 
         public init(
-            _ fragment: ISO.`9075`.Fragment,
+            _ fragment: ISO.`9075`.`2`.Fragment,
             as queryValueType: QueryValue.Type = QueryValue.self
         ) {
             self.fragment = fragment
         }
 
-        public init(_ fragment: ISO.`9075`.Fragment) where QueryValue == () {
+        public init(_ fragment: ISO.`9075`.`2`.Fragment) where QueryValue == () {
             self.fragment = fragment
         }
 
@@ -29,7 +29,7 @@ extension SQL {
 extension SQL.Expression {
     public typealias From = Never
 
-    public var query: ISO.`9075`.Fragment { fragment }
+    public var query: ISO.`9075`.`2`.Fragment { fragment }
 }
 
 extension SQL.Expression: Swift.Equatable where QueryValue: Swift.Equatable {}

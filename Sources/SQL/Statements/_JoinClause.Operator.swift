@@ -1,8 +1,8 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension _JoinClause {
     struct Operator {
-        let fragment: ISO.`9075`.Fragment
+        let fragment: ISO.`9075`.`2`.Fragment
     }
 }
 

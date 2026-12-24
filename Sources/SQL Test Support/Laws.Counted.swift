@@ -6,7 +6,7 @@ extension Laws {
 }
 
 extension Laws.Counted {
-    func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> Int {
+    func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> Int {
         try Laws.count(Laws.counter, in: connection)
     }
 }

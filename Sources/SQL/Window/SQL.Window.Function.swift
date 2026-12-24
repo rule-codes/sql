@@ -1,12 +1,12 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Window {
     public struct Function<QueryValue> {
-        let call: ISO.`9075`.Fragment
+        let call: ISO.`9075`.`2`.Fragment
         let window: Over
 
-        init(_ name: String, _ arguments: [ISO.`9075`.Fragment] = []) {
-            var call = ISO.`9075`.Fragment()
+        init(_ name: String, _ arguments: [ISO.`9075`.`2`.Fragment] = []) {
+            var call = ISO.`9075`.`2`.Fragment()
             call.segments.reserveCapacity(arguments.reduce(2) { $0 + $1.segments.count + 1 })
             call.append(sql: name + "(")
             call.append(arguments, separator: ", ")
@@ -14,7 +14,7 @@ extension SQL.Window {
             self.init(call: call)
         }
 
-        init(call: ISO.`9075`.Fragment, window: Over = .specification(ISO.`9075`.Fragment())) {
+        init(call: ISO.`9075`.`2`.Fragment, window: Over = .specification(ISO.`9075`.`2`.Fragment())) {
             self.call = call
             self.window = window
         }
@@ -28,7 +28,7 @@ extension SQL.Window {
 extension SQL.Window.Function: Sendable {}
 
 extension SQL.Window.Function: SQL.Query.Expression {
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         switch window {
         case .specification(let specification): "\(call) OVER (\(specification))"
         case .name(let name): "\(call) OVER \(quote: name)"

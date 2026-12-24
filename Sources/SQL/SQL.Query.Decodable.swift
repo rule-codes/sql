@@ -1,6 +1,6 @@
 public import Byte
 public import Cardinal
-public import IETF_RFC_4122
+public import IETF_RFC_9562
 public import Time
 
 extension SQL.Query {
@@ -158,10 +158,10 @@ extension UInt64: SQL.Query.Decodable {
     }
 }
 
-extension IETF.RFC.`4122`.UUID: SQL.Query.Decodable {
+extension IETF.RFC.`9562`.UUID: SQL.Query.Decodable {
     @inlinable
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
-        guard let result = try decoder.decode(IETF.RFC.`4122`.UUID.self)
+        guard let result = try decoder.decode(IETF.RFC.`9562`.UUID.self)
         else { throw .missingRequiredColumn }
         self = result
     }

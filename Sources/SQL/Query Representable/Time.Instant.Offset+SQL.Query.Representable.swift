@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 public import Time
 
 extension Time.Instant.Offset: SQL.Query.Representable {
@@ -10,11 +10,11 @@ extension Time.Instant.Offset: SQL.Query.Representable {
 }
 
 extension Time.Instant.Offset: SQL.Query.Bindable {
-    public var parameter: ISO.`9075`.Value {
+    public var parameter: ISO.`9075`.`2`.Value {
         do throws(Time.Instant.Error) {
             return .int(try value)
         } catch {
-            return .invalid(ISO.`9075`.Value.Failure(error))
+            return .invalid(ISO.`9075`.`2`.Value.Failure(error))
         }
     }
 }

@@ -1,6 +1,6 @@
-public import ISO_9075
+public import ISO_9075_2
 
-extension ISO.`9075`.Fragment.StringInterpolation {
+extension ISO.`9075`.`2`.Fragment.StringInterpolation {
     public mutating func appendInterpolation<QueryValue: SQL.Query.Bindable>(
         _ output: QueryValue.QueryOutput,
         as representableType: QueryValue.Type
@@ -39,6 +39,6 @@ extension ISO.`9075`.Fragment.StringInterpolation {
             appendInterpolation(quote: schema)
             appendLiteral(".")
         }
-        appendInterpolation(ISO.`9075`.Identifier(primary.correlation ?? primary.name, key: ObjectIdentifier(T.self)))
+        appendInterpolation(ISO.`9075`.`2`.Identifier(primary.correlation ?? primary.name, key: ObjectIdentifier(T.self)))
     }
 }

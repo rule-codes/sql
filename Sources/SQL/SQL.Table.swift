@@ -1,5 +1,5 @@
 import Cardinal
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL {
     @dynamicMemberLookup
@@ -34,7 +34,7 @@ extension SQL.Table {
         SQL.Where(scope: .empty)
     }
 
-    static var _allColumnsFragment: ISO.`9075`.Fragment {
+    static var _allColumnsFragment: ISO.`9075`.`2`.Fragment {
         columns.fragment
     }
 
@@ -44,15 +44,15 @@ extension SQL.Table {
         columns[keyPath: keyPath]
     }
 
-    public var query: ISO.`9075`.Fragment {
+    public var query: ISO.`9075`.`2`.Fragment {
         "SELECT \(Definition.all.map { "\($0.render(self)) AS \(quote: $0.name)" }.joined(separator: ", "))"
     }
 
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         _allFragments.joined(separator: ", ")
     }
 
-    public var _allFragments: [ISO.`9075`.Fragment] {
+    public var _allFragments: [ISO.`9075`.`2`.Fragment] {
         Definition.all.map { $0.render(self) }
     }
 }
@@ -70,8 +70,8 @@ extension SQL.Table {
 
 extension SQL.Table {
     public static func newest(
-        @SQL.Query.Builder<()> per partition: (Definition) -> [ISO.`9075`.Fragment],
-        @SQL.Query.Builder<()> by order: (Definition) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<()> per partition: (Definition) -> [ISO.`9075`.`2`.Fragment],
+        @SQL.Query.Builder<()> by order: (Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> SQL.SelectOf<Self> {
         SQL.Where<Self>().newest(per: partition, by: order)
     }

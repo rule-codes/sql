@@ -1,4 +1,4 @@
-import ISO_9075
+import ISO_9075_2
 import SQL
 import SQL_Macros
 import Testing
@@ -14,7 +14,7 @@ extension `Insert Tests` {
                 where: { $0.isCompleted.eq(false) },
                 where: { row, _ in row.isCompleted.eq(true) }
             )
-            #expect(throws: ISO.`9075`.Value.Failure.self) { try Numbered().render(insert.query) }
+            #expect(throws: ISO.`9075`.`2`.Value.Failure.self) { try Numbered().render(insert.query) }
         }
 
         @Test func `with assignments renders the update where`() throws {

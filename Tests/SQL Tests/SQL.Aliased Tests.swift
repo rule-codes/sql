@@ -1,5 +1,5 @@
 import Foundation
-import ISO_9075
+import ISO_9075_2
 import SQL
 import SQL_Macros
 import SQL_Test_Support
@@ -13,7 +13,7 @@ private func sql(_ statement: some SQL.Statement) throws -> String {
 
 private struct Tone: SQL.Query.Expression {
     typealias QueryValue = Int
-    var fragment: ISO.`9075`.Fragment { "tone" }
+    var fragment: ISO.`9075`.`2`.Fragment { "tone" }
 }
 
 @Suite struct `SQL.Aliased Tests` {

@@ -1146,7 +1146,7 @@ extension TableMacro: MemberMacro {
                 \(raw: access)init(
                 \(raw: selectionInitArguments)
                 ) {
-                var all: [ISO.`9075`.Fragment] = []
+                var all: [ISO.`9075`.`2`.Fragment] = []
                 \(raw: selectionAssignment)self.all = all
                 }
                 """
@@ -1310,7 +1310,7 @@ extension TableMacro: MemberMacro {
                     \(raw: access)static func \(identifier)(
                     \(firstName) \(identifier): some \(moduleName)::SQL.Query.Expression<\(valueType)>
                     ) -> Self {
-                    var all: [ISO.`9075`.Fragment] = []
+                    var all: [ISO.`9075`.`2`.Fragment] = []
                     \(raw: staticInitialization)return Self(all: all)
                     }
                     """
@@ -1441,7 +1441,7 @@ extension TableMacro: MemberMacro {
                 var writable: [\(moduleName)::SQL.Column<QueryValue>] = []
                 \(raw: writableColumnsAssignment)return writable
                 }
-                \(raw: access)var fragment: ISO.`9075`.Fragment {
+                \(raw: access)var fragment: ISO.`9075`.`2`.Fragment {
                 "\(raw: selectedColumns.map { c, _ in #"\(self.\#(c))"# }.joined(separator: ", "))"
                 }
                 }
@@ -1449,7 +1449,7 @@ extension TableMacro: MemberMacro {
                 """
                 \(raw: access)\(nonisolated)struct Selection: \(moduleName)::SQL.Selection {
                 \(raw: access)typealias QueryValue = \(type.trimmed)
-                \(raw: access)let all: [ISO.`9075`.Fragment]
+                \(raw: access)let all: [ISO.`9075`.`2`.Fragment]
                 \(selectionInitializers, separator: "\n")
                 }
                 """,

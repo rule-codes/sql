@@ -1,9 +1,9 @@
 #if IETF_RFC_9110
     public import IETF_RFC_9110
-    public import ISO_9075
+    public import ISO_9075_2
 
     extension IETF.RFC.`9110`.Message.Headers: SQL.Query.Bindable {
-        public var parameter: ISO.`9075`.Value {
+        public var parameter: ISO.`9075`.`2`.Value {
             var lines = ""
             for field in self {
                 do throws(IETF.RFC.`9110`.Field.Error) {
@@ -11,7 +11,7 @@
                     if !lines.isEmpty { lines += "\n" }
                     lines += checked.description
                 } catch {
-                    return .invalid(ISO.`9075`.Value.Failure("\(field.name) is no header field: \(error)"))
+                    return .invalid(ISO.`9075`.`2`.Value.Failure("\(field.name) is no header field: \(error)"))
                 }
             }
             return .text(lines)

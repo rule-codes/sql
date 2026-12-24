@@ -1,10 +1,10 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Updates {
     @dynamicMemberLookup
     public struct Group<Values: SQL.Table> where Values.QueryOutput: SQL.Table {
         package let group: SQL.Columns.Group<Base, Values>
-        package var updates: [(String, ISO.`9075`.Fragment)] = []
+        package var updates: [(String, ISO.`9075`.`2`.Fragment)] = []
 
         package init(group: SQL.Columns.Group<Base, Values>) {
             self.group = group

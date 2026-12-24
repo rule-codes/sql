@@ -1,6 +1,6 @@
 public import Byte
 public import Cardinal
-public import ISO_9075
+public import ISO_9075_2
 
 public protocol _OptionalProtocol<Wrapped> {
     associatedtype Wrapped
@@ -17,7 +17,7 @@ extension [Byte]: _OptionalPromotable {}
 extension Optional: SQL.Query.Bindable where Wrapped: SQL.Query.Bindable {
     public typealias QueryValue = Wrapped.QueryValue?
 
-    public var parameter: ISO.`9075`.Value {
+    public var parameter: ISO.`9075`.`2`.Value {
         self?.parameter ?? .null
     }
 }
@@ -36,7 +36,7 @@ extension Optional: SQL.Query.Decodable where Wrapped: SQL.Query.Decodable {
 extension Optional: SQL.Query.Expression where Wrapped: SQL.Query.Expression {
     public typealias QueryValue = Wrapped.QueryValue?
 
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         _allFragments.joined(separator: ", ")
     }
 
@@ -44,7 +44,7 @@ extension Optional: SQL.Query.Expression where Wrapped: SQL.Query.Expression {
         Wrapped._columnWidth
     }
 
-    public var _allFragments: [ISO.`9075`.Fragment] {
+    public var _allFragments: [ISO.`9075`.`2`.Fragment] {
         self?._allFragments ?? Array(repeating: "NULL", count: Int(bitPattern: Self._columnWidth))
     }
 }
@@ -68,15 +68,15 @@ extension Optional: SQL.Query.Representable where Wrapped: SQL.Query.Representab
     }
 
     @inlinable
-    public static func fragment(decoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+    public static func fragment(decoding fragment: ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment {
         Wrapped.fragment(decoding: fragment)
     }
 
-    public static func _queryFragment(jsonEncoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+    public static func _queryFragment(jsonEncoding fragment: ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment {
         Wrapped._queryFragment(jsonEncoding: fragment)
     }
 
-    public static func _queryFragment(jsonDecoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+    public static func _queryFragment(jsonDecoding fragment: ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment {
         Wrapped._queryFragment(jsonDecoding: fragment)
     }
 }
@@ -135,7 +135,7 @@ extension Optional.Definition.Primary {
         \.[member: \Wrapped.PrimaryKey.self, column: Wrapped.columns.primaryKey.keyPath]
     }
 
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         Wrapped.columns.primaryKey.fragment
     }
 }
@@ -151,7 +151,7 @@ extension Optional.Definition.Primary: SQL.Columns.Writable
 where Wrapped.Definition.Primary: SQL.Columns.Writable {}
 
 extension Optional: SQL.Selection where Wrapped: SQL.Selection {
-    public var all: [ISO.`9075`.Fragment] {
+    public var all: [ISO.`9075`.`2`.Fragment] {
         self?.all
             ?? Wrapped.QueryValue.Definition.all.map { "NULL AS \(quote: $0.name)" }
     }
@@ -177,5 +177,5 @@ extension SQL.Query.Expression where QueryValue: _OptionalProtocol {
 extension _UnwrapExpression {
     public typealias QueryValue = Base.QueryValue.Wrapped
 
-    public var fragment: ISO.`9075`.Fragment { base.fragment }
+    public var fragment: ISO.`9075`.`2`.Fragment { base.fragment }
 }

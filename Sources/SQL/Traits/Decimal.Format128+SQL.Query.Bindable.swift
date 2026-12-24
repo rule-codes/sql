@@ -1,9 +1,9 @@
 #if Decimal
     public import Decimal
-    public import ISO_9075
+    public import ISO_9075_2
 
     extension Decimal.Format128: SQL.Query.Bindable {
-        public var parameter: ISO.`9075`.Value {
+        public var parameter: ISO.`9075`.`2`.Value {
             var bytes: [UInt8] = []
             text.render(appending: &bytes, notation: .plain)
             return String(decoding: bytes, as: UTF8.self).parameter

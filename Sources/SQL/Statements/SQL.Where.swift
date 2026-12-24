@@ -1,6 +1,6 @@
 // swift-format-ignore-file: AmbiguousTrailingClosureOverload
 
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Table {
     public static func `where`(
@@ -17,7 +17,7 @@ extension SQL.Table {
     }
 
     public static func `where`(
-        @SQL.Query.Builder<Bool> _ predicate: (Definition) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<Bool> _ predicate: (Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> SQL.Where<Self> {
         SQL.Where(predicates: predicate(columns))
     }
@@ -26,10 +26,10 @@ extension SQL.Table {
 extension SQL {
     @dynamicMemberLookup
     public struct Where<From: SQL.Table>: Sendable {
-        var predicates: [ISO.`9075`.Fragment]
+        var predicates: [ISO.`9075`.`2`.Fragment]
         var scope: Scope
 
-        package init(predicates: [ISO.`9075`.Fragment] = [], scope: Scope = .default) {
+        package init(predicates: [ISO.`9075`.`2`.Fragment] = [], scope: Scope = .default) {
             self.predicates = predicates
             self.scope = scope
         }
@@ -223,7 +223,7 @@ extension SQL.Where: SQL.Query.Select {
     }
 
     public func `where`(
-        @SQL.Query.Builder<Bool> _ predicate: (From.Definition) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<Bool> _ predicate: (From.Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self {
         Self(predicates: predicates + predicate(From.columns), scope: scope)
     }
@@ -302,7 +302,7 @@ extension SQL.Where: SQL.Query.Select {
 
     public func order(
         @SQL.Query.Builder<()>
-        by ordering: (From.Definition) -> [ISO.`9075`.Fragment]
+        by ordering: (From.Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> SQL.SelectOf<From> {
         select().order(by: ordering)
     }
@@ -313,7 +313,7 @@ extension SQL.Where: SQL.Query.Select {
 
     public func limit(
         @SQL.Query.Builder<Int>
-        _ maxLength: (From.Definition) -> [ISO.`9075`.Fragment]
+        _ maxLength: (From.Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> SQL.SelectOf<From> {
         select().limit(maxLength)
     }
@@ -324,7 +324,7 @@ extension SQL.Where: SQL.Query.Select {
 
     public func offset(
         @SQL.Query.Builder<Int>
-        _ offset: (From.Definition) -> [ISO.`9075`.Fragment]
+        _ offset: (From.Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> SQL.SelectOf<From> {
         select().offset(offset)
     }
@@ -354,7 +354,7 @@ extension SQL.Where: SQL.Query.Select {
         )
     }
 
-    public var query: ISO.`9075`.Fragment {
+    public var query: ISO.`9075`.`2`.Fragment {
         select().query
     }
 }

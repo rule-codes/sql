@@ -1,10 +1,10 @@
 public import Foundation
-public import ISO_9075
+public import ISO_9075_2
 public import SQL
 import Time
 
 extension Date: SQL.Query.Bindable {
-    public var parameter: ISO.`9075`.Value {
+    public var parameter: ISO.`9075`.`2`.Value {
         let seconds = timeIntervalSince1970.rounded(.down)
         return .timestamp(
             Time.Instant(

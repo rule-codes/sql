@@ -1,7 +1,7 @@
 import SQL
 
 extension Laws {
-    static func pages(on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Violation] {
+    static func pages(on connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> [Violation] {
         typealias Entry = Turned.Entry
         typealias Word = Turned.Word
         typealias Place = Turned.Place
@@ -27,8 +27,8 @@ extension Laws {
             func turn<Row, Start>(
                 _ law: String,
                 _ expected: [Row],
-                _ page: (Start?) throws(ISO.`9075`.Error) -> SQL.Paged<Row, Start>
-            ) throws(ISO.`9075`.Error) where Row: Equatable {
+                _ page: (Start?) throws(ISO.`9075`.`3`.Error) -> SQL.Paged<Row, Start>
+            ) throws(ISO.`9075`.`3`.Error) where Row: Equatable {
                 var rows: [Row] = []
                 var start: Start?
                 var pages = 0
@@ -41,55 +41,55 @@ extension Laws {
                 collector.expect("\(law), \(limit) at a time", rows, expected)
             }
 
-            try turn("pages of rows equal in the ordered column share no row and skip none", [5, 1, 2, 3, 4]) { start throws(ISO.`9075`.Error) in
+            try turn("pages of rows equal in the ordered column share no row and skip none", [5, 1, 2, 3, 4]) { start throws(ISO.`9075`.`3`.Error) in
                 try Entry.all.fetch.page(connection, select: { $0.id }, by: { $0.due.asc() }, after: start, limit: limit)
             }
-            try turn("a descending order turns its pages the other way round, key included", [4, 3, 2, 1, 5]) { start throws(ISO.`9075`.Error) in
+            try turn("a descending order turns its pages the other way round, key included", [4, 3, 2, 1, 5]) { start throws(ISO.`9075`.`3`.Error) in
                 try Entry.all.fetch.page(connection, select: { $0.id }, by: { $0.due.desc() }, after: start, limit: limit)
             }
-            try turn("pages order by several columns, each in its own direction", [5, 2, 1, 3, 4]) { start throws(ISO.`9075`.Error) in
+            try turn("pages order by several columns, each in its own direction", [5, 2, 1, 3, 4]) { start throws(ISO.`9075`.`3`.Error) in
                 try Entry.all.fetch.page(connection, select: { $0.id }, by: { ($0.list.desc(), $0.due.asc()) }, after: start, limit: limit)
             }
-            try turn("pages in ascending order show the null rows last", [4, 2, 5, 1, 3]) { start throws(ISO.`9075`.Error) in
+            try turn("pages in ascending order show the null rows last", [4, 2, 5, 1, 3]) { start throws(ISO.`9075`.`3`.Error) in
                 try Entry.all.fetch.page(connection, select: { $0.id }, by: { $0.seen.asc() }, after: start, limit: limit)
             }
-            try turn("pages in descending order show the null rows first", [3, 1, 5, 2, 4]) { start throws(ISO.`9075`.Error) in
+            try turn("pages in descending order show the null rows first", [3, 1, 5, 2, 4]) { start throws(ISO.`9075`.`3`.Error) in
                 try Entry.all.fetch.page(connection, select: { $0.id }, by: { $0.seen.desc() }, after: start, limit: limit)
             }
-            try turn("pages show the null rows first where the order says so", [1, 3, 4, 2, 5]) { start throws(ISO.`9075`.Error) in
+            try turn("pages show the null rows first where the order says so", [1, 3, 4, 2, 5]) { start throws(ISO.`9075`.`3`.Error) in
                 try Entry.all.fetch.page(connection, select: { $0.id }, by: { $0.seen.asc(nulls: .first) }, after: start, limit: limit)
             }
-            try turn("pages show the null rows last where the order says so", [5, 2, 4, 3, 1]) { start throws(ISO.`9075`.Error) in
+            try turn("pages show the null rows last where the order says so", [5, 2, 4, 3, 1]) { start throws(ISO.`9075`.`3`.Error) in
                 try Entry.all.fetch.page(connection, select: { $0.id }, by: { $0.seen.desc(nulls: .last) }, after: start, limit: limit)
             }
-            try turn("a filter holds on every page", [1, 3, 4]) { start throws(ISO.`9075`.Error) in
+            try turn("a filter holds on every page", [1, 3, 4]) { start throws(ISO.`9075`.`3`.Error) in
                 try Entry.where { $0.list.eq("a") }.fetch.page(connection, select: { $0.id }, by: { $0.due.asc() }, after: start, limit: limit)
             }
-            try turn("pages order by the key alone", entries) { start throws(ISO.`9075`.Error) in
+            try turn("pages order by the key alone", entries) { start throws(ISO.`9075`.`3`.Error) in
                 try Entry.all.fetch.page(connection, after: start, limit: limit)
             }
-            try turn("pages order by the key alone, newest first", [5, 4, 3, 2, 1]) { start throws(ISO.`9075`.Error) in
+            try turn("pages order by the key alone, newest first", [5, 4, 3, 2, 1]) { start throws(ISO.`9075`.`3`.Error) in
                 try Entry.all.fetch.page(connection, select: { $0.id }, before: start, limit: limit)
             }
-            try turn("a text key makes an order unique", ["e", "a", "b", "c", "d"]) { start throws(ISO.`9075`.Error) in
+            try turn("a text key makes an order unique", ["e", "a", "b", "c", "d"]) { start throws(ISO.`9075`.`3`.Error) in
                 try Word.all.fetch.page(connection, select: { $0.name }, by: { $0.due.asc() }, after: start, limit: limit)
             }
-            try turn("a key of several columns makes an order unique", places) { start throws(ISO.`9075`.Error) in
+            try turn("a key of several columns makes an order unique", places) { start throws(ISO.`9075`.`3`.Error) in
                 try Place.all.fetch.page(connection, by: { $0.due.asc() }, after: start, limit: limit)
             }
-            try turn("a key of several columns descends in each of them", Array(places.reversed())) { start throws(ISO.`9075`.Error) in
+            try turn("a key of several columns descends in each of them", Array(places.reversed())) { start throws(ISO.`9075`.`3`.Error) in
                 try Place.all.fetch.page(connection, before: start, limit: limit)
             }
-            try turn("a table without a key turns in the unique order its caller states", marks) { start throws(ISO.`9075`.Error) in
+            try turn("a table without a key turns in the unique order its caller states", marks) { start throws(ISO.`9075`.`3`.Error) in
                 try Mark.all.fetch.page(connection, unique: { $0.entry.asc() }, after: start, limit: limit)
             }
-            try turn("distinct values turn in the unique order their caller states", ["a", "b", "c"]) { start throws(ISO.`9075`.Error) in
+            try turn("distinct values turn in the unique order their caller states", ["a", "b", "c"]) { start throws(ISO.`9075`.`3`.Error) in
                 try Mark.select { $0.list }.distinct().fetch.page(connection, unique: { $0.list.asc() }, after: start, limit: limit)
             }
-            try turn("groups turn in an order by their aggregate and their column", ["a", "b", "c"]) { start throws(ISO.`9075`.Error) in
+            try turn("groups turn in an order by their aggregate and their column", ["a", "b", "c"]) { start throws(ISO.`9075`.`3`.Error) in
                 try Mark.group(by: \.list).select { $0.list }.fetch.page(connection, unique: { ($0.entry.count().desc(), $0.list.asc()) }, after: start, limit: limit)
             }
-            try turn("the rows of a join turn in the unique order their caller states", ["b", "a", "b", "c", "a"]) { start throws(ISO.`9075`.Error) in
+            try turn("the rows of a join turn in the unique order their caller states", ["b", "a", "b", "c", "a"]) { start throws(ISO.`9075`.`3`.Error) in
                 try Entry.join(Mark.all) { $0.id.eq($1.entry) }.select { $1.list }.fetch.page(connection, unique: { ($0.due.asc(), $1.entry.asc()) }, after: start, limit: limit)
             }
         }

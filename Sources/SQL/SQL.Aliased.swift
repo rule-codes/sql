@@ -1,5 +1,5 @@
 public import Cardinal
-public import ISO_9075
+public import ISO_9075_2
 import Standard_Library_Extensions
 
 extension SQL.Table {
@@ -57,7 +57,7 @@ extension SQL.Aliased: SQL.Draft where Base: SQL.Draft {
 extension SQL.Aliased: SQL.Query.Expression where Base: SQL.Query.Expression {
     public typealias QueryValue = Self
 
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         base.fragment
     }
 
@@ -65,13 +65,13 @@ extension SQL.Aliased: SQL.Query.Expression where Base: SQL.Query.Expression {
         Base._columnWidth
     }
 
-    public var _allFragments: [ISO.`9075`.Fragment] {
+    public var _allFragments: [ISO.`9075`.`2`.Fragment] {
         base._allFragments
     }
 }
 
 extension SQL.Aliased: SQL.Query.Bindable where Base: SQL.Query.Bindable {
-    public var parameter: ISO.`9075`.Value {
+    public var parameter: ISO.`9075`.`2`.Value {
         base.parameter
     }
 }
@@ -121,11 +121,11 @@ extension SQL.Aliased: Encodable where Base: Encodable {
     }
 }
 
-extension ISO.`9075`.Fragment {
+extension ISO.`9075`.`2`.Fragment {
     package func aliasing<T: SQL.Table, Name: SQL.Alias>(
         _ table: T.Type,
         as alias: Name.Type
-    ) -> ISO.`9075`.Fragment {
+    ) -> ISO.`9075`.`2`.Fragment {
         var query = self
         let key = ObjectIdentifier(T.self)
         for index in query.segments.indices {
@@ -134,7 +134,7 @@ extension ISO.`9075`.Fragment {
                 identifier.key == key
             else { continue }
             query.segments[index] = .identifier(
-                ISO.`9075`.Identifier(Name.name, key: ObjectIdentifier(SQL.Aliased<T, Name>.self))
+                ISO.`9075`.`2`.Identifier(Name.name, key: ObjectIdentifier(SQL.Aliased<T, Name>.self))
             )
         }
         return query

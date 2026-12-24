@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 import Standard_Library_Extensions
 
 extension SQL.Query.Expression where QueryValue: SQL.Query.Representable {
@@ -106,7 +106,7 @@ public struct _Null<Wrapped: SQL.Query.Expression>: SQL.Query.Expression {}
 extension _Null {
     public typealias QueryValue = Wrapped?
 
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         Wrapped?.none.fragment
     }
 }
@@ -461,7 +461,7 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Expression {
 extension SQL.Query.Partial {
     public func exists() -> some SQL.Query.Expression<Bool> {
         SQL.Expression<Bool>(
-            query.isEmpty ? ISO.`9075`.Fragment("(1 = 0)") : "EXISTS \(self.fragment)"
+            query.isEmpty ? ISO.`9075`.`2`.Fragment("(1 = 0)") : "EXISTS \(self.fragment)"
         )
     }
 }
@@ -473,11 +473,11 @@ extension SQL.Table {
 }
 
 private struct UnaryOperator<QueryValue>: SQL.Query.Expression {
-    let `operator`: ISO.`9075`.Fragment
-    let base: ISO.`9075`.Fragment
-    let separator: ISO.`9075`.Fragment
+    let `operator`: ISO.`9075`.`2`.Fragment
+    let base: ISO.`9075`.`2`.Fragment
+    let separator: ISO.`9075`.`2`.Fragment
 
-    init(operator: ISO.`9075`.Fragment, base: some SQL.Query.Expression, separator: ISO.`9075`.Fragment = " ") {
+    init(operator: ISO.`9075`.`2`.Fragment, base: some SQL.Query.Expression, separator: ISO.`9075`.`2`.Fragment = " ") {
         self.operator = `operator`
         self.base = base.fragment
         self.separator = separator
@@ -499,7 +499,7 @@ extension Sequence where Element: SQL.Query.Expression, Element.QueryValue: SQL.
 }
 
 private struct Membership: SQL.Query.Expression {
-    let fragment: ISO.`9075`.Fragment
+    let fragment: ISO.`9075`.`2`.Fragment
 
     init<Element: SQL.Query.Expression>(lhs: some SQL.Query.Expression, negated: Bool, elements: [Element])
     where Element.QueryValue: SQL.Query.Expression {
@@ -518,14 +518,14 @@ private struct Membership: SQL.Query.Expression {
 
 private struct _SequenceExpression<S: Swift.Sequence>: SQL.Query.Expression
 where S.Element: SQL.Query.Expression, S.Element.QueryValue: SQL.Query.Expression {
-    let fragment: ISO.`9075`.Fragment
+    let fragment: ISO.`9075`.`2`.Fragment
     init(elements: S) {
         fragment = elements.map { "(\($0.fragment))" }.joined(separator: ", ")
     }
 }
 
 extension UnaryOperator {
-    var fragment: ISO.`9075`.Fragment {
+    var fragment: ISO.`9075`.`2`.Fragment {
         "\(`operator`)\(separator)(\(base))"
     }
 }
@@ -533,13 +533,13 @@ extension UnaryOperator {
 extension LikeOperator {
     typealias QueryValue = Bool
 
-    var fragment: ISO.`9075`.Fragment {
-        var query: ISO.`9075`.Fragment =
+    var fragment: ISO.`9075`.`2`.Fragment {
+        var query: ISO.`9075`.`2`.Fragment =
             foldsCase
             ? """
-            (\(ISO.`9075`.Keyword.caseFoldOpen)\(string.fragment)\(ISO.`9075`.Keyword.caseFoldClose) \
-            \(ISO.`9075`.Keyword.caseInsensitiveLike) \
-            \(ISO.`9075`.Keyword.caseFoldOpen)\(pattern.fragment)\(ISO.`9075`.Keyword.caseFoldClose)
+            (\(ISO.`9075`.`2`.Keyword.caseFoldOpen)\(string.fragment)\(ISO.`9075`.`2`.Keyword.caseFoldClose) \
+            \(ISO.`9075`.`2`.Keyword.caseInsensitiveLike) \
+            \(ISO.`9075`.`2`.Keyword.caseFoldOpen)\(pattern.fragment)\(ISO.`9075`.`2`.Keyword.caseFoldClose)
             """
             : "(\(string.fragment) LIKE \(pattern.fragment)"
         if let escape {

@@ -1,4 +1,4 @@
-import ISO_9075
+import ISO_9075_2
 import SQL
 import SQL_Macros
 import Testing
@@ -10,14 +10,14 @@ struct Subtask {
     var name = ""
 }
 
-struct Insensitive: ISO.`9075`.Dialect {
+struct Insensitive: ISO.`9075`.`2`.Dialect {
     func placeholder(_ position: Ordinal) -> String { "$\(position)" }
     var caseInsensitiveLike: String { "ILIKE" }
     var caseFoldOpen: String { "" }
     var caseFoldClose: String { "" }
 }
 
-private func sql(_ fragment: ISO.`9075`.Fragment) throws(ISO.`9075`.Value.Failure) -> String {
+private func sql(_ fragment: ISO.`9075`.`2`.Fragment) throws(ISO.`9075`.`2`.Value.Failure) -> String {
     try Numbered().render(fragment).sql
 }
 
@@ -39,7 +39,7 @@ extension `SQL Tests` {
         @Test func `an ordered-set aggregate orders within its group before its filter`() throws {
             let aggregate = SQL.Query.Aggregate<Int?>(
                 "percentile_disc",
-                [ISO.`9075`.Fragment("0.5")],
+                [ISO.`9075`.`2`.Fragment("0.5")],
                 within: Reminder.columns.id.fragment,
                 filter: Reminder.columns.isCompleted.fragment
             )
@@ -155,13 +155,13 @@ extension `SQL Tests` {
         @Test func `bind of an absent optional binds NULL`() throws {
             let title: String? = nil
             let rendering = try Numbered().render("SELECT \(bind: title)")
-            #expect(rendering == ISO.`9075`.Rendering(sql: "SELECT $1", values: [.null]))
+            #expect(rendering == ISO.`9075`.`2`.Rendering(sql: "SELECT $1", values: [.null]))
         }
 
         @Test func `bind of a present optional binds its value`() throws {
             let title: String? = "Taxes"
             let rendering = try Numbered().render("SELECT \(bind: title)")
-            #expect(rendering == ISO.`9075`.Rendering(sql: "SELECT $1", values: [.text("Taxes")]))
+            #expect(rendering == ISO.`9075`.`2`.Rendering(sql: "SELECT $1", values: [.text("Taxes")]))
         }
     }
 }

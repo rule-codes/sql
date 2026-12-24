@@ -1,10 +1,10 @@
 // swift-format-ignore-file: AmbiguousTrailingClosureOverload
 
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL {
     public struct Values<QueryValue>: SQL.Query.Partial, _SelectSource {
-        private let rows: [[ISO.`9075`.Fragment]]
+        private let rows: [[ISO.`9075`.`2`.Fragment]]
         package let _valuesElements: [SQL.Layout]
 
         public init(@SQL.Rows<QueryValue>.Builder _ values: () -> SQL.Rows<QueryValue>) {
@@ -18,12 +18,12 @@ extension SQL {
 extension SQL.Values {
     public typealias From = Never
 
-    public var query: ISO.`9075`.Fragment {
+    public var query: ISO.`9075`.`2`.Fragment {
         guard !rows.isEmpty else { return "" }
-        var query: ISO.`9075`.Fragment = "VALUES "
+        var query: ISO.`9075`.`2`.Fragment = "VALUES "
         query.append(
             rows
-                .map { "(\($0.joined(separator: ", ")))" as ISO.`9075`.Fragment }
+                .map { "(\($0.joined(separator: ", ")))" as ISO.`9075`.`2`.Fragment }
                 .joined(separator: ", ")
         )
         return query
@@ -65,7 +65,7 @@ extension SQL.Select where Joins == () {
 
     public func `where`(
         @SQL.Query.Builder<Bool>
-        _ predicate: (SQL.Columns.Values<Columns>) -> [ISO.`9075`.Fragment]
+        _ predicate: (SQL.Columns.Values<Columns>) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where From == SQL.Values<Columns> {
         var select = self
@@ -77,7 +77,7 @@ extension SQL.Select where Joins == () {
 
     public func `where`<each C: SQL.Query.Expression>(
         @SQL.Query.Builder<Bool>
-        _ predicate: (repeat SQL.Columns.Values<each C>) -> [ISO.`9075`.Fragment]
+        _ predicate: (repeat SQL.Columns.Values<each C>) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where From == SQL.Values<(repeat each C)> {
         var select = self
@@ -97,7 +97,7 @@ extension SQL.Select where Joins == () {
 
     public func order(
         @SQL.Query.Builder<()>
-        by ordering: (SQL.Columns.Values<Columns>) -> [ISO.`9075`.Fragment]
+        by ordering: (SQL.Columns.Values<Columns>) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where From == SQL.Values<Columns> {
         var select = self
@@ -109,7 +109,7 @@ extension SQL.Select where Joins == () {
 
     public func order<each C: SQL.Query.Expression>(
         @SQL.Query.Builder<()>
-        by ordering: (repeat SQL.Columns.Values<each C>) -> [ISO.`9075`.Fragment]
+        by ordering: (repeat SQL.Columns.Values<each C>) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where From == SQL.Values<(repeat each C)> {
         var select = self

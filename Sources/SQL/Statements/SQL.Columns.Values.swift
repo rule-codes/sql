@@ -1,13 +1,13 @@
-public import ISO_9075
+public import ISO_9075_2
 import Ordinal
 
 extension SQL.Columns {
     @dynamicMemberLookup
     public struct Values<Value>: SQL.Query.Expression, _SelectSource, Sendable {
-        let columns: [ISO.`9075`.Fragment]
+        let columns: [ISO.`9075`.`2`.Fragment]
         let elements: [SQL.Layout]?
 
-        package init(columns: [ISO.`9075`.Fragment], elements: [SQL.Layout]? = nil) {
+        package init(columns: [ISO.`9075`.`2`.Fragment], elements: [SQL.Layout]? = nil) {
             self.columns = columns
             self.elements = elements
         }
@@ -29,7 +29,7 @@ extension SQL.Columns.Values where Value: SQL.Query.Representable {
 extension SQL.Columns.Values {
     public typealias QueryValue = Value
 
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         columns.joined(separator: ", ")
     }
 

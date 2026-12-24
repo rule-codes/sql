@@ -1,7 +1,7 @@
 public import Byte
 public import Cardinal
-public import IETF_RFC_4122
-public import ISO_9075
+public import IETF_RFC_9562
+public import ISO_9075_2
 public import Ordinal
 public import Time
 
@@ -13,11 +13,11 @@ extension SQL.Query {
 
         var output: QueryOutput { get }
 
-        static func fragment(decoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
+        static func fragment(decoding fragment: ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
 
-        static func _queryFragment(jsonEncoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
+        static func _queryFragment(jsonEncoding fragment: ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
 
-        static func _queryFragment(jsonDecoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
+        static func _queryFragment(jsonDecoding fragment: ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
 
         static var _valuesColumns: [SQL.Layout.Column] { get }
 
@@ -29,17 +29,17 @@ extension SQL.Query {
 }
 
 extension SQL.Query.Representable {
-    public static func _queryFragment(jsonEncoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+    public static func _queryFragment(jsonEncoding fragment: ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment {
         fragment
     }
 
-    public static func _queryFragment(jsonDecoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+    public static func _queryFragment(jsonDecoding fragment: ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment {
         fragment
     }
 
     @inlinable
     @inline(__always)
-    public static func fragment(decoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
+    public static func fragment(decoding fragment: ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment {
         fragment
     }
 
@@ -62,8 +62,8 @@ extension SQL.Query.Representable where Self: SQL.Query.Decodable, Self == Query
 extension [Byte]: SQL.Query.Representable {}
 
 extension Bool: SQL.Query.Representable {
-    public static func _queryFragment(jsonEncoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment {
-        "\(ISO.`9075`.Keyword.jsonBooleanOpen)\(fragment)\(ISO.`9075`.Keyword.jsonBooleanClose)"
+    public static func _queryFragment(jsonEncoding fragment: ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment {
+        "\(ISO.`9075`.`2`.Keyword.jsonBooleanOpen)\(fragment)\(ISO.`9075`.`2`.Keyword.jsonBooleanClose)"
     }
 }
 
@@ -95,4 +95,4 @@ extension Cardinal: SQL.Query.Representable {}
 
 extension Time.Instant: SQL.Query.Representable {}
 
-extension IETF.RFC.`4122`.UUID: SQL.Query.Representable {}
+extension IETF.RFC.`9562`.UUID: SQL.Query.Representable {}

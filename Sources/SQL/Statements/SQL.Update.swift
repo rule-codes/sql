@@ -1,6 +1,6 @@
 // swift-format-ignore-file: AmbiguousTrailingClosureOverload
 
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Table {
     public static func update(
@@ -29,17 +29,17 @@ extension SQL.Keyed.Table {
 extension SQL {
     public struct Update<From: SQL.Table, Returning> {
         var isEmpty: Bool
-        var conflictResolution: ISO.`9075`.Fragment?
+        var conflictResolution: ISO.`9075`.`2`.Fragment?
         var updates: SQL.Updates<From>
-        var `where`: [ISO.`9075`.Fragment]
-        var returning: [ISO.`9075`.Fragment]
+        var `where`: [ISO.`9075`.`2`.Fragment]
+        var returning: [ISO.`9075`.`2`.Fragment]
 
         package init(
             isEmpty: Bool,
-            conflictResolution: ISO.`9075`.Fragment? = nil,
+            conflictResolution: ISO.`9075`.`2`.Fragment? = nil,
             updates: SQL.Updates<From>,
-            where: [ISO.`9075`.Fragment] = [],
-            returning: [ISO.`9075`.Fragment] = []
+            where: [ISO.`9075`.`2`.Fragment] = [],
+            returning: [ISO.`9075`.`2`.Fragment] = []
         ) {
             self.isEmpty = isEmpty
             self.conflictResolution = conflictResolution
@@ -51,7 +51,7 @@ extension SQL {
 }
 
 extension SQL.Update {
-    public func returning<R>(fragments: [ISO.`9075`.Fragment]) -> SQL.Update<From, R> {
+    public func returning<R>(fragments: [ISO.`9075`.`2`.Fragment]) -> SQL.Update<From, R> {
         SQL.Update<From, R>(
             isEmpty: isEmpty,
             conflictResolution: conflictResolution,
@@ -79,7 +79,7 @@ extension SQL.Update {
     }
 
     public func `where`(
-        @SQL.Query.Builder<Bool> _ predicate: (From.Definition) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<Bool> _ predicate: (From.Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self {
         var update = self
         update.where.append(contentsOf: predicate(From.columns))
@@ -94,11 +94,11 @@ extension SQL {
 extension SQL.Update: SQL.Statement {
     public typealias QueryValue = Returning
 
-    public var query: ISO.`9075`.Fragment {
+    public var query: ISO.`9075`.`2`.Fragment {
         guard !isEmpty, !updates.isEmpty
         else { return "" }
 
-        var query: ISO.`9075`.Fragment = "UPDATE "
+        var query: ISO.`9075`.`2`.Fragment = "UPDATE "
         if let conflictResolution {
             query.append("\(conflictResolution) ")
         }
@@ -111,7 +111,7 @@ extension SQL.Update: SQL.Statement {
         }
         query.append("\(.newline)\(updates)")
         if !`where`.isEmpty {
-            let `where`: ISO.`9075`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
+            let `where`: ISO.`9075`.`2`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
             query.append("\(.newline)WHERE \(`where`)")
         }
         if !returning.isEmpty {
@@ -122,7 +122,7 @@ extension SQL.Update: SQL.Statement {
 }
 
 extension SQL.Update {
-    public func _modifying(_ clause: ISO.`9075`.Fragment) -> Self {
+    public func _modifying(_ clause: ISO.`9075`.`2`.Fragment) -> Self {
         var update = self
         update.conflictResolution = clause
         return update
@@ -141,7 +141,7 @@ extension SQL.Update {
         _ selection: (From.Definition) -> (repeat SQL.Columns.Stored<From, each QueryValue>)
     ) -> SQL.Update<From, (repeat each QueryValue)> {
         let columns = selection(From.columns)
-        var fragments: [ISO.`9075`.Fragment] = []
+        var fragments: [ISO.`9075`.`2`.Fragment] = []
         for column in repeat each columns {
             fragments.append(column.returning)
         }
@@ -156,7 +156,7 @@ extension SQL.Update {
         returning(
             fragments: $_isSelecting.withValue(true) {
                 let values = selection(From.columns)
-                var fragments: [ISO.`9075`.Fragment] = []
+                var fragments: [ISO.`9075`.`2`.Fragment] = []
                 for value in repeat each values {
                     fragments.append(value.fragment)
                 }

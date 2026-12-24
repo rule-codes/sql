@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL {
     public struct Primary: Hashable, Sendable {
@@ -8,18 +8,18 @@ extension SQL {
 
         public var correlation: String?
 
-        public var fragment: ISO.`9075`.Fragment
+        public var fragment: ISO.`9075`.`2`.Fragment
 
         public init(
             name: String,
             schema: String? = nil,
             correlation: String? = nil,
-            fragment: ISO.`9075`.Fragment? = nil
+            fragment: ISO.`9075`.`2`.Fragment? = nil
         ) {
             self.name = name
             self.schema = schema
             self.correlation = correlation
-            self.fragment = fragment ?? ISO.`9075`.Fragment(quote: name)
+            self.fragment = fragment ?? ISO.`9075`.`2`.Fragment(quote: name)
         }
     }
 }

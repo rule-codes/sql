@@ -1,5 +1,5 @@
 import Cardinal
-import ISO_9075
+import ISO_9075_2
 import SQL
 import SQL_Macros
 import Testing
@@ -25,7 +25,7 @@ private struct Wrapping: SQL.Query.Representable, SQL.Query.Bindable, SQL.Query.
         self.init(number: try Int(decoder: &decoder))
     }
 
-    var parameter: ISO.`9075`.Value { number.parameter }
+    var parameter: ISO.`9075`.`2`.Value { number.parameter }
 }
 
 private func sql(_ statement: some SQL.Statement) throws -> String {
@@ -152,7 +152,7 @@ extension Reminder {
     }
 
     @Test func `text, a statement and a value are written into a fragment`() throws {
-        let fragment: ISO.`9075`.Fragment = "\(bind: "a") \(Reminder.select(\.id)) \(3, as: Int.self)"
+        let fragment: ISO.`9075`.`2`.Fragment = "\(bind: "a") \(Reminder.select(\.id)) \(3, as: Int.self)"
         let rendering = try Numbered().render(fragment)
         #expect(rendering.values.first == .text("a"))
         #expect(rendering.values.last == .int(3))
@@ -224,7 +224,7 @@ extension Reminder {
     }
 
     @Test func `statements in a block are listed in order`() throws {
-        func statements(@SQL.Query.Builder<_StatementClause> _ build: () -> [ISO.`9075`.Fragment]) -> [ISO.`9075`.Fragment] { build() }
+        func statements(@SQL.Query.Builder<_StatementClause> _ build: () -> [ISO.`9075`.`2`.Fragment]) -> [ISO.`9075`.`2`.Fragment] { build() }
         let listed = statements {
             Reminder.delete()
             Subtask.delete()

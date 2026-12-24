@@ -1,5 +1,5 @@
 import Byte
-import IETF_RFC_4122
+import IETF_RFC_9562
 import Time
 
 extension SQL.Query.Decoding {

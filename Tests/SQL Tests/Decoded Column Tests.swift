@@ -1,4 +1,4 @@
-import ISO_9075
+import ISO_9075_2
 import SQL
 import SQL_Macros
 import Testing
@@ -12,9 +12,9 @@ struct Packed: SQL.Query.Representable, SQL.Query.Bindable, SQL.Query.Decodable 
         self.init(output: try String(decoder: &decoder))
     }
 
-    var parameter: ISO.`9075`.Value { .text(output) }
+    var parameter: ISO.`9075`.`2`.Value { .text(output) }
 
-    static func fragment(decoding fragment: ISO.`9075`.Fragment) -> ISO.`9075`.Fragment { "unpack(\(fragment))" }
+    static func fragment(decoding fragment: ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment { "unpack(\(fragment))" }
 }
 
 @Table

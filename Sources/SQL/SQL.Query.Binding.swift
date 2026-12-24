@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Query {
     public struct Binding<QueryValue: SQL.Query.Representable & SQL.Query.Expression>: SQL.Query.Expression {
@@ -14,7 +14,7 @@ extension SQL.Query {
 }
 
 extension SQL.Query.Binding {
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         base.fragment
     }
 }

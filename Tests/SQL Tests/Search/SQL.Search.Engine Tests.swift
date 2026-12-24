@@ -1,4 +1,4 @@
-import ISO_9075
+import ISO_9075_2
 import SQL
 import SQL_Macros
 import Testing
@@ -9,7 +9,7 @@ private struct Page {
     var text: String
 }
 
-private func render(_ expression: some SQL.Query.Expression) throws -> ISO.`9075`.Rendering {
+private func render(_ expression: some SQL.Query.Expression) throws -> ISO.`9075`.`2`.Rendering {
     try Numbered().render(expression.fragment)
 }
 

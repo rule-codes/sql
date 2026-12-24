@@ -1,5 +1,5 @@
 public import Cardinal
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL {
     @dynamicMemberLookup
@@ -11,7 +11,7 @@ extension SQL {
 }
 
 extension SQL.Definition {
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         Self.all.map(\.fragment).joined(separator: ", ")
     }
 
@@ -26,7 +26,7 @@ extension SQL.Definition {
         QueryValue._columnWidth
     }
 
-    public var _allFragments: [ISO.`9075`.Fragment] {
+    public var _allFragments: [ISO.`9075`.`2`.Fragment] {
         Self.all.map(\.fragment)
     }
 }

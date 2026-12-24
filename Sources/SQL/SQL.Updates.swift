@@ -1,9 +1,9 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL {
     @dynamicMemberLookup
     public struct Updates<Base: SQL.Table> {
-        package var updates: [(String, ISO.`9075`.Fragment)] = []
+        package var updates: [(String, ISO.`9075`.`2`.Fragment)] = []
 
         init(_ body: (inout Self) -> Void) {
             body(&self)
@@ -18,7 +18,7 @@ extension SQL.Updates {
 
     mutating func set(
         _ column: SQL.Column<Base>,
-        _ value: ISO.`9075`.Fragment
+        _ value: ISO.`9075`.`2`.Fragment
     ) {
         updates.append((column.name, value))
     }
@@ -111,7 +111,7 @@ extension SQL.Updates {
 extension SQL.Updates: SQL.Query.Expression {
     public typealias QueryValue = Never
 
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         "SET \(updates.map { "\(quote: $0) = \($1)" }.joined(separator: ", "))"
     }
 }

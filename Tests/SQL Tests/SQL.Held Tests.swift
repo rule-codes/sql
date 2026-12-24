@@ -1,4 +1,4 @@
-import ISO_9075
+import ISO_9075_2
 import SQL_Macros
 import SQL_Test_Support
 import Testing
@@ -12,7 +12,7 @@ import Testing
         var taken: Int
     }
 
-    struct Lockless: ISO.`9075`.Dialect {
+    struct Lockless: ISO.`9075`.`2`.Dialect {
         func placeholder(_ position: Ordinal) -> String { "?" }
         var hold: String { "" }
     }
@@ -53,7 +53,7 @@ import Testing
     }
 
     @Test func `a select that merges rows is refused on every engine`() {
-        #expect(throws: ISO.`9075`.Value.Failure.self) { try Lockless().render(Account.distinct().held().query) }
-        #expect(throws: ISO.`9075`.Value.Failure.self) { try Lockless().render(Account.group(by: \.taken).held().query) }
+        #expect(throws: ISO.`9075`.`2`.Value.Failure.self) { try Lockless().render(Account.distinct().held().query) }
+        #expect(throws: ISO.`9075`.`2`.Value.Failure.self) { try Lockless().render(Account.group(by: \.taken).held().query) }
     }
 }

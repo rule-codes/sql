@@ -6,8 +6,8 @@ extension Laws {
 }
 
 extension Laws.Increment {
-    func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
+    func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) {
         let value = try Laws.count(Laws.counter, in: connection)
-        _ = try connection.execute("UPDATE \(Laws.counter) SET \(quote: "value") = \(ISO.`9075`.Value.int(Int64(value + 1)))")
+        _ = try connection.execute("UPDATE \(Laws.counter) SET \(quote: "value") = \(ISO.`9075`.`2`.Value.int(Int64(value + 1)))")
     }
 }

@@ -1,4 +1,4 @@
-import ISO_9075
+import ISO_9075_2
 import SQL
 import SQL_Macros
 import Testing
@@ -25,7 +25,7 @@ private func sql(_ statement: some SQL.Statement) throws -> String {
     try Numbered().render(statement.query).sql
 }
 
-private func joins(_ fragment: ISO.`9075`.Fragment) throws(ISO.`9075`.Value.Failure) -> [String] {
+private func joins(_ fragment: ISO.`9075`.`2`.Fragment) throws(ISO.`9075`.`2`.Value.Failure) -> [String] {
     try Numbered().render(fragment).sql.split(separator: "\n").compactMap { line in
         guard line.contains("JOIN ") else { return nil }
         return String(line.split(separator: " ON ")[0])

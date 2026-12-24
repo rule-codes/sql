@@ -1,15 +1,15 @@
 public import Cardinal
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Query {
     public protocol Expression<QueryValue> {
         associatedtype QueryValue
 
-        var fragment: ISO.`9075`.Fragment { get }
+        var fragment: ISO.`9075`.`2`.Fragment { get }
 
         static var _columnWidth: Cardinal { get }
 
-        var _allFragments: [ISO.`9075`.Fragment] { get }
+        var _allFragments: [ISO.`9075`.`2`.Fragment] { get }
     }
 }
 
@@ -18,7 +18,7 @@ extension SQL.Query.Expression {
         1
     }
 
-    public var _allFragments: [ISO.`9075`.Fragment] {
+    public var _allFragments: [ISO.`9075`.`2`.Fragment] {
         [fragment]
     }
 }

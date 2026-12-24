@@ -1,6 +1,6 @@
 import Byte
-import IETF_RFC_4122
-import ISO_9075
+import IETF_RFC_9562
+import ISO_9075_2
 import SQL
 import SQL_Test_Support
 import Testing
@@ -21,7 +21,7 @@ private struct Code: LosslessStringConvertible, SQL.Query.Representable, SQL.Que
     var description: String { String(number) }
 }
 
-private func read<T: SQL.Query.Decodable>(_ type: T.Type, _ value: ISO.`9075`.Value) throws(SQL.Query.Decoding.Error) -> T {
+private func read<T: SQL.Query.Decodable>(_ type: T.Type, _ value: ISO.`9075`.`2`.Value) throws(SQL.Query.Decoding.Error) -> T {
     var row = SQL.Query.Decoding.Row(row: SQL.Row(["value": value]))
     return try T(decoder: &row)
 }
@@ -64,11 +64,11 @@ private func read<T: SQL.Query.Decodable>(_ type: T.Type, _ value: ISO.`9075`.Va
         #expect(try read(Double.self, .int(2)) == 2)
         #expect(try read(Float.self, .double(1.5)) == 1.5)
 
-        let uuid = try IETF.RFC.`4122`.UUID("123e4567-e89b-12d3-a456-426614174000")
+        let uuid = try IETF.RFC.`9562`.UUID("123e4567-e89b-12d3-a456-426614174000")
         #expect(uuid.parameter == .uuid(uuid))
-        #expect(try read(IETF.RFC.`4122`.UUID.self, .uuid(uuid)) == uuid)
-        #expect(try read(IETF.RFC.`4122`.UUID.self, .text("123e4567-e89b-12d3-a456-426614174000")) == uuid)
-        #expect(throws: SQL.Query.Decoding.Error.self) { try read(IETF.RFC.`4122`.UUID.self, .text("no")) }
+        #expect(try read(IETF.RFC.`9562`.UUID.self, .uuid(uuid)) == uuid)
+        #expect(try read(IETF.RFC.`9562`.UUID.self, .text("123e4567-e89b-12d3-a456-426614174000")) == uuid)
+        #expect(throws: SQL.Query.Decoding.Error.self) { try read(IETF.RFC.`9562`.UUID.self, .text("no")) }
         #expect(throws: SQL.Query.Decoding.Error.self) { try read(Time.Instant.self, .text("no")) }
         #expect(throws: SQL.Query.Decoding.Error.self) { try read(Time.Instant.self, .int(1)) }
     }

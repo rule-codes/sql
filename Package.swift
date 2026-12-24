@@ -39,12 +39,14 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/cache", branch: "main"),
-        .package(url: "https://github.com/rule-codes/nist-fips-180-4", branch: "main"),
+        .package(url: "https://github.com/rule-codes/nist-fips-180", branch: "main"),
         .package(url: "https://github.com/rule-codes/order", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-9075", branch: "main", traits: ["Interface"]),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-4122", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-9075-11", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-9075-2", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-9075-3", branch: "main", traits: ["Interface"]),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/compiler", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
@@ -68,14 +70,14 @@ let package = Package(
             name: "SQL",
             dependencies: [
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
-                .product(name: "ISO 9075", package: "iso-9075"),
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+                .product(name: "ISO 9075-2", package: "iso-9075-2"),
+                .product(name: "ISO 9075-3", package: "iso-9075-3"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Order", package: "order"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Time", package: "time"),
-                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ownership", package: "ownership"),
                 .product(name: "Either", package: "either"),
@@ -86,7 +88,7 @@ let package = Package(
                 .product(name: "Slug", package: "slug", condition: .when(traits: ["Slug"])),
                 .product(name: "Decimal", package: "decimal", condition: .when(traits: ["Decimal"])),
                 .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["ISO_4217"])),
-                .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4", condition: .when(traits: ["NIST_FIPS_180_4"])),
+                .product(name: "NIST FIPS 180", package: "nist-fips-180", condition: .when(traits: ["NIST_FIPS_180_4"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
             ]
         ),
@@ -106,7 +108,7 @@ let package = Package(
             name: "SQL Macros",
             dependencies: [
                 .target(name: "SQL"),
-                .product(name: "ISO 9075", package: "iso-9075"),
+                .product(name: "ISO 9075-2", package: "iso-9075-2"),
                 .product(name: "Optic", package: "optic"),
                 .target(name: "SQL Macros Implementation"),
             ]
@@ -115,18 +117,18 @@ let package = Package(
             name: "SQL Foundation Integration",
             dependencies: [
                 .target(name: "SQL"),
-                .product(name: "ISO 9075", package: "iso-9075"),
+                .product(name: "ISO 9075-2", package: "iso-9075-2"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
-                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
             ]
         ),
         .target(
             name: "SQL Migrations",
             dependencies: [
                 .target(name: "SQL"),
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
-                .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4"),
+                .product(name: "ISO 9075-3", package: "iso-9075-3"),
+                .product(name: "NIST FIPS 180", package: "nist-fips-180"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
@@ -134,7 +136,7 @@ let package = Package(
             name: "SQL Revision",
             dependencies: [
                 .target(name: "SQL"),
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+                .product(name: "ISO 9075-3", package: "iso-9075-3"),
                 .product(name: "Cache", package: "cache"),
                 .product(name: "Cardinal", package: "cardinal"),
             ]
@@ -144,7 +146,7 @@ let package = Package(
             dependencies: [
                 .target(name: "SQL"),
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075", condition: .when(traits: ["Interface"])),
+                .product(name: "ISO 9075-3", package: "iso-9075-3", condition: .when(traits: ["Interface"])),
             ]
         ),
         .target(
@@ -154,10 +156,10 @@ let package = Package(
                 .target(name: "SQL Macros"),
                 .target(name: "SQL Migrations"),
                 .target(name: "SQL Revision"),
-                .product(name: "ISO 9075 Test Support", package: "iso-9075"),
+                .product(name: "ISO 9075-11 Test Support", package: "iso-9075-11"),
                 .product(name: "Byte Test Support", package: "byte"),
                 .product(name: "Time Test Support", package: "time"),
-                .product(name: "IETF RFC 4122 Test Support", package: "ietf-rfc-4122"),
+                .product(name: "IETF RFC 9562 Test Support", package: "ietf-rfc-9562"),
             ]
         ),
         .target(
@@ -180,18 +182,18 @@ let package = Package(
                 .product(name: "Order", package: "order"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
-                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
                 .product(name: "ISO 639", package: "iso-639", condition: .when(traits: ["ISO_639"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["IETF_RFC_3986"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["IETF_RFC_9110"])),
                 .product(name: "Slug", package: "slug", condition: .when(traits: ["Slug"])),
                 .product(name: "Decimal", package: "decimal", condition: .when(traits: ["Decimal"])),
                 .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["ISO_4217"])),
-                .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4", condition: .when(traits: ["NIST_FIPS_180_4"])),
+                .product(name: "NIST FIPS 180", package: "nist-fips-180", condition: .when(traits: ["NIST_FIPS_180_4"])),
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
-                .product(name: "ISO 9075", package: "iso-9075"),
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+                .product(name: "ISO 9075-2", package: "iso-9075-2"),
+                .product(name: "ISO 9075-3", package: "iso-9075-3"),
                 .product(name: "Test Runner Inline Snapshot", package: "test-runner"),
                 .product(name: "Test Runner Apple Testing Bridge", package: "test-runner"),
                 .product(name: "Compiler Test Support", package: "compiler"),
@@ -205,8 +207,8 @@ let package = Package(
                 .target(name: "SQL Foundation Integration"),
                 .target(name: "SQL Test Support"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "ISO 9075", package: "iso-9075"),
-                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "ISO 9075-2", package: "iso-9075-2"),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
                 .product(name: "Time", package: "time"),
             ]
         ),
@@ -217,7 +219,7 @@ let package = Package(
                 .target(name: "SQL Interface"),
                 .target(name: "SQL Test Support"),
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+                .product(name: "ISO 9075-3", package: "iso-9075-3"),
             ]
         ),
         .testTarget(
@@ -226,10 +228,10 @@ let package = Package(
                 .target(name: "SQL"),
                 .target(name: "SQL Migrations"),
                 .target(name: "SQL Test Support"),
-                .product(name: "ISO 9075 Call-Level Interface", package: "iso-9075"),
+                .product(name: "ISO 9075-3", package: "iso-9075-3"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
-                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
             ]
         ),
         .testTarget(

@@ -1,5 +1,5 @@
 import Byte
-import IETF_RFC_4122
+import IETF_RFC_9562
 import SQL
 import SQL_Macros
 import Testing
@@ -12,9 +12,9 @@ enum Attachment: Equatable {
 }
 
 private struct RenderedValues: SQL.Query.Decoder {
-    var values: [ISO.`9075`.Value]
+    var values: [ISO.`9075`.`2`.Value]
 
-    mutating func next() -> ISO.`9075`.Value {
+    mutating func next() -> ISO.`9075`.`2`.Value {
         values.isEmpty ? .null : values.removeFirst()
     }
 
@@ -70,7 +70,7 @@ private struct RenderedValues: SQL.Query.Decoder {
         }
     }
 
-    mutating func decode(_ columnType: IETF.RFC.`4122`.UUID.Type) throws(SQL.Query.Decoding.Error) -> IETF.RFC.`4122`.UUID? {
+    mutating func decode(_ columnType: IETF.RFC.`9562`.UUID.Type) throws(SQL.Query.Decoding.Error) -> IETF.RFC.`9562`.UUID? {
         switch next() {
         case .null: nil
         case .uuid(let uuid): uuid
@@ -79,7 +79,7 @@ private struct RenderedValues: SQL.Query.Decoder {
     }
 }
 
-struct Dollar: ISO.`9075`.Dialect {
+struct Dollar: ISO.`9075`.`2`.Dialect {
     func placeholder(_ position: Ordinal) -> String { "$\(position)" }
 }
 

@@ -1,9 +1,9 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Columns.Expression {
     public var _names: [String] { [name] }
 
-    public var returning: ISO.`9075`.Fragment {
+    public var returning: ISO.`9075`.`2`.Fragment {
         Value.fragment(decoding: "\(quote: name)")
     }
 }
@@ -42,8 +42,8 @@ extension SQL.Columns.Stored {
 
     public var keyPath: KeyPath<Root, Value.QueryOutput> { _keyPath() }
 
-    public var fragment: ISO.`9075`.Fragment {
-        let column: ISO.`9075`.Fragment = "\(Root.self).\(quote: name)"
+    public var fragment: ISO.`9075`.`2`.Fragment {
+        let column: ISO.`9075`.`2`.Fragment = "\(Root.self).\(quote: name)"
         return _isSelecting ? Value.fragment(decoding: column) : column
     }
 
@@ -105,8 +105,8 @@ extension SQL.Columns.Generated {
 
     public var keyPath: KeyPath<Root, Value.QueryOutput> { _keyPath() }
 
-    public var fragment: ISO.`9075`.Fragment {
-        let column: ISO.`9075`.Fragment = "\(Root.self).\(quote: name)"
+    public var fragment: ISO.`9075`.`2`.Fragment {
+        let column: ISO.`9075`.`2`.Fragment = "\(Root.self).\(quote: name)"
         return _isSelecting ? Value.fragment(decoding: column) : column
     }
 

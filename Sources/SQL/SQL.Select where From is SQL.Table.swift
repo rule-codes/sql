@@ -1,10 +1,10 @@
-internal import ISO_9075
-internal import ISO_9075_Call_Level_Interface
+internal import ISO_9075_2
+internal import ISO_9075_3
 
 extension SQL.Select where From: SQL.Table {
-    func paged(by terms: [_PageTerm], from condition: ISO.`9075`.Fragment?) throws(ISO.`9075`.Error) -> Self {
+    func paged(by terms: [_PageTerm], from condition: ISO.`9075`.`2`.Fragment?) throws(ISO.`9075`.`3`.Error) -> Self {
         guard clauses.order.isEmpty, clauses.limit == nil else {
-            throw .binding(ISO.`9075`.Value.Failure("a page writes the order and the bound of its statement, which has one of its own"))
+            throw .binding(ISO.`9075`.`2`.Value.Failure("a page writes the order and the bound of its statement, which has one of its own"))
         }
         var select = self
         select.clauses.order = terms.map(\.ordering)

@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 public import Order
 
 extension SQL.Query.Expression where QueryValue: SQL.Query.Bindable {
@@ -30,13 +30,13 @@ extension _OrderingTerm {
         SQL.Expression(operand)
     }
 
-    public var fragment: ISO.`9075`.Fragment {
-        let direction: ISO.`9075`.Fragment =
+    public var fragment: ISO.`9075`.`2`.Fragment {
+        let direction: ISO.`9075`.`2`.Fragment =
             switch direction {
             case .ascending: "ASC"
             case .descending: "DESC"
             }
-        let nulls: ISO.`9075`.Fragment =
+        let nulls: ISO.`9075`.`2`.Fragment =
             switch nulls {
             case .first: " NULLS FIRST"
             case .last: " NULLS LAST"

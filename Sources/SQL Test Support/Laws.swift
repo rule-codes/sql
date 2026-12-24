@@ -1,6 +1,6 @@
 import Byte_Test_Support
-import IETF_RFC_4122_Test_Support
-public import ISO_9075_Test_Support
+import IETF_RFC_9562_Test_Support
+public import ISO_9075_11_Test_Support
 public import SQL
 import SQL_Macros
 public import SQL_Migrations
@@ -11,7 +11,7 @@ public enum Laws {}
 
 extension Laws {
 
-    static let schema: [ISO.`9075`.Fragment] = [
+    static let schema: [ISO.`9075`.`2`.Fragment] = [
         #"CREATE TABLE "sql_execution_laws_samples" ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "ratio" DOUBLE PRECISION NOT NULL, "flag" BOOLEAN NOT NULL, "note" TEXT, "bytes" \#(ISO.9075.Keyword.binaryLargeObject) NOT NULL, "at" TIMESTAMP WITH TIME ZONE NOT NULL, "reference" UUID NOT NULL)"#,
         #"CREATE TABLE "sql_execution_laws_tags" ("id" INTEGER PRIMARY KEY, "sample" INTEGER NOT NULL, "label" TEXT NOT NULL)"#,
         #"CREATE TABLE "sql_execution_laws_texts" ("id" INTEGER PRIMARY KEY, "body" TEXT NOT NULL)"#,
@@ -19,7 +19,7 @@ extension Laws {
     ]
 
     static let samples = [
-        Sample(id: 1, name: "ada", ratio: 0.5, flag: true, note: nil, bytes: [], at: instant(0), reference: IETF.RFC.`4122`.UUID(fixture: "00000000-0000-4000-8000-000000000001")),
+        Sample(id: 1, name: "ada", ratio: 0.5, flag: true, note: nil, bytes: [], at: instant(0), reference: IETF.RFC.`9562`.UUID(fixture: "00000000-0000-4000-8000-000000000001")),
         Sample(
             id: 2,
             name: "grace",
@@ -28,7 +28,7 @@ extension Laws {
             note: "compiler",
             bytes: [0x00, 0x7F, 0xFF].map(Byte.init(bitPattern:)),
             at: instant(1_767_225_600),
-            reference: IETF.RFC.`4122`.UUID(fixture: "0190b8a4-8a4e-7d2e-9f1c-3b2a1d0e4f5a")
+            reference: IETF.RFC.`9562`.UUID(fixture: "0190b8a4-8a4e-7d2e-9f1c-3b2a1d0e4f5a")
         ),
         Sample(
             id: 3,
@@ -38,7 +38,7 @@ extension Laws {
             note: "",
             bytes: Array(repeating: Byte(bitPattern: 0x2A), count: 4096),
             at: instant(-86_400),
-            reference: IETF.RFC.`4122`.UUID(fixture: "ffffffff-ffff-4fff-bfff-ffffffffffff")
+            reference: IETF.RFC.`9562`.UUID(fixture: "ffffffff-ffff-4fff-bfff-ffffffffffff")
         ),
     ]
 
@@ -70,32 +70,32 @@ extension Laws {
         Tag(id: 3, sample: 2, label: "navy"),
     ]
 
-    public static func violations(of database: some ISO.`9075`.Database) async throws(ISO.`9075`.Error) -> [Violation] {
-        try await database.withRollback { connection throws(ISO.`9075`.Error) in try Self.violations(on: connection) }
-            + database.withRollback { connection throws(ISO.`9075`.Error) in try Self.pages(on: connection) }
+    public static func violations(of database: some ISO.`9075`.`3`.Database) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
+        try await database.withRollback { connection throws(ISO.`9075`.`3`.Error) in try Self.violations(on: connection) }
+            + database.withRollback { connection throws(ISO.`9075`.`3`.Error) in try Self.pages(on: connection) }
             + Self.rollbacks(of: database)
             + Self.revisions(guarding: database)
             + Self.holds(guarding: database)
     }
 
-    static func rollbacks(of database: some ISO.`9075`.Database) async throws(ISO.`9075`.Error) -> [Violation] {
+    static func rollbacks(of database: some ISO.`9075`.`3`.Database) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
         var violations: [Violation] = []
         func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
             if actual != expected { violations.append(Violation(law: law, expected: "\(expected)", actual: "\(actual)")) }
         }
-        func count() async throws(ISO.`9075`.Error) -> ISO.`9075`.Value? {
-            try await database.read { connection throws(ISO.`9075`.Error) in
-                try connection.fetchOne(#"SELECT COUNT(*) FROM "sql_execution_laws_rollbacks""#) { row throws(ISO.`9075`.Error) in
+        func count() async throws(ISO.`9075`.`3`.Error) -> ISO.`9075`.`2`.Value? {
+            try await database.read { connection throws(ISO.`9075`.`3`.Error) in
+                try connection.fetchOne(#"SELECT COUNT(*) FROM "sql_execution_laws_rollbacks""#) { row throws(ISO.`9075`.`3`.Error) in
                     try row.value(at: 0)
                 }
             }
         }
-        let insert: ISO.`9075`.Fragment = #"INSERT INTO "sql_execution_laws_rollbacks" ("id") VALUES (1)"#
+        let insert: ISO.`9075`.`2`.Fragment = #"INSERT INTO "sql_execution_laws_rollbacks" ("id") VALUES (1)"#
 
         _ = try await database.execute(#"CREATE TABLE "sql_execution_laws_rollbacks" ("id" INTEGER PRIMARY KEY)"#)
-        do throws(ISO.`9075`.Failure<Refusal>) {
+        do throws(ISO.`9075`.`3`.Failure<Refusal>) {
             try await database.write { connection throws(Refusal) in
-                do throws(ISO.`9075`.Error) {
+                do throws(ISO.`9075`.`3`.Error) {
                     _ = try connection.execute(insert)
                 } catch {
                     throw Refusal(statement: error)
@@ -108,8 +108,8 @@ extension Laws {
         }
         expect("a write whose body throws its own error rolls back every statement it ran", try await count(), .int(0))
 
-        do throws(ISO.`9075`.Error) {
-            try await database.write { connection throws(ISO.`9075`.Error) in
+        do throws(ISO.`9075`.`3`.Error) {
+            try await database.write { connection throws(ISO.`9075`.`3`.Error) in
                 _ = try connection.execute(insert)
                 _ = try connection.execute(#"SELECT "missing" FROM "sql_execution_laws_rollbacks""#)
             }
@@ -135,7 +135,7 @@ extension Laws {
         return violations
     }
 
-    static func violations(on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) -> [Violation] {
+    static func violations(on connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> [Violation] {
         for statement in schema { _ = try connection.execute(statement) }
         var violations: [Violation] = []
         func expect<Value: Equatable>(_ law: String, _ actual: Value, _ expected: Value) {
@@ -200,14 +200,14 @@ extension Laws {
             try labels.order().fetch.all(connection, maximum: 5),
             ["ada", "cobol", "edsger", "grace", "navy"]
         )
-        do throws(ISO.`9075`.Error) {
+        do throws(ISO.`9075`.`3`.Error) {
             let rows = try labels.order().fetch.all(connection, maximum: 3)
             violations.append(Violation(law: "a compound select past its bound is refused", expected: "a cardinality violation", actual: "\(rows.count) rows"))
         } catch {
             expect("a compound select past its bound is refused as a cardinality violation", error.state, .cardinalityViolation)
         }
         expect("a fetch within its bound returns every row", try Tag.order(by: \.id).fetch.all(connection, maximum: 3), tags)
-        do throws(ISO.`9075`.Error) {
+        do throws(ISO.`9075`.`3`.Error) {
             let rows = try Tag.order(by: \.id).fetch.all(connection, maximum: 2)
             violations.append(Violation(law: "a fetch past its bound is refused", expected: "a cardinality violation", actual: "\(rows.count) rows"))
         } catch {
@@ -262,11 +262,11 @@ extension Laws {
             try Text.where { $0.body.like(ignoringCase: "PLA%") }.order(by: \.id).select { $0.id }.fetch.all(connection),
             [7, 9]
         )
-        do throws(ISO.`9075`.Error) {
+        do throws(ISO.`9075`.`3`.Error) {
             try Sample.insert { samples[0] }.execute(connection)
             violations.append(Violation(law: "a duplicate key is refused", expected: "an error", actual: "the row was inserted"))
         } catch {
-            expect("a duplicate key is refused as an integrity constraint violation", error.state?.class, ISO.`9075`.Diagnostic.State.integrityConstraintViolation.class)
+            expect("a duplicate key is refused as an integrity constraint violation", error.state?.class, ISO.`9075`.`3`.Diagnostic.State.integrityConstraintViolation.class)
         }
         return violations
     }
@@ -274,11 +274,11 @@ extension Laws {
 }
 
 extension Laws {
-    public static func lock(of migrator: SQL.Migrator<SQL.Recording>) async throws(ISO.`9075`.Error) -> String {
+    public static func lock(of migrator: SQL.Migrator<SQL.Recording>) async throws(ISO.`9075`.`3`.Error) -> String {
         var lines: [String] = []
         for migration in migrator.migrations {
             let database = SQL.Recording()
-            try await database.write { (connection: borrowing SQL.Recording.Connection) throws(ISO.`9075`.Error) in
+            try await database.write { (connection: borrowing SQL.Recording.Connection) throws(ISO.`9075`.`3`.Error) in
                 try migration.up(connection)
             }
             let text = database.executed.map(Lock.text(of:)).joined(separator: "\n")
@@ -287,7 +287,7 @@ extension Laws {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    public static func violations(of migrator: SQL.Migrator<SQL.Recording>, locked: String) async throws(ISO.`9075`.Error) -> [Violation] {
+    public static func violations(of migrator: SQL.Migrator<SQL.Recording>, locked: String) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
         let collector = Collector()
         let now = try await lock(of: migrator).split(separator: "\n").map(String.init)
         let before = locked.split(whereSeparator: \.isNewline).map(String.init)
@@ -306,7 +306,7 @@ extension Laws {
 }
 
 extension Laws {
-    public static func violations(of schema: ISO.`9075`.Schema, snapshot: String, ignoring ignored: Set<String> = []) -> [Violation] {
+    public static func violations(of schema: ISO.`9075`.`11`.Schema, snapshot: String, ignoring ignored: Set<String> = []) -> [Violation] {
         let collector = Collector()
         collector.expect("a fresh database holds the committed schema", schema.ignoring(ignored).description, snapshot)
         return collector.violations
@@ -314,8 +314,8 @@ extension Laws {
 }
 
 extension Laws {
-    public static let describing: [ISO.`9075`.Fragment] = [
-        #"CREATE TABLE "sql_schema_laws_b" ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "note" TEXT, "count" BIGINT NOT NULL, "ratio" DOUBLE PRECISION, "flag" BOOLEAN NOT NULL, "bytes" \#(ISO.`9075`.Keyword.binaryLargeObject), "at" TIMESTAMP WITH TIME ZONE NOT NULL, "reference" UUID, "amount" NUMERIC, "document" JSON)"#,
+    public static let describing: [ISO.`9075`.`2`.Fragment] = [
+        #"CREATE TABLE "sql_schema_laws_b" ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "note" TEXT, "count" BIGINT NOT NULL, "ratio" DOUBLE PRECISION, "flag" BOOLEAN NOT NULL, "bytes" \#(ISO.`9075`.`2`.Keyword.binaryLargeObject), "at" TIMESTAMP WITH TIME ZONE NOT NULL, "reference" UUID, "amount" NUMERIC, "document" JSON)"#,
         #"CREATE TABLE "sql_schema_laws_a" ("only" TEXT)"#,
     ]
 
@@ -339,15 +339,15 @@ extension Laws {
 }
 
 extension Laws {
-    static let revision = SQL.Revision(table: ISO.`9075`.Identifier("sql_revision_laws_revision"))
+    static let revision = SQL.Revision(table: ISO.`9075`.`2`.Identifier("sql_revision_laws_revision"))
 
-    static let counter: ISO.`9075`.Identifier = ISO.`9075`.Identifier("sql_revision_laws_counter")
+    static let counter: ISO.`9075`.`2`.Identifier = ISO.`9075`.`2`.Identifier("sql_revision_laws_counter")
 
     static func count(
-        _ table: ISO.`9075`.Identifier,
-        in connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
-    ) throws(ISO.`9075`.Error) -> Int {
-        let values = try connection.fetchAll("SELECT \(quote: "value") FROM \(table)") { row throws(ISO.`9075`.Error) -> Int in
+        _ table: ISO.`9075`.`2`.Identifier,
+        in connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
+    ) throws(ISO.`9075`.`3`.Error) -> Int {
+        let values = try connection.fetchAll("SELECT \(quote: "value") FROM \(table)") { row throws(ISO.`9075`.`3`.Error) -> Int in
             switch try row.value(at: 0) {
             case .int(let value): Int(value)
             case let value: throw .decoding("a count, not \(value)")
@@ -356,31 +356,31 @@ extension Laws {
         return values.first ?? -1
     }
 
-    static func revisions<Database: ISO.`9075`.Database>(guarding database: Database) async -> [Violation] {
-        do throws(ISO.`9075`.Error) {
+    static func revisions<Database: ISO.`9075`.`3`.Database>(guarding database: Database) async -> [Violation] {
+        do throws(ISO.`9075`.`3`.Error) {
             return try await revisions(of: database)
         } catch {
-            do throws(ISO.`9075`.Error) {
+            do throws(ISO.`9075`.`3`.Error) {
                 _ = try await database.execute("DROP TABLE IF EXISTS \(counter)")
             } catch {}
-            do throws(ISO.`9075`.Error) {
+            do throws(ISO.`9075`.`3`.Error) {
                 _ = try await database.execute("DROP TABLE IF EXISTS \(revision.table)")
             } catch {}
             return [Violation(law: "the revision laws run to the end", expected: "no error", actual: "\(error)")]
         }
     }
 
-    static func revisions<Database: ISO.`9075`.Database>(of database: Database) async throws(ISO.`9075`.Error) -> [Violation] {
+    static func revisions<Database: ISO.`9075`.`3`.Database>(of database: Database) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
         let collector = Collector()
         let revision = Self.revision
         let counter = Self.counter
-        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) in
             try revision.create(in: connection)
             _ = try connection.execute("CREATE TABLE \(counter) (\(quote: "value") BIGINT NOT NULL)")
             _ = try connection.execute("INSERT INTO \(counter) (\(quote: "value")) VALUES (0)")
         }
-        func number() async throws(ISO.`9075`.Error) -> Cardinal {
-            try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> Cardinal in try revision.number(in: connection) }
+        func number() async throws(ISO.`9075`.`3`.Error) -> Cardinal {
+            try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) -> Cardinal in try revision.number(in: connection) }
         }
 
         collector.expect("a new revision table is at revision 0", try await number(), 0)
@@ -399,7 +399,7 @@ extension Laws {
         let refused = await withTaskGroup(of: Bool.self) { group in
             for _ in 0..<writers {
                 group.addTask {
-                    do throws(ISO.`9075`.Error) {
+                    do throws(ISO.`9075`.`3`.Error) {
                         try await database.write(Increment(), holding: revision)
                         return false
                     } catch {
@@ -414,8 +414,8 @@ extension Laws {
 
         let memo = SQL.Revision.Memo<String>(revision: revision)
         let first = try await memo.value(of: Counted(), for: "counter", in: database)
-        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
-            _ = try connection.execute("UPDATE \(counter) SET \(quote: "value") = \(ISO.`9075`.Value.int(-5))")
+        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) in
+            _ = try connection.execute("UPDATE \(counter) SET \(quote: "value") = \(ISO.`9075`.`2`.Value.int(-5))")
         }
         collector.expect("a read at an unmoved revision is answered from the memo", try await memo.value(of: Counted(), for: "counter", in: database), first)
         let pin = SQL.Revision.Pin()
@@ -425,7 +425,7 @@ extension Laws {
         collector.expect("a pinned pass of reads keeps the revision it read first", pin.number.map { $0 + 1 }, try await number())
         collector.expect("a pinned pass of reads read the value of its revision", pinned, first)
 
-        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) in
             _ = try connection.execute("DROP TABLE \(counter)")
             _ = try connection.execute("DROP TABLE \(revision.table)")
         }
@@ -434,53 +434,53 @@ extension Laws {
 }
 
 extension Laws {
-    static func holds<Database: ISO.`9075`.Database>(guarding database: Database) async -> [Violation] {
-        do throws(ISO.`9075`.Error) {
+    static func holds<Database: ISO.`9075`.`3`.Database>(guarding database: Database) async -> [Violation] {
+        do throws(ISO.`9075`.`3`.Error) {
             return try await holds(of: database)
         } catch {
-            do throws(ISO.`9075`.Error) {
+            do throws(ISO.`9075`.`3`.Error) {
                 _ = try await database.execute("DROP TABLE IF EXISTS \(Account.table)")
             } catch {}
             return [Violation(law: "the laws of a held row run to the end", expected: "no error", actual: "\(error)")]
         }
     }
 
-    static func holds<Database: ISO.`9075`.Database>(of database: Database) async throws(ISO.`9075`.Error) -> [Violation] {
+    static func holds<Database: ISO.`9075`.`3`.Database>(of database: Database) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
         let collector = Collector()
         let accounts = [Account(id: 1, taken: 0), Account(id: 2, taken: 7)]
-        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) in
             _ = try connection.execute("CREATE TABLE \(Account.table) (\(quote: "id") INTEGER PRIMARY KEY, \(quote: "taken") BIGINT NOT NULL)")
             try Account.insert { accounts }.execute(connection)
         }
         func written<Value>(
-            _ body: sending (borrowing Database.Connection) throws(ISO.`9075`.Error) -> sending Value
-        ) async throws(ISO.`9075`.Error) -> sending Value {
+            _ body: sending (borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) -> sending Value
+        ) async throws(ISO.`9075`.`3`.Error) -> sending Value {
             try await database.write(body)
         }
         collector.expect(
             "a cardinal comes back as it was written",
-            try await written { connection throws(ISO.`9075`.Error) in try Account.order(by: \.id).fetch.all(connection) },
+            try await written { connection throws(ISO.`9075`.`3`.Error) in try Account.order(by: \.id).fetch.all(connection) },
             accounts
         )
         collector.expect(
             "a select that holds its rows answers them",
-            try await written { connection throws(ISO.`9075`.Error) in try Account.order(by: \.id).held().fetch.all(connection) },
+            try await written { connection throws(ISO.`9075`.`3`.Error) in try Account.order(by: \.id).held().fetch.all(connection) },
             accounts
         )
         collector.expect(
             "a select that holds its rows returns every row within its bound",
-            try await written { connection throws(ISO.`9075`.Error) in try Account.order(by: \.id).held().fetch.all(connection, maximum: 2) },
+            try await written { connection throws(ISO.`9075`.`3`.Error) in try Account.order(by: \.id).held().fetch.all(connection, maximum: 2) },
             accounts
         )
-        do throws(ISO.`9075`.Error) {
-            let rows = try await written { connection throws(ISO.`9075`.Error) in try Account.order(by: \.id).held().fetch.all(connection, maximum: 1) }
+        do throws(ISO.`9075`.`3`.Error) {
+            let rows = try await written { connection throws(ISO.`9075`.`3`.Error) in try Account.order(by: \.id).held().fetch.all(connection, maximum: 1) }
             collector.expect("a select that holds its rows is bounded as any other", "\(rows.count) rows", "a cardinality violation")
         } catch {
             collector.expect("a select that holds its rows is bounded as any other", error.state, .cardinalityViolation)
         }
         collector.expect(
             "a select that finds no row holds none",
-            try await written { connection throws(ISO.`9075`.Error) in try Account.where { $0.id.eq(9) }.held().fetch.one(connection) },
+            try await written { connection throws(ISO.`9075`.`3`.Error) in try Account.where { $0.id.eq(9) }.held().fetch.one(connection) },
             nil
         )
 
@@ -491,7 +491,7 @@ extension Laws {
                 group.addTask {
                     var refused = 0
                     for _ in 0..<turns {
-                        do throws(ISO.`9075`.Error) {
+                        do throws(ISO.`9075`.`3`.Error) {
                             try await database.write(Taking(account: 1))
                         } catch {
                             refused += 1
@@ -503,7 +503,7 @@ extension Laws {
             return await group.reduce(0, +)
         }
         collector.expect("takers that hold one row all commit", refused, 0)
-        let after = try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> [Account] in
+        let after = try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) -> [Account] in
             try Account.order(by: \.id).fetch.all(connection)
         }
         collector.expect(
@@ -512,11 +512,11 @@ extension Laws {
             [Account(id: 1, taken: Cardinal(UInt(takers * turns))), accounts[1]]
         )
 
-        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) in
+        try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) in
             _ = try connection.execute("UPDATE \(Account.table) SET \(quote: "taken") = -1 WHERE \(quote: "id") = 2")
         }
-        do throws(ISO.`9075`.Error) {
-            let accounts = try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> [Account] in
+        do throws(ISO.`9075`.`3`.Error) {
+            let accounts = try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) -> [Account] in
                 try Account.where { $0.id.eq(2) }.fetch.all(connection)
             }
             collector.record("a negative number is refused as a cardinal", expected: "an error", actual: "\(accounts)")
@@ -527,11 +527,11 @@ extension Laws {
 }
 
 extension Laws {
-    public static func violations<Database: ISO.`9075`.Database>(
+    public static func violations<Database: ISO.`9075`.`3`.Database>(
         installing migrator: SQL.Migrator<Database>,
         on database: Database,
-        schema: (Database) async throws(ISO.`9075`.Error) -> ISO.`9075`.Schema
-    ) async throws(ISO.`9075`.Error) -> [Violation] {
+        schema: (Database) async throws(ISO.`9075`.`3`.Error) -> ISO.`9075`.`11`.Schema
+    ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
         let collector = Collector()
         guard await collector.attempt("a migrator installs", { () async throws(SQL.Migrator<Database>.Error) in try await migrator.migrate(database) }) != nil else {
             return collector.violations
@@ -539,7 +539,7 @@ extension Laws {
         let once = try await schema(database).description
         await collector.attempt("a migrator installs twice", { () async throws(SQL.Migrator<Database>.Error) in try await migrator.migrate(database) })
         collector.expect("a migrator installed twice leaves the schema as installed once", try await schema(database).description, once)
-        let applied = try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.Error) -> Set<String> in
+        let applied = try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) -> Set<String> in
             try migrator.applied(in: connection)
         }
         collector.expect("an installed migrator has no migration pending", migrator.pending(applied: applied).map(\.name), [])
@@ -549,11 +549,11 @@ extension Laws {
 
 extension Laws {
     public static func search(
-        of database: some ISO.`9075`.Database,
+        of database: some ISO.`9075`.`3`.Database,
         engine: SQL.Search.Engine,
-        create: ISO.`9075`.Fragment
-    ) async throws(ISO.`9075`.Error) -> [Violation] {
-        try await database.withRollback { connection throws(ISO.`9075`.Error) in
+        create: ISO.`9075`.`2`.Fragment
+    ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
+        try await database.withRollback { connection throws(ISO.`9075`.`3`.Error) in
             _ = try connection.execute(create)
             try Searched.insert { Self.searched.map { Searched.Draft(id: $0.id, body: $0.body) } }.execute(connection)
             return try Self.search(on: connection, engine: engine)
@@ -569,9 +569,9 @@ extension Laws {
     ]
 
     static func search(
-        on connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable,
+        on connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable,
         engine: SQL.Search.Engine
-    ) throws(ISO.`9075`.Error) -> [Violation] {
+    ) throws(ISO.`9075`.`3`.Error) -> [Violation] {
         let column = SQL.Search.Column(\Searched.Definition.body)
         var violations: [Violation] = []
         func expect<Value: Equatable>(_ law: String, _ expected: Value, _ actual: Value) {
@@ -581,11 +581,11 @@ extension Laws {
             guard let query = SQL.Search.Query(text) else { preconditionFailure("\(text) asks for something") }
             return query
         }
-        func ids(_ condition: ISO.`9075`.Fragment) throws(ISO.`9075`.Error) -> [Int] {
+        func ids(_ condition: ISO.`9075`.`2`.Fragment) throws(ISO.`9075`.`3`.Error) -> [Int] {
             try SQL.Expression("SELECT \"id\" FROM \"sql_search_laws\" WHERE \(condition) ORDER BY \"id\"", as: Int.self)
                 .fetch.all(connection)
         }
-        func matching(_ group: SQL.Search.Query.Group) -> ISO.`9075`.Fragment {
+        func matching(_ group: SQL.Search.Query.Group) -> ISO.`9075`.`2`.Fragment {
             engine.matches(column, group).fragment
         }
 

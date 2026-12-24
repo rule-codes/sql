@@ -1,5 +1,5 @@
-public import ISO_9075_Call_Level_Interface
+public import ISO_9075_3
 
 extension SQL {
-    public typealias Connection = ISO.`9075`.Connection & ~Copyable & ~Escapable
+    public typealias Connection = ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
 }

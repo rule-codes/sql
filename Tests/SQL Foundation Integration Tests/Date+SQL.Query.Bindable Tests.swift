@@ -1,12 +1,12 @@
 import Foundation
-import ISO_9075
+import ISO_9075_2
 import SQL
 import SQL_Foundation_Integration
 import SQL_Test_Support
 import Testing
 import Time
 
-private func row(_ value: ISO.`9075`.Value) -> SQL.Query.Decoding.Row<SQL.Row> {
+private func row(_ value: ISO.`9075`.`2`.Value) -> SQL.Query.Decoding.Row<SQL.Row> {
     SQL.Query.Decoding.Row(row: SQL.Row(["value": value]))
 }
 

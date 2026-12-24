@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Columns {
     public struct Case<Root: SQL.Table, Payload: SQL.Query.Representable & SQL.Query.Bindable>:
@@ -21,7 +21,7 @@ extension SQL.Columns.Case {
 
     public var keyPath: KeyPath<Root, Payload.QueryOutput?> { base.keyPath }
 
-    public var fragment: ISO.`9075`.Fragment { base.fragment }
+    public var fragment: ISO.`9075`.`2`.Fragment { base.fragment }
 
     public var _columns: [SQL.Column<Root>] { base._columns }
 

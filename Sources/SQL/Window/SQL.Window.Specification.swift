@@ -1,16 +1,16 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Window {
     public struct Specification {
-        let partitions: [ISO.`9075`.Fragment]
-        let orderings: [ISO.`9075`.Fragment]
+        let partitions: [ISO.`9075`.`2`.Fragment]
+        let orderings: [ISO.`9075`.`2`.Fragment]
         let frame: SQL.Window.Frame?
 
         public init() {
             self.init(partitions: [], orderings: [], frame: nil)
         }
 
-        init(partitions: [ISO.`9075`.Fragment], orderings: [ISO.`9075`.Fragment], frame: SQL.Window.Frame?) {
+        init(partitions: [ISO.`9075`.`2`.Fragment], orderings: [ISO.`9075`.`2`.Fragment], frame: SQL.Window.Frame?) {
             self.partitions = partitions
             self.orderings = orderings
             self.frame = frame
@@ -21,8 +21,8 @@ extension SQL.Window {
 extension SQL.Window.Specification: Sendable {}
 
 extension SQL.Window.Specification {
-    var fragment: ISO.`9075`.Fragment {
-        var specification = ISO.`9075`.Fragment()
+    var fragment: ISO.`9075`.`2`.Fragment {
+        var specification = ISO.`9075`.`2`.Fragment()
         if !partitions.isEmpty {
             specification.append(sql: "PARTITION BY ")
             specification.append(partitions, separator: ", ")
@@ -46,7 +46,7 @@ extension SQL.Window.Specification {
 
     public func partition(
         @SQL.Query.Builder<()>
-        by expressions: () -> [ISO.`9075`.Fragment]
+        by expressions: () -> [ISO.`9075`.`2`.Fragment]
     ) -> Self {
         Self(partitions: partitions + expressions(), orderings: orderings, frame: frame)
     }
@@ -57,7 +57,7 @@ extension SQL.Window.Specification {
 
     public func order(
         @SQL.Query.Builder<()>
-        by expressions: () -> [ISO.`9075`.Fragment]
+        by expressions: () -> [ISO.`9075`.`2`.Fragment]
     ) -> Self {
         Self(partitions: partitions, orderings: orderings + expressions(), frame: frame)
     }

@@ -1,9 +1,9 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL {
     public struct With<Base: SQL.Statement>: SQL.Statement, Sendable {
         var ctes: [SQL.CTE]
-        var statement: ISO.`9075`.Fragment
+        var statement: ISO.`9075`.`2`.Fragment
         var hasUpsertParsingAmbiguity: Bool
 
         @_disfavoredOverload
@@ -41,11 +41,11 @@ extension SQL.With {
 
     public var _hasUpsertParsingAmbiguity: Bool { hasUpsertParsingAmbiguity }
 
-    public var query: ISO.`9075`.Fragment {
+    public var query: ISO.`9075`.`2`.Fragment {
         guard !statement.isEmpty else { return "" }
         let cteFragments = ctes.compactMap(\.fragment.presence)
         guard !cteFragments.isEmpty else { return "" }
-        var query: ISO.`9075`.Fragment = ctes.contains(where: \.isRecursive) ? "WITH RECURSIVE " : "WITH "
+        var query: ISO.`9075`.`2`.Fragment = ctes.contains(where: \.isRecursive) ? "WITH RECURSIVE " : "WITH "
         query.append(
             "\(cteFragments.joined(separator: ", "))\(.newline)\(statement)"
         )
@@ -55,7 +55,7 @@ extension SQL.With {
 
 extension SQL.With: SQL.Query.Partial where Base: SQL.Query.Partial {}
 
-extension ISO.`9075`.Fragment {
+extension ISO.`9075`.`2`.Fragment {
     fileprivate var presence: Self? { isEmpty ? nil : self }
 }
 

@@ -10,5 +10,5 @@ extension Laws {
 }
 
 extension Laws.Account {
-    static let table: ISO.`9075`.Identifier = ISO.`9075`.Identifier("sql_hold_laws_accounts")
+    static let table: ISO.`9075`.`2`.Identifier = ISO.`9075`.`2`.Identifier("sql_hold_laws_accounts")
 }

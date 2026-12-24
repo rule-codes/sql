@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Columns {
     @dynamicMemberLookup
@@ -27,7 +27,7 @@ extension SQL.Columns.Group {
 
     public var keyPath: KeyPath<Root, Values.QueryOutput> { _keyPath() }
 
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         _columns.map(\.fragment).joined(separator: ", ")
     }
 

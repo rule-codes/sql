@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 public import Optic
 public import SQL
 
@@ -130,7 +130,7 @@ public macro bind<QueryValue: SQL.Query.Bindable>(
 
 @freestanding(expression)
 public macro sql<QueryValue>(
-    _ fragment: ISO.`9075`.Fragment,
+    _ fragment: ISO.`9075`.`2`.Fragment,
     as queryValueType: QueryValue.Type = QueryValue.self
 ) -> SQL.Expression<QueryValue> =
     #externalMacro(module: "SQL_Macros_Implementation", type: "SQLMacro")

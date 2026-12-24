@@ -1,6 +1,6 @@
-import ISO_9075_Call_Level_Interface
+import ISO_9075_3
 import SQL
 
-private func proof(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.Error) {
+private func proof(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) {
     _ = try Task.select { $0.id }.union(.all, Task.select { $0.due }).fetch.page(connection, after: nil, limit: 2)
 }

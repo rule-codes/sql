@@ -1,5 +1,5 @@
 import Byte_Test_Support
-import IETF_RFC_4122_Test_Support
+import IETF_RFC_9562_Test_Support
 public import SQL
 import Time_Test_Support
 
@@ -8,11 +8,11 @@ extension Laws {
 }
 
 extension Laws.Lock {
-    public static func text(of statement: ISO.`9075`.Rendering) -> String {
+    public static func text(of statement: ISO.`9075`.`2`.Rendering) -> String {
         statement.sql + "\n[" + statement.values.map(text(of:)).joined(separator: ", ") + "]"
     }
 
-    public static func text(of value: ISO.`9075`.Value) -> String {
+    public static func text(of value: ISO.`9075`.`2`.Value) -> String {
         switch value {
         case .null: "null"
         case .bool(let bool): bool ? "bool true" : "bool false"
@@ -29,7 +29,7 @@ extension Laws.Lock {
         }
     }
 
-    static func text(of kind: ISO.`9075`.Value.Kind) -> String {
+    static func text(of kind: ISO.`9075`.`2`.Value.Kind) -> String {
         switch kind {
         case .bool: "bool"
         case .int: "int"

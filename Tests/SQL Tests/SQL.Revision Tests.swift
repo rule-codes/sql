@@ -1,5 +1,5 @@
 import Cardinal
-import ISO_9075_Call_Level_Interface
+import ISO_9075_3
 import SQL
 import SQL_Revision
 import SQL_Test_Support
@@ -9,9 +9,9 @@ enum `SQL.Revision Tests` {}
 
 extension `SQL.Revision Tests` {
     enum Refusal: SQL.Failure, Equatable {
-        case database(ISO.`9075`.Error)
+        case database(ISO.`9075`.`3`.Error)
 
-        init(_ error: ISO.`9075`.Error) { self = .database(error) }
+        init(_ error: ISO.`9075`.`3`.Error) { self = .database(error) }
     }
 
     struct Answer: SQL.Transaction {
@@ -19,7 +19,7 @@ extension `SQL.Revision Tests` {
 
         let value: Int
 
-        func run(_ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable) throws(Refusal) -> Int { value }
+        func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(Refusal) -> Int { value }
     }
 
     static func number(_ value: Int64) -> [SQL.Row] { [SQL.Row(["number": .int(value)])] }
@@ -27,7 +27,7 @@ extension `SQL.Revision Tests` {
     @Suite(.timeLimit(.minutes(1))) struct Test {
         @Test func `Creating a revision makes its table with one row at zero`() async throws {
             let database = SQL.Recording()
-            try await database.write { connection throws(ISO.`9075`.Error) in
+            try await database.write { connection throws(ISO.`9075`.`3`.Error) in
                 try SQL.Revision().create(in: connection)
             }
             #expect(
@@ -55,7 +55,7 @@ extension `SQL.Revision Tests` {
         @Test func `A transaction inside a write holds or moves the revision before its own work`() async throws {
             let database = SQL.Recording()
             let revision = SQL.Revision()
-            let values = try await database.write(as: Refusal.self) { connection throws(ISO.`9075`.Error) -> [Int] in
+            let values = try await database.write(as: Refusal.self) { connection throws(ISO.`9075`.`3`.Error) -> [Int] in
                 do throws(Refusal) {
                     return [
                         try Answer(value: 1).run(connection, holding: revision),
@@ -80,7 +80,7 @@ extension `SQL.Revision Tests` {
             let database = SQL.Recording()
             database.script(rows)
             await #expect(throws: (any Swift.Error).self) {
-                try await database.read { connection throws(ISO.`9075`.Error) in
+                try await database.read { connection throws(ISO.`9075`.`3`.Error) in
                     try SQL.Revision().number(in: connection)
                 }
             }

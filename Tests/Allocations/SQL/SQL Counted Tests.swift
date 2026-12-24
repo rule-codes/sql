@@ -2,7 +2,7 @@
     import Benchmark
     import Byte
     import Cardinal
-    import ISO_9075
+    import ISO_9075_2
     import SQL
     import Tagged
     import Time
@@ -11,7 +11,7 @@
     extension Allocations {
         @Test
         func `SQL fragments build their segments and text`() {
-            let newline = ISO.`9075`.Fragment.newline
+            let newline = ISO.`9075`.`2`.Fragment.newline
             let none: _Null<SQL.Expression<Int>> = nil
             let condition = SQL.Expression<Bool>(newline)
             let number = SQL.Expression<Int>(newline)
@@ -19,12 +19,12 @@
             let collation = SQL.Collations.Named("a")
             let aggregate = SQL.Query.Aggregate<Int>(newline)
             let bytes: [Byte] = [Byte(bitPattern: 1)]
-            let fragments: [ISO.`9075`.Fragment] = [newline]
-            let blocks: [[ISO.`9075`.Fragment]] = [fragments]
-            Self.record("ISO.`9075`.Fragment.newline", expected: 1) {
-                Benchmark.consume(ISO.`9075`.Fragment.newline)
+            let fragments: [ISO.`9075`.`2`.Fragment] = [newline]
+            let blocks: [[ISO.`9075`.`2`.Fragment]] = [fragments]
+            Self.record("ISO.`9075`.`2`.Fragment.newline", expected: 1) {
+                Benchmark.consume(ISO.`9075`.`2`.Fragment.newline)
             }
-            Self.record("ISO.`9075`.Fragment.indented()", expected: 1) {
+            Self.record("ISO.`9075`.`2`.Fragment.indented()", expected: 1) {
                 Benchmark.consume(newline.indented())
             }
             Self.record("_Null.fragment", expected: 3) {
@@ -73,7 +73,7 @@
 
         @Test
         func `SQL Window functions hold the segments of their call`() {
-            let aggregate = SQL.Query.Aggregate<Int>(ISO.`9075`.Fragment.newline)
+            let aggregate = SQL.Query.Aggregate<Int>(ISO.`9075`.`2`.Fragment.newline)
             Self.record("SQL.Window.rowNumber()", expected: 1) {
                 Benchmark.consume(SQL.Window.rowNumber())
             }
@@ -114,7 +114,7 @@
             let instant = Time.Instant.Text(output: Time.Instant(secondsSinceUnixEpoch: 1))
             let optional: Int? = 1
             let tagged = Tagged<Bool, Int>(1)
-            var interpolation = ISO.`9075`.Fragment.StringInterpolation(literalCapacity: 1, interpolationCount: 1)
+            var interpolation = ISO.`9075`.`2`.Fragment.StringInterpolation(literalCapacity: 1, interpolationCount: 1)
             Self.record("Time.Instant.Text.parameter", expected: 1) {
                 Benchmark.consume(instant.parameter)
             }
@@ -127,7 +127,7 @@
             Self.record("Tagged.fragment", expected: 1) {
                 Benchmark.consume(tagged.fragment)
             }
-            Self.record("ISO.`9075`.Fragment.StringInterpolation.appendInterpolation(bind: QueryValue?)", expected: 0) {
+            Self.record("ISO.`9075`.`2`.Fragment.StringInterpolation.appendInterpolation(bind: QueryValue?)", expected: 0) {
                 Benchmark.consume(interpolation.appendInterpolation(bind: optional))
             }
         }

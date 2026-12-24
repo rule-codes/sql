@@ -1,5 +1,5 @@
 public import Cardinal
-internal import ISO_9075
+internal import ISO_9075_2
 
 extension SQL.Window {
     public enum Bound: Sendable, Hashable {
@@ -12,7 +12,7 @@ extension SQL.Window {
 }
 
 extension SQL.Window.Bound {
-    var fragment: ISO.`9075`.Fragment {
+    var fragment: ISO.`9075`.`2`.Fragment {
         switch self {
         case .unboundedPreceding: "UNBOUNDED PRECEDING"
         case .preceding(let offset): "\(raw: offset.description) PRECEDING"

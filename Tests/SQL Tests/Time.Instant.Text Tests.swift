@@ -1,5 +1,5 @@
 import Byte
-import IETF_RFC_4122
+import IETF_RFC_9562
 import SQL
 import Testing
 import Time
@@ -18,13 +18,13 @@ extension `Time.Instant.Text Tests` {
             mutating func decode(_ columnType: UInt64.Type) throws(SQL.Query.Decoding.Error) -> UInt64? { throw .typeMismatch(expected: "text") }
             mutating func decode(_ columnType: Bool.Type) throws(SQL.Query.Decoding.Error) -> Bool? { throw .typeMismatch(expected: "text") }
             mutating func decode(_ columnType: Time.Instant.Type) throws(SQL.Query.Decoding.Error) -> Time.Instant? { throw .typeMismatch(expected: "text") }
-            mutating func decode(_ columnType: IETF.RFC.`4122`.UUID.Type) throws(SQL.Query.Decoding.Error) -> IETF.RFC.`4122`.UUID? { throw .typeMismatch(expected: "text") }
+            mutating func decode(_ columnType: IETF.RFC.`9562`.UUID.Type) throws(SQL.Query.Decoding.Error) -> IETF.RFC.`9562`.UUID? { throw .typeMismatch(expected: "text") }
         }
 
         static let instant = Time.Instant(_unchecked: (), secondsSinceUnixEpoch: 1_792_108_800, nanosecondFraction: 123_000_000)
 
         @Test func `it binds as the text a timestamp binding writes`() throws {
-            let literal = try ISO.`9075`.Literal.timestamp(Self.instant)
+            let literal = try ISO.`9075`.`2`.Literal.timestamp(Self.instant)
             #expect(literal == "2026-10-16 00:00:00.123")
             #expect(Time.Instant.Text(output: Self.instant).parameter == .text(literal))
         }

@@ -1,4 +1,4 @@
-public import ISO_9075_Call_Level_Interface
+public import ISO_9075_3
 
 extension SQL {
     public struct Loaded<Record: SQL.Table, Value, each Property> where Record.QueryOutput == Record {
@@ -19,8 +19,8 @@ extension SQL.Loaded: SQL.Loading {
     public func values(
         of records: [Record],
         from query: SQL.SelectOf<Record>,
-        _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
-    ) throws(ISO.`9075`.Error) -> [Value] {
+        _ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
+    ) throws(ISO.`9075`.`3`.Error) -> [Value] {
         let columns = (repeat try (each parts).values(of: records, from: query, connection))
         return records.indices.map { index in make(repeat (each columns)[index]) }
     }

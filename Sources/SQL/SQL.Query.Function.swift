@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 public import Time
 
 extension SQL.Query.Expression where QueryValue: Swift.Collection {
@@ -12,7 +12,7 @@ extension SQL.Query.Expression where QueryValue: FloatingPoint {
         _ precision: (some SQL.Query.Expression<Int>)? = Int?.none
     ) -> some SQL.Query.Expression<QueryValue> {
         SQL.Expression(
-            "\(ISO.`9075`.Keyword.roundOpen)round(\(ISO.`9075`.Keyword.roundOperandOpen)\(self)\(ISO.`9075`.Keyword.roundOperandClose)\(precision.map { precision -> ISO.`9075`.Fragment in ", \(ISO.`9075`.Keyword.roundPrecisionOpen)\(precision)\(ISO.`9075`.Keyword.roundPrecisionClose)" } ?? ""))\(ISO.`9075`.Keyword.roundClose)",
+            "\(ISO.`9075`.`2`.Keyword.roundOpen)round(\(ISO.`9075`.`2`.Keyword.roundOperandOpen)\(self)\(ISO.`9075`.`2`.Keyword.roundOperandClose)\(precision.map { precision -> ISO.`9075`.`2`.Fragment in ", \(ISO.`9075`.`2`.Keyword.roundPrecisionOpen)\(precision)\(ISO.`9075`.`2`.Keyword.roundPrecisionClose)" } ?? ""))\(ISO.`9075`.`2`.Keyword.roundClose)",
             as: QueryValue.self
         )
     }
@@ -121,11 +121,11 @@ extension SQL.Query.Expression where QueryValue: _OptionalPromotable<String?> {
 
 extension SQL.Query {
     public struct Function<QueryValue>: SQL.Query.Expression {
-        let name: ISO.`9075`.Fragment
-        let arguments: [ISO.`9075`.Fragment]
+        let name: ISO.`9075`.`2`.Fragment
+        let arguments: [ISO.`9075`.`2`.Fragment]
 
         public init<each Argument: SQL.Query.Expression>(
-            _ name: ISO.`9075`.Fragment,
+            _ name: ISO.`9075`.`2`.Fragment,
             _ arguments: repeat each Argument
         ) {
             self.name = name
@@ -135,7 +135,7 @@ extension SQL.Query {
 }
 
 extension SQL.Query.Function {
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         "\(name)(\(arguments.joined(separator: ", ")))"
     }
 }
@@ -149,14 +149,14 @@ extension SQL.Query.Expression where QueryValue: BinaryInteger & SQL.Query.Binda
 extension SQL.Query.Expression where QueryValue: _OptionalPromotable<Time.Instant?> {
     public func day() -> some SQL.Query.Expression<QueryValue> {
         SQL.Expression(
-            "\(ISO.`9075`.Keyword.dayStartOpen)\(self)\(ISO.`9075`.Keyword.dayStartClose)",
+            "\(ISO.`9075`.`2`.Keyword.dayStartOpen)\(self)\(ISO.`9075`.`2`.Keyword.dayStartClose)",
             as: QueryValue.self
         )
     }
 
     public func adding(days: some SQL.Query.Expression<Int>) -> some SQL.Query.Expression<QueryValue> {
         SQL.Expression(
-            "\(ISO.`9075`.Keyword.dayAddOpen)\(self)\(ISO.`9075`.Keyword.dayAddSeparator)\(days)\(ISO.`9075`.Keyword.dayAddClose)",
+            "\(ISO.`9075`.`2`.Keyword.dayAddOpen)\(self)\(ISO.`9075`.`2`.Keyword.dayAddSeparator)\(days)\(ISO.`9075`.`2`.Keyword.dayAddClose)",
             as: QueryValue.self
         )
     }

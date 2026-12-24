@@ -1,9 +1,9 @@
 #if Slug
-    public import ISO_9075
+    public import ISO_9075_2
     public import Slug
 
     extension Slug: SQL.Query.Bindable {
-        public var parameter: ISO.`9075`.Value { description.parameter }
+        public var parameter: ISO.`9075`.`2`.Value { description.parameter }
     }
 
     extension Slug: SQL.Query.Decodable {

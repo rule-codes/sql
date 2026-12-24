@@ -1,4 +1,4 @@
-import ISO_9075
+import ISO_9075_2
 
 extension SQL.Rows {
     @resultBuilder
@@ -77,7 +77,7 @@ extension SQL.Rows {
             Value == (repeat (each V).QueryValue),
             repeat (each V).QueryValue: SQL.Query.Representable
         {
-            var valueFragment: [ISO.`9075`.Fragment] = []
+            var valueFragment: [ISO.`9075`.`2`.Fragment] = []
             for column in repeat each expression {
                 valueFragment.append(column.fragment)
             }
@@ -91,7 +91,7 @@ extension SQL.Rows {
             _ expression: (repeat (each V).QueryOutput)
         ) -> SQL.Rows<Value>
         where Value == (repeat each V) {
-            var valueFragment: [ISO.`9075`.Fragment] = []
+            var valueFragment: [ISO.`9075`.`2`.Fragment] = []
             for (columnType, column) in repeat ((each V).self, each expression) {
                 valueFragment.append(columnType.init(output: column).fragment)
             }

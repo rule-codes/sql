@@ -1,16 +1,16 @@
-public import ISO_9075
+public import ISO_9075_2
 
 public struct _SelectClauses: Sendable {
     var isEmpty = false
     var distinct = false
-    var columns: [ISO.`9075`.Fragment] = []
-    var from: ISO.`9075`.Fragment?
+    var columns: [ISO.`9075`.`2`.Fragment] = []
+    var from: ISO.`9075`.`2`.Fragment?
     var joins: [_JoinClause] = []
-    var `where`: [ISO.`9075`.Fragment] = []
-    var group: [ISO.`9075`.Fragment] = []
-    var having: [ISO.`9075`.Fragment] = []
-    var window: [ISO.`9075`.Fragment] = []
-    var order: [ISO.`9075`.Fragment] = []
+    var `where`: [ISO.`9075`.`2`.Fragment] = []
+    var group: [ISO.`9075`.`2`.Fragment] = []
+    var having: [ISO.`9075`.`2`.Fragment] = []
+    var window: [ISO.`9075`.`2`.Fragment] = []
+    var order: [ISO.`9075`.`2`.Fragment] = []
     var limit: _LimitClause?
     var valuesElements: [SQL.Layout] = []
 }

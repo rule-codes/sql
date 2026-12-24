@@ -1,5 +1,5 @@
 public import Cardinal
-internal import ISO_9075
+internal import ISO_9075_2
 
 extension SQL.Query.Expression where QueryValue: SQL.Query.Bindable {
     public func lag(
@@ -29,7 +29,7 @@ extension SQL.Query.Expression where QueryValue: SQL.Query.Bindable {
         return SQL.Window.Function("nth_value", [fragment, "\(raw: position.description)"])
     }
 
-    private func shifted(by offset: Cardinal, default defaultValue: QueryValue?) -> [ISO.`9075`.Fragment] {
+    private func shifted(by offset: Cardinal, default defaultValue: QueryValue?) -> [ISO.`9075`.`2`.Fragment] {
         [fragment, "\(raw: offset.description)"] + (defaultValue.map { [$0.fragment] } ?? [])
     }
 }

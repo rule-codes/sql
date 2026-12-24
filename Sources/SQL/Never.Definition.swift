@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension Never: SQL.Table {
     public typealias QueryValue = Never
@@ -28,7 +28,7 @@ extension Never.Definition {
 extension Never.Selection {
     public typealias QueryValue = Never
 
-    public var all: [ISO.`9075`.Fragment] { [] }
+    public var all: [ISO.`9075`.`2`.Fragment] { [] }
 }
 
 extension Never: _Selection {}

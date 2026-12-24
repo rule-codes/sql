@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL {
     public protocol Collation: SQL.Query.Expression<Never> {
@@ -7,7 +7,7 @@ extension SQL {
 }
 
 extension SQL.Collation {
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         "\(quote: name)"
     }
 }

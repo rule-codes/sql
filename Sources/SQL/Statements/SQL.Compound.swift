@@ -1,5 +1,5 @@
 public import Cardinal
-public import ISO_9075
+public import ISO_9075_2
 public import Order
 public import Ordinal
 
@@ -32,11 +32,11 @@ extension SQL.Query.Partial {
 
 extension SQL {
     public struct Compound<QueryValue>: SQL.Query.Partial {
-        let lhs: ISO.`9075`.Fragment
-        let `operator`: ISO.`9075`.Fragment
-        let rhs: ISO.`9075`.Fragment
+        let lhs: ISO.`9075`.`2`.Fragment
+        let `operator`: ISO.`9075`.`2`.Fragment
+        let rhs: ISO.`9075`.`2`.Fragment
         let hasUpsertParsingAmbiguity: Bool
-        var orderings: [ISO.`9075`.Fragment] = []
+        var orderings: [ISO.`9075`.`2`.Fragment] = []
         var bound: Cardinal?
 
         init(lhs: some SQL.Query.Partial, operator: Operator, rhs: some SQL.Query.Partial) {
@@ -53,7 +53,7 @@ extension SQL.Compound {
     public func order(by column: Ordinal = .zero, _ direction: Order.Direction = .ascending) -> Self {
         var compound = self
         let position = Cardinal(column) + Cardinal.one
-        let keyword: ISO.`9075`.Fragment =
+        let keyword: ISO.`9075`.`2`.Fragment =
             switch direction {
             case .ascending: "ASC"
             case .descending: "DESC"
@@ -68,7 +68,7 @@ extension SQL.Compound {
         return compound
     }
 
-    func limited(to bound: Cardinal) -> ISO.`9075`.Fragment {
+    func limited(to bound: Cardinal) -> ISO.`9075`.`2`.Fragment {
         guard self.bound == nil, bound < Cardinal(UInt.max) else { return query }
         return limit(bound + 1).query
     }
@@ -84,7 +84,7 @@ extension SQL.Compound {
     public typealias From = Never
     public typealias Joins = Never
 
-    public var query: ISO.`9075`.Fragment {
+    public var query: ISO.`9075`.`2`.Fragment {
         var query = operands
         guard !query.isEmpty else { return query }
         if !orderings.isEmpty {
@@ -96,7 +96,7 @@ extension SQL.Compound {
         return query
     }
 
-    var operands: ISO.`9075`.Fragment {
+    var operands: ISO.`9075`.`2`.Fragment {
         let isUnion = `operator` != Operator.intersect.fragment && `operator` != Operator.except.fragment
         guard !lhs.isEmpty else { return isUnion ? rhs : "" }
         guard !rhs.isEmpty else { return `operator` == Operator.intersect.fragment ? "" : lhs }

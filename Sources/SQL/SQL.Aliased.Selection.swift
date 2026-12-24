@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 import Standard_Library_Extensions
 
 extension SQL.Aliased where Base: SQL.Table {
@@ -14,7 +14,7 @@ extension SQL.Aliased where Base: SQL.Table {
 extension SQL.Aliased.Selection {
     public typealias QueryValue = SQL.Aliased<Base, Name>
 
-    public var all: [ISO.`9075`.Fragment] {
+    public var all: [ISO.`9075`.`2`.Fragment] {
         base.all
     }
 }

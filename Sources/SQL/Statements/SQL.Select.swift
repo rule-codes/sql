@@ -1,6 +1,6 @@
 // swift-format-ignore-file: AmbiguousTrailingClosureOverload
 
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Table {
     public static func select<ResultColumn: SQL.Query.Expression>(
@@ -170,7 +170,7 @@ extension SQL.Table {
 
     public static func order(
         @SQL.Query.Builder<()>
-        by ordering: (Definition) -> [ISO.`9075`.Fragment]
+        by ordering: (Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> SQL.SelectOf<Self> {
         SQL.Where().order(by: ordering)
     }
@@ -181,7 +181,7 @@ extension SQL.Table {
 
     public static func limit(
         @SQL.Query.Builder<Int>
-        _ maxLength: (Definition) -> [ISO.`9075`.Fragment]
+        _ maxLength: (Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> SQL.SelectOf<Self> {
         SQL.Where().limit(maxLength)
     }
@@ -192,7 +192,7 @@ extension SQL.Table {
 
     public static func offset(
         @SQL.Query.Builder<Int>
-        _ offset: (Definition) -> [ISO.`9075`.Fragment]
+        _ offset: (Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> SQL.SelectOf<Self> {
         SQL.Where().offset(offset)
     }
@@ -216,14 +216,14 @@ extension SQL {
         fileprivate init(
             isEmpty: Bool,
             distinct: Bool,
-            columns: [ISO.`9075`.Fragment],
-            from: ISO.`9075`.Fragment? = nil,
+            columns: [ISO.`9075`.`2`.Fragment],
+            from: ISO.`9075`.`2`.Fragment? = nil,
             joins: [_JoinClause],
-            where: [ISO.`9075`.Fragment],
-            group: [ISO.`9075`.Fragment],
-            having: [ISO.`9075`.Fragment],
-            window: [ISO.`9075`.Fragment],
-            order: [ISO.`9075`.Fragment],
+            where: [ISO.`9075`.`2`.Fragment],
+            group: [ISO.`9075`.`2`.Fragment],
+            having: [ISO.`9075`.`2`.Fragment],
+            window: [ISO.`9075`.`2`.Fragment],
+            order: [ISO.`9075`.`2`.Fragment],
             limit: _LimitClause?
         ) {
             self.isEmpty = isEmpty
@@ -257,7 +257,7 @@ extension SQL.Select where Joins == () {
     {
         self.init(clauses: _SelectClauses())
         columns = $_isSelecting.withValue(true) {
-            var columns: [ISO.`9075`.Fragment] = []
+            var columns: [ISO.`9075`.`2`.Fragment] = []
             for value in repeat each values {
                 columns.append(value.fragment)
             }
@@ -269,9 +269,9 @@ extension SQL.Select where Joins == () {
     }
 
     package init(
-        valuesColumns valueColumns: [ISO.`9075`.Fragment],
+        valuesColumns valueColumns: [ISO.`9075`.`2`.Fragment],
         elements: [SQL.Layout],
-        from: ISO.`9075`.Fragment,
+        from: ISO.`9075`.`2`.Fragment,
         isEmpty: Bool = false
     ) {
         self.init(clauses: _SelectClauses())
@@ -287,7 +287,7 @@ extension SQL.Select where Joins == () {
 
     public func `where`<each C: SQL.Query.Expression>(
         @SQL.Query.Builder<Bool>
-        _ predicate: (repeat SQL.Columns.Values<each C>) -> [ISO.`9075`.Fragment]
+        _ predicate: (repeat SQL.Columns.Values<each C>) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where From == SQL.Columns.Values<(repeat each C)> {
         var select = self
@@ -303,7 +303,7 @@ extension SQL.Select where Joins == () {
 
     public func order<each C: SQL.Query.Expression>(
         @SQL.Query.Builder<()>
-        by ordering: (repeat SQL.Columns.Values<each C>) -> [ISO.`9075`.Fragment]
+        by ordering: (repeat SQL.Columns.Values<each C>) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where From == SQL.Columns.Values<(repeat each C)> {
         var select = self
@@ -314,13 +314,13 @@ extension SQL.Select where Joins == () {
         return select
     }
 
-    package func _where(_ predicate: ISO.`9075`.Fragment) -> Self {
+    package func _where(_ predicate: ISO.`9075`.`2`.Fragment) -> Self {
         var select = self
         select.where.append(predicate)
         return select
     }
 
-    package func _order(_ ordering: ISO.`9075`.Fragment) -> Self {
+    package func _order(_ ordering: ISO.`9075`.`2`.Fragment) -> Self {
         var select = self
         select.order.append(ordering)
         return select
@@ -328,7 +328,7 @@ extension SQL.Select where Joins == () {
 }
 
 package func _valuesColumns<each C: SQL.Query.Expression>(
-    at columns: (Range<Int>) -> [ISO.`9075`.Fragment]
+    at columns: (Range<Int>) -> [ISO.`9075`.`2`.Fragment]
 ) -> (repeat SQL.Columns.Values<each C>) {
     var index = 0
     func column<Value: SQL.Query.Expression>(_: Value.Type) -> SQL.Columns.Values<Value> {
@@ -346,7 +346,7 @@ extension SQL.Select {
         return select
     }
 
-    public func window(_ name: String, as definition: ISO.`9075`.Fragment) -> Self {
+    public func window(_ name: String, as definition: ISO.`9075`.`2`.Fragment) -> Self {
         var select = self
         select.window.append("\(quote: name) AS (\(definition))")
         return select
@@ -362,14 +362,14 @@ extension SQL.Select {
         _offset(offset?.fragment)
     }
 
-    fileprivate func _limit(_ maxLength: ISO.`9075`.Fragment?) -> Self {
+    fileprivate func _limit(_ maxLength: ISO.`9075`.`2`.Fragment?) -> Self {
         guard let maxLength else { return self }
         var select = self
         select.limit = _LimitClause(maxLength: maxLength, offset: select.limit?.offset)
         return select
     }
 
-    fileprivate func _offset(_ offset: ISO.`9075`.Fragment?) -> Self {
+    fileprivate func _offset(_ offset: ISO.`9075`.`2`.Fragment?) -> Self {
         guard let offset else { return self }
         var select = self
         select.limit = _LimitClause(maxLength: select.limit?.maxLength, offset: offset)
@@ -378,7 +378,7 @@ extension SQL.Select {
 }
 
 extension SQL.Select where From: SQL.Table {
-    init(isEmpty: Bool = false, where: [ISO.`9075`.Fragment] = []) {
+    init(isEmpty: Bool = false, where: [ISO.`9075`.`2`.Fragment] = []) {
         self.isEmpty = isEmpty
         self.where = `where`
     }
@@ -1175,7 +1175,7 @@ extension SQL.Select where From: SQL.Table {
 
     public func `where`<each J: SQL.Table>(
         @SQL.Query.Builder<Bool>
-        _ predicate: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.Fragment]
+        _ predicate: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where Joins == (repeat each J) {
         var select = self
@@ -1253,7 +1253,7 @@ extension SQL.Select where From: SQL.Table {
 
     public func having<each J: SQL.Table>(
         @SQL.Query.Builder<Bool>
-        _ predicate: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.Fragment]
+        _ predicate: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where Joins == (repeat each J) {
         var select = self
@@ -1270,7 +1270,7 @@ extension SQL.Select where From: SQL.Table {
 
     public func order<each J: SQL.Table>(
         @SQL.Query.Builder<()>
-        by ordering: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.Fragment]
+        by ordering: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where Joins == (repeat each J) {
         var select = self
@@ -1280,7 +1280,7 @@ extension SQL.Select where From: SQL.Table {
 
     public func limit<each J: SQL.Table>(
         @SQL.Query.Builder<Int>
-        _ maxLength: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.Fragment]
+        _ maxLength: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where Joins == (repeat each J) {
         _limit(maxLength(From.columns, repeat (each J).columns).last)
@@ -1288,7 +1288,7 @@ extension SQL.Select where From: SQL.Table {
 
     public func offset<each J: SQL.Table>(
         @SQL.Query.Builder<Int>
-        _ offset: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.Fragment]
+        _ offset: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where Joins == (repeat each J) {
         _offset(offset(From.columns, repeat (each J).columns).last)
@@ -1426,9 +1426,9 @@ extension SQL.Select: SQL.Query.Partial {
         clauses.from != nil || From._fromTable != nil
     }
 
-    public var query: ISO.`9075`.Fragment {
+    public var query: ISO.`9075`.`2`.Fragment {
         guard !isEmpty else { return "" }
-        var query: ISO.`9075`.Fragment = "SELECT"
+        var query: ISO.`9075`.`2`.Fragment = "SELECT"
         let fromTable = $_isSelecting.withValue(true) { From._fromTable }
         let columns =
             columns.isEmpty
@@ -1453,14 +1453,14 @@ extension SQL.Select: SQL.Query.Partial {
             query.append("\(.newline)\(join)")
         }
         if !`where`.isEmpty {
-            let `where`: ISO.`9075`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
+            let `where`: ISO.`9075`.`2`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
             query.append("\(.newline)WHERE \(`where`)")
         }
         if !group.isEmpty {
             query.append("\(.newline)GROUP BY \(group.joined(separator: ", "))")
         }
         if !having.isEmpty {
-            let having: ISO.`9075`.Fragment = having.map { "(\($0))" }.joined(separator: " AND ")
+            let having: ISO.`9075`.`2`.Fragment = having.map { "(\($0))" }.joined(separator: " AND ")
             query.append("\(.newline)HAVING \(having)")
         }
         if !window.isEmpty {
@@ -1490,11 +1490,11 @@ extension SQL.Select {
         get { clauses.distinct }
         set { clauses.distinct = newValue }
     }
-    fileprivate var columns: [ISO.`9075`.Fragment] {
+    fileprivate var columns: [ISO.`9075`.`2`.Fragment] {
         get { clauses.columns }
         set { clauses.columns = newValue }
     }
-    fileprivate var from: ISO.`9075`.Fragment? {
+    fileprivate var from: ISO.`9075`.`2`.Fragment? {
         get { clauses.from }
         set { clauses.from = newValue }
     }
@@ -1502,27 +1502,27 @@ extension SQL.Select {
         get { clauses.joins }
         set { clauses.joins = newValue }
     }
-    fileprivate var `where`: [ISO.`9075`.Fragment] {
+    fileprivate var `where`: [ISO.`9075`.`2`.Fragment] {
         get { clauses.where }
         set { clauses.where = newValue }
         _modify { yield &clauses.where }
     }
-    fileprivate var group: [ISO.`9075`.Fragment] {
+    fileprivate var group: [ISO.`9075`.`2`.Fragment] {
         get { clauses.group }
         set { clauses.group = newValue }
         _modify { yield &clauses.group }
     }
-    fileprivate var having: [ISO.`9075`.Fragment] {
+    fileprivate var having: [ISO.`9075`.`2`.Fragment] {
         get { clauses.having }
         set { clauses.having = newValue }
         _modify { yield &clauses.having }
     }
-    fileprivate var window: [ISO.`9075`.Fragment] {
+    fileprivate var window: [ISO.`9075`.`2`.Fragment] {
         get { clauses.window }
         set { clauses.window = newValue }
         _modify { yield &clauses.window }
     }
-    fileprivate var order: [ISO.`9075`.Fragment] {
+    fileprivate var order: [ISO.`9075`.`2`.Fragment] {
         get { clauses.order }
         set { clauses.order = newValue }
         _modify { yield &clauses.order }
@@ -1532,7 +1532,7 @@ extension SQL.Select {
         set { clauses.limit = newValue }
     }
 
-    public var tableReference: ISO.`9075`.Fragment? {
+    public var tableReference: ISO.`9075`.`2`.Fragment? {
         get { clauses.from }
         set { clauses.from = newValue }
     }

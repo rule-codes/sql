@@ -1,6 +1,6 @@
 import Cardinal
-import ISO_9075
-import ISO_9075_Call_Level_Interface
+import ISO_9075_2
+import ISO_9075_3
 import SQL
 import SQL_Macros
 import SQL_Test_Support
@@ -11,7 +11,7 @@ import Testing
         let statement = Reminder.all.update { $0.isCompleted = true }.returning { ($0.id, $0.id + 1) }
         #expect(
             try Numbered().render(statement.query)
-                == ISO.`9075`.Rendering(
+                == ISO.`9075`.`2`.Rendering(
                     sql: """
                         UPDATE "reminder"
                         SET "isCompleted" = $1
@@ -26,7 +26,7 @@ import Testing
         let statement = Reminder.all.delete().returning { ($0.id, $0.id + 1) }
         #expect(
             try Numbered().render(statement.query)
-                == ISO.`9075`.Rendering(
+                == ISO.`9075`.`2`.Rendering(
                     sql: """
                         DELETE FROM "reminder"
                         RETURNING "reminder"."id", ("reminder"."id") + ($1)
@@ -39,7 +39,7 @@ import Testing
     @Test(.timeLimit(.minutes(1))) func `a query asks the engine whether it has a row`() async throws {
         let database = SQL.Recording()
         database.script([SQL.Row(["exists": .int(1)])])
-        let found = try await database.read { connection throws(ISO.`9075`.Error) in
+        let found = try await database.read { connection throws(ISO.`9075`.`3`.Error) in
             try Reminder.where { $0.isCompleted }.fetch.exists(connection)
         }
         #expect(found)

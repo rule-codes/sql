@@ -1,10 +1,10 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL {
     public struct Seed {
         let table: ObjectIdentifier
-        let row: [ISO.`9075`.Fragment]
-        let insert: ([[ISO.`9075`.Fragment]]) -> SQL.Expression<Void>
+        let row: [ISO.`9075`.`2`.Fragment]
+        let insert: ([[ISO.`9075`.`2`.Fragment]]) -> SQL.Expression<Void>
 
         init<T: SQL.Table>(_ row: T) {
             self.table = ObjectIdentifier(T.self)

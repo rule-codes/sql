@@ -1,8 +1,8 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension RangeReplaceableCollection {
     public init<each Q: SQL.Query.Expression>(_ elements: repeat each Q)
-    where Element == ISO.`9075`.Fragment {
+    where Element == ISO.`9075`.`2`.Fragment {
         self.init()
         for element in repeat each elements {
             append(element.fragment)

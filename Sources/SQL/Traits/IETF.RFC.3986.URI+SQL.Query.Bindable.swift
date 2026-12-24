@@ -1,9 +1,9 @@
 #if IETF_RFC_3986
     public import IETF_RFC_3986
-    public import ISO_9075
+    public import ISO_9075_2
 
     extension IETF.RFC.`3986`.URI: SQL.Query.Bindable {
-        public var parameter: ISO.`9075`.Value { description.parameter }
+        public var parameter: ISO.`9075`.`2`.Value { description.parameter }
     }
 
     extension IETF.RFC.`3986`.URI: SQL.Query.Decodable {

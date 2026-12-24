@@ -1,9 +1,9 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL {
     public struct Cases<Base, QueryValue: _OptionalProtocol>: SQL.Query.Expression {
-        var base: ISO.`9075`.Fragment?
-        var cases: [ISO.`9075`.Fragment]
+        var base: ISO.`9075`.`2`.Fragment?
+        var cases: [ISO.`9075`.`2`.Fragment]
     }
 }
 
@@ -40,8 +40,8 @@ extension SQL.Cases {
         return SQL.Expression(cases.fragment)
     }
 
-    public var fragment: ISO.`9075`.Fragment {
-        var query: ISO.`9075`.Fragment = "CASE"
+    public var fragment: ISO.`9075`.`2`.Fragment {
+        var query: ISO.`9075`.`2`.Fragment = "CASE"
         if let base {
             query.append(" \(base)")
         }

@@ -1,4 +1,4 @@
-import ISO_9075
+import ISO_9075_2
 import SQL
 import SQL_Macros
 import Testing
@@ -14,7 +14,7 @@ struct Measure {
     var s: String
 }
 
-private func sql(_ fragment: ISO.`9075`.Fragment) throws(ISO.`9075`.Value.Failure) -> String {
+private func sql(_ fragment: ISO.`9075`.`2`.Fragment) throws(ISO.`9075`.`2`.Value.Failure) -> String {
     try Numbered().render(fragment).sql
 }
 

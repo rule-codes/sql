@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 import Standard_Library_Extensions
 
 extension SQL.Aliased where Base: SQL.Table, Base.Definition: SQL.Keyed.Definition {
@@ -18,7 +18,7 @@ extension SQL.Aliased.Primary {
         \.[member: \Base.PrimaryKey.self, column: Base.columns.primaryKey.keyPath]
     }
 
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         Base.columns.primaryKey._names
             .map { "\(SQL.Aliased<Base, Name>.self).\(quote: $0)" }
             .joined(separator: ", ")

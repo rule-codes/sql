@@ -1,4 +1,4 @@
-import ISO_9075
+import ISO_9075_2
 import Order
 import SQL
 import SQL_Macros
@@ -11,7 +11,7 @@ struct Reminder {
     var isCompleted = false
 }
 
-struct Numbered: ISO.`9075`.Dialect {
+struct Numbered: ISO.`9075`.`2`.Dialect {
     func placeholder(_ position: Ordinal) -> String { "$\(position)" }
 }
 
@@ -23,7 +23,7 @@ extension `SQL Tests` {
             let rendering = try Numbered().render(Reminder.where { $0.isCompleted.eq(true) }.select(\.title).query)
             #expect(
                 rendering
-                    == ISO.`9075`.Rendering(
+                    == ISO.`9075`.`2`.Rendering(
                         sql: """
                             SELECT "reminder"."title"
                             FROM "reminder"
@@ -90,7 +90,7 @@ extension `SQL Tests` {
     }
 }
 
-struct Positional: ISO.`9075`.Dialect {
+struct Positional: ISO.`9075`.`2`.Dialect {
     func placeholder(_ position: Ordinal) -> String { "?" }
     var defaultPrimaryKey: String { "NULL" }
 }
@@ -157,7 +157,7 @@ extension `SQL Tests` {
     }
 }
 
-struct Unbounded: ISO.`9075`.Dialect {
+struct Unbounded: ISO.`9075`.`2`.Dialect {
     func placeholder(_ position: Ordinal) -> String { "?" }
     var unboundedLimit: String { "-1" }
     var roundOpen: String { "CAST(" }
@@ -185,8 +185,8 @@ extension `SQL Tests` {
 extension `SQL Tests` {
     @Suite struct `Rounding` {
         @Test func `renders the standard round`() throws {
-            #expect(try Numbered().render(2.5.round().fragment) == ISO.`9075`.Rendering(sql: "round($1)", values: [.double(2.5)]))
-            #expect(try Numbered().render(2.5.round(1).fragment) == ISO.`9075`.Rendering(sql: "round($1, $2)", values: [.double(2.5), .int(1)]))
+            #expect(try Numbered().render(2.5.round().fragment) == ISO.`9075`.`2`.Rendering(sql: "round($1)", values: [.double(2.5)]))
+            #expect(try Numbered().render(2.5.round(1).fragment) == ISO.`9075`.`2`.Rendering(sql: "round($1, $2)", values: [.double(2.5), .int(1)]))
         }
 
         @Test func `asks the dialect to convert the operand, the precision and the result`() throws {

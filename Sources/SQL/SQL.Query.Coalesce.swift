@@ -1,17 +1,17 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Query {
     public struct Coalesce<QueryValue>: SQL.Query.Expression {
-        private let arguments: [ISO.`9075`.Fragment]
+        private let arguments: [ISO.`9075`.`2`.Fragment]
 
-        init(_ arguments: [ISO.`9075`.Fragment]) {
+        init(_ arguments: [ISO.`9075`.`2`.Fragment]) {
             self.arguments = arguments
         }
     }
 }
 
 extension SQL.Query.Coalesce {
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         "coalesce(\(arguments.joined(separator: ", ")))"
     }
 

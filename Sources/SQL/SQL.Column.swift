@@ -1,22 +1,22 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL {
     public struct Column<Root: SQL.Table> {
         public let name: String
         public let isWritable: Bool
-        package let render: (Root) -> ISO.`9075`.Fragment
+        package let render: (Root) -> ISO.`9075`.`2`.Fragment
         package let isNull: (Root) -> Bool
-        package let decoding: @Sendable (ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
-        public let jsonEncoding: @Sendable (ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
+        package let decoding: @Sendable (ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
+        public let jsonEncoding: @Sendable (ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
         public let keyPath: PartialKeyPath<Root>?
 
         package init(
             name: String,
             isWritable: Bool,
-            render: @escaping (Root) -> ISO.`9075`.Fragment,
+            render: @escaping (Root) -> ISO.`9075`.`2`.Fragment,
             isNull: @escaping (Root) -> Bool,
-            decoding: @escaping @Sendable (ISO.`9075`.Fragment) -> ISO.`9075`.Fragment,
-            jsonEncoding: @escaping @Sendable (ISO.`9075`.Fragment) -> ISO.`9075`.Fragment,
+            decoding: @escaping @Sendable (ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment,
+            jsonEncoding: @escaping @Sendable (ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment,
             keyPath: PartialKeyPath<Root>?
         ) {
             self.name = name
@@ -48,12 +48,12 @@ extension SQL {
 }
 
 extension SQL.Column {
-    public var fragment: ISO.`9075`.Fragment {
-        let column: ISO.`9075`.Fragment = "\(Root.self).\(quote: name)"
+    public var fragment: ISO.`9075`.`2`.Fragment {
+        let column: ISO.`9075`.`2`.Fragment = "\(Root.self).\(quote: name)"
         return _isSelecting ? decoding(column) : column
     }
 
-    public var returning: ISO.`9075`.Fragment {
+    public var returning: ISO.`9075`.`2`.Fragment {
         decoding("\(quote: name)")
     }
 
@@ -97,7 +97,7 @@ extension SQL.Column {
         )
     }
 
-    package func rendering(_ root: Root, primaryKeys: Set<String>) -> ISO.`9075`.Fragment {
-        primaryKeys.contains(name) && isNull(root) ? "\(ISO.`9075`.Keyword.defaultPrimaryKey)" : render(root)
+    package func rendering(_ root: Root, primaryKeys: Set<String>) -> ISO.`9075`.`2`.Fragment {
+        primaryKeys.contains(name) && isNull(root) ? "\(ISO.`9075`.`2`.Keyword.defaultPrimaryKey)" : render(root)
     }
 }

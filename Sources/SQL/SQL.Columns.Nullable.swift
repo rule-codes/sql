@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Columns {
     @dynamicMemberLookup
@@ -23,7 +23,7 @@ extension SQL.Columns.Nullable {
 
     public var keyPath: KeyPath<Root, Values.QueryOutput?> { base.keyPath }
 
-    public var fragment: ISO.`9075`.Fragment { base.fragment }
+    public var fragment: ISO.`9075`.`2`.Fragment { base.fragment }
 
     public var _columns: [SQL.Column<Root>] { base._columns }
 

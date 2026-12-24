@@ -1,5 +1,5 @@
 import Cardinal
-import ISO_9075
+import ISO_9075_2
 import SQL
 import SQL_Macros
 import Testing
@@ -21,7 +21,7 @@ extension `Window Tests` {
             )
             #expect(
                 rendering
-                    == ISO.`9075`.Rendering(
+                    == ISO.`9075`.`2`.Rendering(
                         sql: #"rank() OVER (ORDER BY "scores"."points" DESC)"#,
                         values: []
                     )
@@ -74,7 +74,7 @@ extension `Window Tests` {
             )
             #expect(
                 rendering
-                    == ISO.`9075`.Rendering(
+                    == ISO.`9075`.`2`.Rendering(
                         sql: #"lag("stock_prices"."price", 1) OVER (ORDER BY "stock_prices"."day" ASC)"#,
                         values: []
                     )
@@ -87,7 +87,7 @@ extension `Window Tests` {
             )
             #expect(
                 rendering
-                    == ISO.`9075`.Rendering(
+                    == ISO.`9075`.`2`.Rendering(
                         sql: #"lag("stock_prices"."price", 2, $1) OVER (ORDER BY "stock_prices"."day" ASC)"#,
                         values: [.double(0.0)]
                     )

@@ -1,5 +1,5 @@
 public import Cardinal
-internal import ISO_9075
+internal import ISO_9075_2
 
 extension SQL {
     public enum Window {}
@@ -28,6 +28,6 @@ extension SQL.Window {
 
     public static func ntile(_ buckets: Cardinal) -> Function<Int> {
         precondition(buckets > 0, "ntile buckets must be positive")
-        return Function("ntile", [ISO.`9075`.Fragment(buckets.description)])
+        return Function("ntile", [ISO.`9075`.`2`.Fragment(buckets.description)])
     }
 }

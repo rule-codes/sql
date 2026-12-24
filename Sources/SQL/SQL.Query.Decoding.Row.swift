@@ -1,10 +1,10 @@
 public import Byte
-public import IETF_RFC_4122
-public import ISO_9075_Call_Level_Interface
+public import IETF_RFC_9562
+public import ISO_9075_3
 public import Time
 
 extension SQL.Query.Decoding {
-    public struct Row<Source: ISO.`9075`.Row & ~Escapable>: SQL.Query.Decoder, ~Escapable {
+    public struct Row<Source: ISO.`9075`.`3`.Row & ~Escapable>: SQL.Query.Decoder, ~Escapable {
         @usableFromInline let row: Source
         @usableFromInline var index = 0
 
@@ -19,11 +19,11 @@ extension SQL.Query.Decoding {
 extension SQL.Query.Decoding.Row where Source: ~Escapable {
     @inlinable
     mutating func next<Value>(
-        _ convert: (ISO.`9075`.Value) throws(SQL.Query.Decoding.Error) -> Value?
+        _ convert: (ISO.`9075`.`2`.Value) throws(SQL.Query.Decoding.Error) -> Value?
     ) throws(SQL.Query.Decoding.Error) -> Value? {
         defer { index += 1 }
-        let value: ISO.`9075`.Value
-        do throws(ISO.`9075`.Error) {
+        let value: ISO.`9075`.`2`.Value
+        do throws(ISO.`9075`.`3`.Error) {
             value = try row.value(at: Ordinal(UInt(index)))
         } catch {
             throw .dataCorrupted("\(error)")
@@ -109,8 +109,8 @@ extension SQL.Query.Decoding.Row where Source: ~Escapable {
                 return instant
 
             case .text(let text):
-                do throws(ISO.`9075`.Value.Failure) {
-                    return try ISO.`9075`.Literal.instant(text)
+                do throws(ISO.`9075`.`2`.Value.Failure) {
+                    return try ISO.`9075`.`2`.Literal.instant(text)
                 } catch {
                     throw .dataCorrupted("\(error)")
                 }
@@ -122,20 +122,20 @@ extension SQL.Query.Decoding.Row where Source: ~Escapable {
     }
 
     @inlinable
-    public mutating func decode(_ columnType: ISO.`9075`.Value.Type) throws(SQL.Query.Decoding.Error) -> ISO.`9075`.Value? {
+    public mutating func decode(_ columnType: ISO.`9075`.`2`.Value.Type) throws(SQL.Query.Decoding.Error) -> ISO.`9075`.`2`.Value? {
         try next { $0 }
     }
 
     @inlinable
-    public mutating func decode(_ columnType: IETF.RFC.`4122`.UUID.Type) throws(SQL.Query.Decoding.Error) -> IETF.RFC.`4122`.UUID? {
+    public mutating func decode(_ columnType: IETF.RFC.`9562`.UUID.Type) throws(SQL.Query.Decoding.Error) -> IETF.RFC.`9562`.UUID? {
         try next { value throws(SQL.Query.Decoding.Error) in
             switch value {
             case .uuid(let uuid):
                 return uuid
 
             case .text(let text):
-                do throws(IETF.RFC.`4122`.UUID.Error) {
-                    return try IETF.RFC.`4122`.UUID(text)
+                do throws(IETF.RFC.`9562`.UUID.Error) {
+                    return try IETF.RFC.`9562`.UUID(text)
                 } catch {
                     throw .dataCorrupted("\(error)")
                 }

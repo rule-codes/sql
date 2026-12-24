@@ -1,23 +1,23 @@
 public import Cardinal
-public import ISO_9075
+public import ISO_9075_2
 import Standard_Library_Extensions
 
 extension SQL.Search {
     public struct Engine: Sendable {
-        let matching: @Sendable (Column, Query.Group) -> ISO.`9075`.Fragment
-        let requiring: @Sendable (Column, Query.Group) -> ISO.`9075`.Fragment
-        let ranking: @Sendable (Column, Query.Group) -> ISO.`9075`.Fragment
-        let highlighting: @Sendable (Column, Query.Group, Cardinal) -> ISO.`9075`.Fragment
-        let containing: @Sendable (ISO.`9075`.Fragment, String) -> ISO.`9075`.Fragment
-        let locating: @Sendable (ISO.`9075`.Fragment, ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
+        let matching: @Sendable (Column, Query.Group) -> ISO.`9075`.`2`.Fragment
+        let requiring: @Sendable (Column, Query.Group) -> ISO.`9075`.`2`.Fragment
+        let ranking: @Sendable (Column, Query.Group) -> ISO.`9075`.`2`.Fragment
+        let highlighting: @Sendable (Column, Query.Group, Cardinal) -> ISO.`9075`.`2`.Fragment
+        let containing: @Sendable (ISO.`9075`.`2`.Fragment, String) -> ISO.`9075`.`2`.Fragment
+        let locating: @Sendable (ISO.`9075`.`2`.Fragment, ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
 
         public init(
-            matching: @escaping @Sendable (Column, Query.Group) -> ISO.`9075`.Fragment,
-            requiring: @escaping @Sendable (Column, Query.Group) -> ISO.`9075`.Fragment,
-            ranking: @escaping @Sendable (Column, Query.Group) -> ISO.`9075`.Fragment,
-            highlighting: @escaping @Sendable (Column, Query.Group, Cardinal) -> ISO.`9075`.Fragment,
-            containing: @escaping @Sendable (ISO.`9075`.Fragment, String) -> ISO.`9075`.Fragment,
-            locating: @escaping @Sendable (ISO.`9075`.Fragment, ISO.`9075`.Fragment) -> ISO.`9075`.Fragment
+            matching: @escaping @Sendable (Column, Query.Group) -> ISO.`9075`.`2`.Fragment,
+            requiring: @escaping @Sendable (Column, Query.Group) -> ISO.`9075`.`2`.Fragment,
+            ranking: @escaping @Sendable (Column, Query.Group) -> ISO.`9075`.`2`.Fragment,
+            highlighting: @escaping @Sendable (Column, Query.Group, Cardinal) -> ISO.`9075`.`2`.Fragment,
+            containing: @escaping @Sendable (ISO.`9075`.`2`.Fragment, String) -> ISO.`9075`.`2`.Fragment,
+            locating: @escaping @Sendable (ISO.`9075`.`2`.Fragment, ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
         ) {
             self.matching = matching
             self.requiring = requiring
@@ -68,7 +68,7 @@ extension SQL.Search.Engine {
     }
 
     public func snippet(_ column: SQL.Search.Column, literal: String, context: Cardinal = 100) -> some SQL.Query.Expression<String> {
-        let at: ISO.`9075`.Fragment = locating("LOWER(\(bind: literal))", "LOWER(\(column.reference))")
+        let at: ISO.`9075`.`2`.Fragment = locating("LOWER(\(bind: literal))", "LOWER(\(column.reference))")
         let length = Cardinal(UInt(literal.count))
         let open = String(SQL.Search.Snippet.open)
         let close = String(SQL.Search.Snippet.close)

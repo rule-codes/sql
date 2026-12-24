@@ -1,6 +1,6 @@
 // swift-format-ignore-file: AmbiguousTrailingClosureOverload
 
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Table {
     public static func delete() -> SQL.DeleteOf<Self> {
@@ -20,13 +20,13 @@ extension SQL.Keyed.Table {
 extension SQL {
     public struct Delete<From: SQL.Table, Returning> {
         var isEmpty: Bool
-        var `where`: [ISO.`9075`.Fragment]
-        var returning: [ISO.`9075`.Fragment] = []
+        var `where`: [ISO.`9075`.`2`.Fragment]
+        var returning: [ISO.`9075`.`2`.Fragment] = []
     }
 }
 
 extension SQL.Delete {
-    public func returning<R>(fragments: [ISO.`9075`.Fragment]) -> SQL.Delete<From, R> {
+    public func returning<R>(fragments: [ISO.`9075`.`2`.Fragment]) -> SQL.Delete<From, R> {
         SQL.Delete<From, R>(isEmpty: isEmpty, where: `where`, returning: fragments)
     }
 
@@ -48,7 +48,7 @@ extension SQL.Delete {
     }
 
     public func `where`(
-        @SQL.Query.Builder<Bool> _ predicate: (From.Definition) -> [ISO.`9075`.Fragment]
+        @SQL.Query.Builder<Bool> _ predicate: (From.Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self {
         var update = self
         update.where.append(contentsOf: predicate(From.columns))
@@ -63,9 +63,9 @@ extension SQL {
 extension SQL.Delete: SQL.Statement {
     public typealias QueryValue = Returning
 
-    public var query: ISO.`9075`.Fragment {
+    public var query: ISO.`9075`.`2`.Fragment {
         guard !isEmpty else { return "" }
-        var query: ISO.`9075`.Fragment = "DELETE FROM "
+        var query: ISO.`9075`.`2`.Fragment = "DELETE FROM "
         if let schema = From.primary.schema {
             query.append("\(quote: schema).")
         }
@@ -74,7 +74,7 @@ extension SQL.Delete: SQL.Statement {
             query.append(" AS \(quote: correlation)")
         }
         if !`where`.isEmpty {
-            let `where`: ISO.`9075`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
+            let `where`: ISO.`9075`.`2`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
             query.append("\(.newline)WHERE \(`where`)")
         }
         if !returning.isEmpty {
@@ -96,7 +96,7 @@ extension SQL.Delete {
         _ selection: (From.Definition) -> (repeat SQL.Columns.Stored<From, each QueryValue>)
     ) -> SQL.Delete<From, (repeat each QueryValue)> {
         let columns = selection(From.columns)
-        var fragments: [ISO.`9075`.Fragment] = []
+        var fragments: [ISO.`9075`.`2`.Fragment] = []
         for column in repeat each columns {
             fragments.append(column.returning)
         }
@@ -111,7 +111,7 @@ extension SQL.Delete {
         returning(
             fragments: $_isSelecting.withValue(true) {
                 let values = selection(From.columns)
-                var fragments: [ISO.`9075`.Fragment] = []
+                var fragments: [ISO.`9075`.`2`.Fragment] = []
                 for value in repeat each values {
                     fragments.append(value.fragment)
                 }

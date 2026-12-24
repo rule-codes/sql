@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 
 public struct _RawRepresentableRawRepresentation<QueryOutput: RawRepresentable>:
     SQL.Query.Representable
@@ -24,7 +24,7 @@ extension Optional where Wrapped: RawRepresentable, Wrapped.RawValue: SQL.Query.
 }
 
 extension _RawRepresentableRawRepresentation: SQL.Query.Bindable {
-    public var parameter: ISO.`9075`.Value {
+    public var parameter: ISO.`9075`.`2`.Value {
         // swift-linter:disable:next raw value access
         // REASON: this type is the RawRepresentable column representation; binding its raw value is its purpose.
         // swift-linter:disable:next chained rawvalue access

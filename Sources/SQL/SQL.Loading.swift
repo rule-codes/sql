@@ -1,4 +1,4 @@
-public import ISO_9075_Call_Level_Interface
+public import ISO_9075_3
 
 extension SQL {
     public protocol Loading<Record, Value> {
@@ -8,7 +8,7 @@ extension SQL {
         func values(
             of records: [Record],
             from query: SQL.SelectOf<Record>,
-            _ connection: borrowing some ISO.`9075`.Connection & ~Copyable & ~Escapable
-        ) throws(ISO.`9075`.Error) -> [Value]
+            _ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
+        ) throws(ISO.`9075`.`3`.Error) -> [Value]
     }
 }

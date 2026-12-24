@@ -1,14 +1,14 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Query {
     public struct Binary<QueryValue>: SQL.Query.Expression {
-        let lhs: ISO.`9075`.Fragment
-        let `operator`: ISO.`9075`.Fragment
-        let rhs: ISO.`9075`.Fragment
+        let lhs: ISO.`9075`.`2`.Fragment
+        let `operator`: ISO.`9075`.`2`.Fragment
+        let rhs: ISO.`9075`.`2`.Fragment
 
         public init(
             lhs: some SQL.Query.Expression,
-            operator: ISO.`9075`.Fragment,
+            operator: ISO.`9075`.`2`.Fragment,
             rhs: some SQL.Query.Expression
         ) {
             self.lhs = lhs.fragment
@@ -19,7 +19,7 @@ extension SQL.Query {
 }
 
 extension SQL.Query.Binary {
-    public var fragment: ISO.`9075`.Fragment {
+    public var fragment: ISO.`9075`.`2`.Fragment {
         "(\(lhs)) \(`operator`) (\(rhs))"
     }
 }

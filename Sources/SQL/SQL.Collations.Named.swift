@@ -1,4 +1,4 @@
-import ISO_9075
+import ISO_9075_2
 
 extension SQL.Collations {
     public struct Named: SQL.Collation, Sendable {

@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Search {
     public struct Column: Sendable, Hashable {
@@ -14,7 +14,7 @@ extension SQL.Search {
 }
 
 extension SQL.Search.Column {
-    public var reference: ISO.`9075`.Fragment {
+    public var reference: ISO.`9075`.`2`.Fragment {
         "\(quote: table).\(quote: name)"
     }
 }

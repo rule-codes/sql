@@ -1,5 +1,5 @@
 import Byte_Test_Support
-import IETF_RFC_4122_Test_Support
+import IETF_RFC_9562_Test_Support
 import SQL
 import SQL_Macros
 import Time_Test_Support
@@ -14,6 +14,6 @@ extension Laws {
         var note: String?
         var bytes: [Byte]
         var at: Time.Instant
-        var reference: IETF.RFC.`4122`.UUID
+        var reference: IETF.RFC.`9562`.UUID
     }
 }

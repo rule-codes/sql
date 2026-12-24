@@ -1,7 +1,7 @@
-public import ISO_9075_Call_Level_Interface
+public import ISO_9075_3
 
 extension SQL {
-    public struct Awaited<Base: ISO.`9075`.Database>: Sendable {
+    public struct Awaited<Base: ISO.`9075`.`3`.Database>: Sendable {
         let base: @Sendable () async -> Base?
 
         public init(_ base: @escaping @Sendable () async -> Base?) {
@@ -10,13 +10,13 @@ extension SQL {
     }
 }
 
-extension SQL.Awaited: ISO.`9075`.Database {
+extension SQL.Awaited: ISO.`9075`.`3`.Database {
     public typealias Connection = Base.Connection
 
     @_disfavoredOverload
     nonisolated(nonsending) public func read<Value, Thrown: Swift.Error>(
         _ body: sending (borrowing Connection) throws(Thrown) -> sending Value
-    ) async throws(ISO.`9075`.Failure<Thrown>) -> sending Value {
+    ) async throws(ISO.`9075`.`3`.Failure<Thrown>) -> sending Value {
         guard let base = await base() else { throw .database(.connection("the database is not there yet")) }
         return try await base.read(body)
     }
@@ -24,7 +24,7 @@ extension SQL.Awaited: ISO.`9075`.Database {
     @_disfavoredOverload
     nonisolated(nonsending) public func write<Value, Thrown: Swift.Error>(
         _ body: sending (borrowing Connection) throws(Thrown) -> sending Value
-    ) async throws(ISO.`9075`.Failure<Thrown>) -> sending Value {
+    ) async throws(ISO.`9075`.`3`.Failure<Thrown>) -> sending Value {
         guard let base = await base() else { throw .database(.connection("the database is not there yet")) }
         return try await base.write(body)
     }
@@ -32,14 +32,14 @@ extension SQL.Awaited: ISO.`9075`.Database {
     @_disfavoredOverload
     nonisolated(nonsending) public func withRollback<Value, Thrown: Swift.Error>(
         _ body: sending (borrowing Connection) throws(Thrown) -> sending Value
-    ) async throws(ISO.`9075`.Failure<Thrown>) -> sending Value {
+    ) async throws(ISO.`9075`.`3`.Failure<Thrown>) -> sending Value {
         guard let base = await base() else { throw .database(.connection("the database is not there yet")) }
         return try await base.withRollback(body)
     }
 
     nonisolated(nonsending) public func alter<Value, Thrown: Swift.Error>(
         _ body: sending (borrowing Connection) throws(Thrown) -> sending Value
-    ) async throws(ISO.`9075`.Failure<Thrown>) -> sending Value {
+    ) async throws(ISO.`9075`.`3`.Failure<Thrown>) -> sending Value {
         guard let base = await base() else { throw .database(.connection("the database is not there yet")) }
         return try await base.alter(body)
     }

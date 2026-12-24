@@ -2,7 +2,7 @@ public import SQL
 internal import Synchronization
 
 extension SQL.Recording {
-    public struct Connection: ISO.`9075`.Connection, ~Copyable, ~Escapable {
+    public struct Connection: ISO.`9075`.`3`.Connection, ~Copyable, ~Escapable {
         let database: SQL.Recording
 
         @_lifetime(borrow database)
@@ -15,14 +15,14 @@ extension SQL.Recording {
 extension SQL.Recording.Connection {
     public var dialect: SQL.Recording.Dialect { SQL.Recording.Dialect() }
 
-    public func execute(_ statement: ISO.`9075`.Rendering) throws(ISO.`9075`.Error) -> Cardinal {
+    public func execute(_ statement: ISO.`9075`.`2`.Rendering) throws(ISO.`9075`.`3`.Error) -> Cardinal {
         Cardinal(UInt(database.record(statement).count))
     }
 
     public func fetchAll<Value>(
-        _ statement: ISO.`9075`.Rendering,
-        decode: (SQL.Row) throws(ISO.`9075`.Error) -> Value
-    ) throws(ISO.`9075`.Error) -> [Value] {
-        try database.record(statement).map { row throws(ISO.`9075`.Error) in try decode(row) }
+        _ statement: ISO.`9075`.`2`.Rendering,
+        decode: (SQL.Row) throws(ISO.`9075`.`3`.Error) -> Value
+    ) throws(ISO.`9075`.`3`.Error) -> [Value] {
+        try database.record(statement).map { row throws(ISO.`9075`.`3`.Error) in try decode(row) }
     }
 }

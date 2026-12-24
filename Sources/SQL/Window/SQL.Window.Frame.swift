@@ -1,4 +1,4 @@
-internal import ISO_9075
+internal import ISO_9075_2
 
 extension SQL.Window {
     public struct Frame {
@@ -26,13 +26,13 @@ extension SQL.Window.Frame: Sendable {}
 extension SQL.Window.Frame: Hashable {}
 
 extension SQL.Window.Frame {
-    var fragment: ISO.`9075`.Fragment {
-        let extent: ISO.`9075`.Fragment =
+    var fragment: ISO.`9075`.`2`.Fragment {
+        let extent: ISO.`9075`.`2`.Fragment =
             switch end {
             case let end?: "BETWEEN \(start.fragment) AND \(end.fragment)"
             case nil: start.fragment
             }
-        let exclusion: ISO.`9075`.Fragment = self.exclusion.map { " \(raw: $0.clause)" } ?? ""
+        let exclusion: ISO.`9075`.`2`.Fragment = self.exclusion.map { " \(raw: $0.clause)" } ?? ""
         return "\(raw: unit.keyword) \(extent)\(exclusion)"
     }
 }

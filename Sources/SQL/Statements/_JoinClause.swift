@@ -1,15 +1,15 @@
-public import ISO_9075
+public import ISO_9075_2
 
 public struct _JoinClause: SQL.Query.Expression, Sendable {
-    let constraint: ISO.`9075`.Fragment
-    let `operator`: ISO.`9075`.Fragment?
+    let constraint: ISO.`9075`.`2`.Fragment
+    let `operator`: ISO.`9075`.`2`.Fragment?
     let tableAlias: String?
-    let tableColumns: ISO.`9075`.Fragment
-    let tableReference: ISO.`9075`.Fragment
+    let tableColumns: ISO.`9075`.`2`.Fragment
+    let tableReference: ISO.`9075`.`2`.Fragment
 
     init<T: SQL.Table>(
         operator: Operator?,
-        tableReference: ISO.`9075`.Fragment? = nil,
+        tableReference: ISO.`9075`.`2`.Fragment? = nil,
         table: T.Type,
         constraint: some SQL.Query.Expression<Bool>
     ) {
@@ -21,11 +21,11 @@ public struct _JoinClause: SQL.Query.Expression, Sendable {
     }
 
     private init(
-        constraint: ISO.`9075`.Fragment,
-        operator: ISO.`9075`.Fragment?,
+        constraint: ISO.`9075`.`2`.Fragment,
+        operator: ISO.`9075`.`2`.Fragment?,
         tableAlias: String?,
-        tableColumns: ISO.`9075`.Fragment,
-        tableReference: ISO.`9075`.Fragment
+        tableColumns: ISO.`9075`.`2`.Fragment,
+        tableReference: ISO.`9075`.`2`.Fragment
     ) {
         self.constraint = constraint
         self.operator = `operator`
@@ -38,8 +38,8 @@ public struct _JoinClause: SQL.Query.Expression, Sendable {
 extension _JoinClause {
     public typealias QueryValue = Never
 
-    public var fragment: ISO.`9075`.Fragment {
-        var query: ISO.`9075`.Fragment = ""
+    public var fragment: ISO.`9075`.`2`.Fragment {
+        var query: ISO.`9075`.`2`.Fragment = ""
         if let `operator` {
             query.append("\(`operator`) ")
         }

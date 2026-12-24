@@ -1,9 +1,9 @@
 #if ISO_639
     public import ISO_639
-    public import ISO_9075
+    public import ISO_9075_2
 
     extension ISO.`639`.Alpha2: SQL.Query.Bindable {
-        public var parameter: ISO.`9075`.Value { value.parameter }
+        public var parameter: ISO.`9075`.`2`.Value { value.parameter }
     }
 
     extension ISO.`639`.Alpha2: SQL.Query.Decodable {

@@ -1,8 +1,8 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL {
     public struct Case<Base, QueryValue: _OptionalPromotable> {
-        var base: ISO.`9075`.Fragment?
+        var base: ISO.`9075`.`2`.Fragment?
 
         public init(
             _ base: some SQL.Query.Expression<Base>

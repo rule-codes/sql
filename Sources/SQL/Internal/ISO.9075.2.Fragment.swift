@@ -1,7 +1,7 @@
-public import ISO_9075
+public import ISO_9075_2
 import Standard_Library_Extensions
 
-extension ISO.`9075`.Fragment {
+extension ISO.`9075`.`2`.Fragment {
     public static var newline: Self { "\n" }
 
     public func indented() -> Self {
@@ -21,7 +21,7 @@ extension ISO.`9075`.Fragment {
     }
 }
 
-extension ISO.`9075`.Fragment {
+extension ISO.`9075`.`2`.Fragment {
     mutating func append(sql: String) {
         segments.append(.sql(sql))
     }

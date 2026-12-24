@@ -1,8 +1,8 @@
-internal import ISO_9075
+internal import ISO_9075_2
 
 extension SQL.Window.Function {
     enum Over {
-        case specification(ISO.`9075`.Fragment)
+        case specification(ISO.`9075`.`2`.Fragment)
         case name(String)
     }
 }

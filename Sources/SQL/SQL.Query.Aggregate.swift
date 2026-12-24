@@ -1,4 +1,4 @@
-public import ISO_9075
+public import ISO_9075_2
 
 extension SQL.Query.Expression where QueryValue: SQL.Query.Bindable {
     public func count(
@@ -68,12 +68,12 @@ extension SQL.Query.Expression where Self == SQL.Query.Aggregate<Int> {
 
 extension SQL.Query {
     public struct Aggregate<QueryValue>: SQL.Query.Expression, Sendable {
-        var name: ISO.`9075`.Fragment
+        var name: ISO.`9075`.`2`.Fragment
         var quantifier: SQL.Quantifier
-        var arguments: [ISO.`9075`.Fragment]
-        var order: ISO.`9075`.Fragment?
-        var group: ISO.`9075`.Fragment?
-        var filter: ISO.`9075`.Fragment?
+        var arguments: [ISO.`9075`.`2`.Fragment]
+        var order: ISO.`9075`.`2`.Fragment?
+        var group: ISO.`9075`.`2`.Fragment?
+        var filter: ISO.`9075`.`2`.Fragment?
 
         public init<each Argument: SQL.Query.Expression>(
             _ name: String,
@@ -84,7 +84,7 @@ extension SQL.Query {
             filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
         ) {
             self.init(
-                ISO.`9075`.Fragment(quote: name),
+                ISO.`9075`.`2`.Fragment(quote: name),
                 quantifier: quantifier,
                 Array(repeat each arguments),
                 order: order?.fragment,
@@ -94,12 +94,12 @@ extension SQL.Query {
         }
 
         public init(
-            _ name: ISO.`9075`.Fragment,
+            _ name: ISO.`9075`.`2`.Fragment,
             quantifier: SQL.Quantifier = .all,
-            _ arguments: [ISO.`9075`.Fragment] = [],
-            order: ISO.`9075`.Fragment? = nil,
-            within group: ISO.`9075`.Fragment? = nil,
-            filter: ISO.`9075`.Fragment? = nil
+            _ arguments: [ISO.`9075`.`2`.Fragment] = [],
+            order: ISO.`9075`.`2`.Fragment? = nil,
+            within group: ISO.`9075`.`2`.Fragment? = nil,
+            filter: ISO.`9075`.`2`.Fragment? = nil
         ) {
             self.name = name
             self.quantifier = quantifier
@@ -112,8 +112,8 @@ extension SQL.Query {
 }
 
 extension SQL.Query.Aggregate {
-    public var fragment: ISO.`9075`.Fragment {
-        var query = ISO.`9075`.Fragment()
+    public var fragment: ISO.`9075`.`2`.Fragment {
+        var query = ISO.`9075`.`2`.Fragment()
         query.segments.reserveCapacity(arguments.reduce(name.segments.count + 2) { $0 + $1.segments.count + 1 })
         query.append(name)
         query.append(sql: quantifier == .distinct ? "(DISTINCT " : "(")

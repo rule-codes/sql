@@ -72,18 +72,18 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.id._writableColumns)
                       return writable
                     }
-                    var fragment: ISO.`9075`.Fragment {
+                    var fragment: ISO.`9075`.`2`.Fragment {
                       "\(self.id)"
                     }
                   }
 
                   nonisolated struct Selection: SQL::SQL.Selection {
                     typealias QueryValue = Reminder
-                    let all: [ISO.`9075`.Fragment]
+                    let all: [ISO.`9075`.`2`.Fragment]
                     init(
                       id: some SQL::SQL.Query.Expression<Int>
                     ) {
-                      var all: [ISO.`9075`.Fragment] = []
+                      var all: [ISO.`9075`.`2`.Fragment] = []
                       all.append(contentsOf: id._allFragments)
                       self.all = all
                     }
@@ -192,14 +192,14 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.isCompleted._writableColumns)
                       return writable
                     }
-                    public var fragment: ISO.`9075`.Fragment {
+                    public var fragment: ISO.`9075`.`2`.Fragment {
                       "\(self.id), \(self.listID), \(self.title), \(self.notes), \(self.priority), \(self.isCompleted)"
                     }
                   }
 
                   public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let all: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.`2`.Fragment]
                     public init(
                       id: some SQL::SQL.Query.Expression<Int>,
                       listID: some SQL::SQL.Query.Expression<Int>,
@@ -208,7 +208,7 @@ extension `SQL Macros Tests` {
                       priority: some SQL::SQL.Query.Expression<Optional<Int>> = Optional<Int>(output: nil),
                       isCompleted: some SQL::SQL.Query.Expression<Swift.Bool> = Swift.Bool(output: false)
                     ) {
-                      var all: [ISO.`9075`.Fragment] = []
+                      var all: [ISO.`9075`.`2`.Fragment] = []
                       all.append(contentsOf: id._allFragments)
                       all.append(contentsOf: listID._allFragments)
                       all.append(contentsOf: title._allFragments)
@@ -342,20 +342,20 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.notes._writableColumns)
                       return writable
                     }
-                    var fragment: ISO.`9075`.Fragment {
+                    var fragment: ISO.`9075`.`2`.Fragment {
                       "\(self.id), \(self.title), \(self.notes)"
                     }
                   }
 
                   nonisolated struct Selection: SQL::SQL.Selection {
                     typealias QueryValue = Reminder
-                    let all: [ISO.`9075`.Fragment]
+                    let all: [ISO.`9075`.`2`.Fragment]
                     init(
                       id: some SQL::SQL.Query.Expression<Int>,
                       title: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(output: ""),
                       notes: some SQL::SQL.Query.Expression<String?> = Optional<String>(output: nil)
                     ) {
-                      var all: [ISO.`9075`.Fragment] = []
+                      var all: [ISO.`9075`.`2`.Fragment] = []
                       all.append(contentsOf: id._allFragments)
                       all.append(contentsOf: title._allFragments)
                       all.append(contentsOf: notes._allFragments)
@@ -460,21 +460,21 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.isActive._writableColumns)
                       return writable
                     }
-                    package var fragment: ISO.`9075`.Fragment {
+                    package var fragment: ISO.`9075`.`2`.Fragment {
                       "\(self.id), \(self.label), \(self.ratio), \(self.isActive)"
                     }
                   }
 
                   package nonisolated struct Selection: SQL::SQL.Selection {
                     package typealias QueryValue = Counter
-                    package let all: [ISO.`9075`.Fragment]
+                    package let all: [ISO.`9075`.`2`.Fragment]
                     package init(
                       id: some SQL::SQL.Query.Expression<Swift.Int> = Swift.Int(output: 1),
                       label: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(output: "count"),
                       ratio: some SQL::SQL.Query.Expression<Swift.Double> = Swift.Double(output: 0.5),
                       isActive: some SQL::SQL.Query.Expression<Swift.Bool> = Swift.Bool(output: true)
                     ) {
-                      var all: [ISO.`9075`.Fragment] = []
+                      var all: [ISO.`9075`.`2`.Fragment] = []
                       all.append(contentsOf: id._allFragments)
                       all.append(contentsOf: label._allFragments)
                       all.append(contentsOf: ratio._allFragments)
@@ -602,19 +602,19 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.title._writableColumns)
                       return writable
                     }
-                    public var fragment: ISO.`9075`.Fragment {
+                    public var fragment: ISO.`9075`.`2`.Fragment {
                       "\(self.id), \(self.title)"
                     }
                   }
 
                   public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let all: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.`2`.Fragment]
                     public init(
                       id: some SQL::SQL.Query.Expression<Int>,
                       title: some SQL::SQL.Query.Expression<_$ColumnWitness.title> = _$ColumnWitness.title(output: String(repeating: "a", count: 2))
                     ) {
-                      var all: [ISO.`9075`.Fragment] = []
+                      var all: [ISO.`9075`.`2`.Fragment] = []
                       all.append(contentsOf: id._allFragments)
                       all.append(contentsOf: title._allFragments)
                       self.all = all
@@ -703,19 +703,19 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.title._writableColumns)
                       return writable
                     }
-                    public var fragment: ISO.`9075`.Fragment {
+                    public var fragment: ISO.`9075`.`2`.Fragment {
                       "\(self.id), \(self.title)"
                     }
                   }
 
                   public nonisolated struct Selection: SQL::SQL.Selection {
                     public typealias QueryValue = Reminder
-                    public let all: [ISO.`9075`.Fragment]
+                    public let all: [ISO.`9075`.`2`.Fragment]
                     public init(
                       id: some SQL::SQL.Query.Expression<Int>,
                       title: some SQL::SQL.Query.Expression<Swift.String> = Swift.String(output: "")
                     ) {
-                      var all: [ISO.`9075`.Fragment] = []
+                      var all: [ISO.`9075`.`2`.Fragment] = []
                       all.append(contentsOf: id._allFragments)
                       all.append(contentsOf: title._allFragments)
                       self.all = all
@@ -796,18 +796,18 @@ extension `SQL Macros Tests` {
                       writable.append(contentsOf: QueryValue.columns.title._writableColumns)
                       return writable
                     }
-                    package var fragment: ISO.`9075`.Fragment {
+                    package var fragment: ISO.`9075`.`2`.Fragment {
                       "\(self.title)"
                     }
                   }
 
                   package nonisolated struct Selection: SQL::SQL.Selection {
                     package typealias QueryValue = Tag
-                    package let all: [ISO.`9075`.Fragment]
+                    package let all: [ISO.`9075`.`2`.Fragment]
                     package init(
                       title: some SQL::SQL.Query.Expression<String>
                     ) {
-                      var all: [ISO.`9075`.Fragment] = []
+                      var all: [ISO.`9075`.`2`.Fragment] = []
                       all.append(contentsOf: title._allFragments)
                       self.all = all
                     }
@@ -895,19 +895,19 @@ extension `SQL Macros Tests` {
                           writable.append(contentsOf: QueryValue.columns.date._writableColumns)
                           return writable
                         }
-                        var fragment: ISO.`9075`.Fragment {
+                        var fragment: ISO.`9075`.`2`.Fragment {
                           "\(self.id), \(self.date)"
                         }
                       }
 
                       nonisolated struct Selection: SQL::SQL.Selection {
                         typealias QueryValue = Draft
-                        let all: [ISO.`9075`.Fragment]
+                        let all: [ISO.`9075`.`2`.Fragment]
                         init(
                           id: some SQL::SQL.Query.Expression<Int?> = Optional<Int>(output: nil),
                           date: some SQL::SQL.Query.Expression<_$ColumnWitness.date> = _$ColumnWitness.date(output: Time.Instant(secondsSinceUnixEpoch: 42))
                         ) {
-                          var all: [ISO.`9075`.Fragment] = []
+                          var all: [ISO.`9075`.`2`.Fragment] = []
                           all.append(contentsOf: id._allFragments)
                           all.append(contentsOf: date._allFragments)
                           self.all = all
