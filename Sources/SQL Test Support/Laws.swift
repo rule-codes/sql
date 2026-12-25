@@ -308,7 +308,8 @@ extension Laws {
 extension Laws {
     public static func violations(of schema: ISO.`9075`.`11`.Schema, snapshot: String, ignoring ignored: Set<String> = []) -> [Violation] {
         let collector = Collector()
-        collector.expect("a fresh database holds the committed schema", schema.ignoring(ignored).description, snapshot)
+        let recorded = snapshot.split(separator: "\r\n", omittingEmptySubsequences: false).joined(separator: "\n")
+        collector.expect("a fresh database holds the committed schema", schema.ignoring(ignored).description, recorded)
         return collector.violations
     }
 }
