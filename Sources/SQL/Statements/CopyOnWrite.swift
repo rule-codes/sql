@@ -8,8 +8,8 @@ package struct CopyOnWrite<Value> {
     }
 
     package var wrappedValue: Value {
-        get { box.value }
-        set { box.value = newValue }
+        _read { yield box.value }
+        _modify { yield &box.value }
     }
 }
 

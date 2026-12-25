@@ -34,7 +34,7 @@ extension SQL.Layout {
 
 extension SQL.Query.Representable {
     public static var _valuesColumns: [SQL.Layout.Column] {
-        [SQL.Layout.Column(name: nil, decoding: { Self.fragment(decoding: $0) })]
+        [SQL.Layout.Column(name: nil, type: Self.self)]
     }
 
     public static var _valuesFieldOffsets: [Int] { [] }
@@ -63,7 +63,7 @@ extension [SQL.Layout] {
 
 extension SQL.Table {
     public static var _valuesColumns: [SQL.Layout.Column] {
-        Definition.all.map { SQL.Layout.Column(name: $0.name, decoding: $0.decoding) }
+        Definition.all.map { SQL.Layout.Column(name: $0.name, type: $0.type) }
     }
 
     public static var _valuesFieldOffsets: [Int] {
@@ -78,10 +78,7 @@ extension SQL.Table {
         SQL.Layout(offset: 0, columns: _valuesColumns, fieldOffsets: _valuesFieldOffsets)
     }
 
-    static var writableValuesElement: SQL.Layout {
-        SQL.Layout(
-            offset: 0,
-            columns: Definition.writable.map { SQL.Layout.Column(name: $0.name, decoding: $0.decoding) }
-        )
+    static func valuesElement(of columns: [SQL.Column<Self>]) -> SQL.Layout {
+        SQL.Layout(offset: 0, columns: columns.map { SQL.Layout.Column(name: $0.name, type: $0.type) })
     }
 }

@@ -6,10 +6,8 @@ extension SQL {
     public struct Column<Root: SQL.Table> {
         public let name: String
         public let isWritable: Bool
-        package let render: (Root) -> ISO.`9075`.`2`.Fragment
-        package let isNull: (Root) -> Bool
-        package let decoding: @Sendable (ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
-        public let jsonEncoding: @Sendable (ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
+        let value: (Root) -> (any SQL.Query.Bindable)?
+        let type: any SQL.Query.Bindable.Type
         public let keyPath: PartialKeyPath<Root>?
 
         package init<Value: SQL.Query.Representable & SQL.Query.Bindable>(
@@ -21,10 +19,8 @@ extension SQL {
             self.init(
                 name: name,
                 isWritable: isWritable,
-                render: { Value(output: $0[keyPath: keyPath]).fragment },
-                isNull: { Value(output: $0[keyPath: keyPath]).parameter == .null },
-                decoding: { Value.fragment(decoding: $0) },
-                jsonEncoding: { Value._queryFragment(jsonEncoding: $0) },
+                value: { Value(output: $0[keyPath: keyPath]) },
+                type: Value.self,
                 keyPath: keyPath
             )
         }
@@ -41,6 +37,22 @@ extension SQL.Column {
         decoding("\(quote: name)")
     }
 
+    public var jsonEncoding: @Sendable (ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment {
+        { [type] in type._queryFragment(jsonEncoding: $0) }
+    }
+
+    package func render(_ root: Root) -> ISO.`9075`.`2`.Fragment {
+        value(root)?.fragment ?? "NULL"
+    }
+
+    package func isNull(_ root: Root) -> Bool {
+        value(root).map { $0.parameter == .null } ?? true
+    }
+
+    func decoding(_ fragment: ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment {
+        type.fragment(decoding: fragment)
+    }
+
     var fieldOffset: Int? {
         keyPath.flatMap { MemoryLayout<Root>.offset(of: $0) }
     }
@@ -49,10 +61,8 @@ extension SQL.Column {
         SQL.Column<SQL.Aliased<Root, Name>>(
             name: name,
             isWritable: isWritable,
-            render: { [render] alias in render(alias.base) },
-            isNull: { [isNull] alias in isNull(alias.base) },
-            decoding: decoding,
-            jsonEncoding: jsonEncoding,
+            value: { [value] alias in value(alias.base) },
+            type: type,
             keyPath: keyPath.flatMap { (\SQL.Aliased<Root, Name>.base as PartialKeyPath).appending(path: $0) }
         )
     }
@@ -61,10 +71,8 @@ extension SQL.Column {
         SQL.Column<Root?>(
             name: name,
             isWritable: isWritable,
-            render: { [render] root in root.map(render) ?? "NULL" },
-            isNull: { [isNull] root in root.map(isNull) ?? true },
-            decoding: decoding,
-            jsonEncoding: jsonEncoding,
+            value: { [value] root in root.flatMap(value) },
+            type: type,
             keyPath: nil
         )
     }
@@ -73,10 +81,8 @@ extension SQL.Column {
         SQL.Column<Outer>(
             name: name,
             isWritable: isWritable,
-            render: { [render] outer in render(outer[keyPath: path]) },
-            isNull: { [isNull] outer in isNull(outer[keyPath: path]) },
-            decoding: decoding,
-            jsonEncoding: jsonEncoding,
+            value: { [value] outer in value(outer[keyPath: path]) },
+            type: type,
             keyPath: keyPath.flatMap { (path as PartialKeyPath).appending(path: $0) }
         )
     }

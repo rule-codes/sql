@@ -45,11 +45,19 @@ extension SQL.Table {
     }
 
     public var query: ISO.`9075`.`2`.Fragment {
-        "SELECT \(Definition.all.map { "\($0.render(self)) AS \(quote: $0.name)" }.joined(separator: ", "))"
+        var query = ISO.`9075`.`2`.Fragment()
+        query.append(sql: "SELECT ")
+        let columns = Definition.all
+        for index in columns.indices {
+            if index > 0 { query.append(sql: ", ") }
+            query.append(columns[index].render(self))
+            query.append(alias: columns[index].name)
+        }
+        return query
     }
 
     public var fragment: ISO.`9075`.`2`.Fragment {
-        _allFragments.joined(separator: ", ")
+        ISO.`9075`.`2`.Fragment(listing: Definition.all) { $0.render(self) }
     }
 
     public var _allFragments: [ISO.`9075`.`2`.Fragment] {

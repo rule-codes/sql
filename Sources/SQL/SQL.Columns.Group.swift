@@ -28,7 +28,7 @@ extension SQL.Columns.Group {
     public var keyPath: KeyPath<Root, Values.QueryOutput> { _keyPath() }
 
     public var fragment: ISO.`9075`.`2`.Fragment {
-        _columns.map(\.fragment).joined(separator: ", ")
+        ISO.`9075`.`2`.Fragment(listing: _columns) { $0.fragment }
     }
 
     public subscript<Member>(

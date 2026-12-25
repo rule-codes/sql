@@ -466,6 +466,17 @@ extension SQL.Query.Partial {
     }
 }
 
+extension SQL.Query.Select {
+    public func exists() -> some SQL.Query.Expression<Bool> {
+        let query = query
+        guard !query.isEmpty else { return SQL.Expression<Bool>("(1 = 0)") }
+        var condition = ISO.`9075`.`2`.Fragment()
+        condition.append(sql: "EXISTS ")
+        condition.append(parenthesizing: query)
+        return SQL.Expression<Bool>(condition)
+    }
+}
+
 extension SQL.Table {
     public static func exists() -> some SQL.Query.Expression<Bool> {
         all.exists()
@@ -473,11 +484,11 @@ extension SQL.Table {
 }
 
 private struct UnaryOperator<QueryValue>: SQL.Query.Expression {
-    let `operator`: ISO.`9075`.`2`.Fragment
+    let `operator`: String
     let base: ISO.`9075`.`2`.Fragment
-    let separator: ISO.`9075`.`2`.Fragment
+    let separator: String
 
-    init(operator: ISO.`9075`.`2`.Fragment, base: some SQL.Query.Expression, separator: ISO.`9075`.`2`.Fragment = " ") {
+    init(operator: String, base: some SQL.Query.Expression, separator: String = " ") {
         self.operator = `operator`
         self.base = base.fragment
         self.separator = separator
@@ -526,7 +537,7 @@ where S.Element: SQL.Query.Expression, S.Element.QueryValue: SQL.Query.Expressio
 
 extension UnaryOperator {
     var fragment: ISO.`9075`.`2`.Fragment {
-        "\(`operator`)\(separator)(\(base))"
+        "\(raw: `operator`)\(raw: separator)(\(base))"
     }
 }
 

@@ -7,7 +7,7 @@ extension SQL {
 
         public init(_ expression: some SQL.Query.Expression<Key>) {
             select = expression.fragment
-            order = expression.orderings.joined(separator: ", ")
+            order = ISO.`9075`.`2`.Fragment(listing: expression.orderings) { $0 }
         }
 
         public init(_ orderingTerm: _OrderingTerm<Key>) {

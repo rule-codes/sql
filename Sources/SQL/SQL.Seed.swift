@@ -10,7 +10,7 @@ extension SQL {
             self.table = ObjectIdentifier(T.self)
             self.row = T.Definition.writable.map { $0.render(row) }
             self.insert = { rows in
-                SQL.Expression(T._insert(columnNames: T.Definition.writable.map(\.name), rows: rows))
+                SQL.Expression(T._insert(columnNames: T.Definition.writable.map { $0.name }, rows: rows))
             }
         }
 
@@ -19,7 +19,7 @@ extension SQL {
             self.row = T.Definition.writable.map { $0.rendering(row, primaryKeys: primaryKeys) }
             self.insert = { rows in
                 SQL.Expression(
-                    T.SourceTable._insert(columnNames: T.Definition.writable.map(\.name), rows: rows)
+                    T.SourceTable._insert(columnNames: T.Definition.writable.map { $0.name }, rows: rows)
                 )
             }
         }

@@ -112,6 +112,14 @@ extension SQL.Updates: SQL.Query.Expression {
     public typealias QueryValue = Never
 
     public var fragment: ISO.`9075`.`2`.Fragment {
-        "SET \(updates.map { "\(quote: $0) = \($1)" }.joined(separator: ", "))"
+        var assignments = ISO.`9075`.`2`.Fragment()
+        assignments.append(sql: "SET ")
+        for (index, (name, value)) in updates.enumerated() {
+            if index > 0 { assignments.append(sql: ", ") }
+            assignments.append(quote: name)
+            assignments.append(sql: " = ")
+            assignments.append(value)
+        }
+        return assignments
     }
 }

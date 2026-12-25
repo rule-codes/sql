@@ -5,21 +5,18 @@ extension SQL.Rows {
     public enum Builder {
         public static func buildExpression(_ expression: [Value]) -> SQL.Rows<Value>
         where Value: SQL.Table {
-            SQL.Rows(rows: _writableRows(expression), elements: [Value.writableValuesElement])
+            SQL.Rows(writing: expression)
         }
 
         @_disfavoredOverload
         public static func buildExpression(_ expression: [Value.Draft]) -> SQL.Rows<Value>
         where Value: SQL.Table, Value.Draft: SQL.Draft {
-            SQL.Rows(rows: _writableRows(expression), elements: [Value.Draft.writableValuesElement])
+            SQL.Rows(writing: expression)
         }
 
         public static func buildExpression(_ expression: [Value.Draft]) -> SQL.Rows<Value>
         where Value: SQL.Keyed.Table, Value.Draft: SQL.Draft {
-            SQL.Rows(
-                rows: _writableRows(expression, primaryKeys: Set(Value.columns.primaryKey._names)),
-                elements: [Value.Draft.writableValuesElement]
-            )
+            SQL.Rows(writing: expression, primaryKeys: Set(Value.columns.primaryKey._names))
         }
 
         @_disfavoredOverload

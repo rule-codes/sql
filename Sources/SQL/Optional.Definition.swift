@@ -10,11 +10,11 @@ extension Optional.Definition {
     public typealias QueryValue = Optional
 
     public static var all: [SQL.Column<Optional>] {
-        Wrapped.Definition.all.map(\.optional)
+        Wrapped.Definition.all.map { $0.optional }
     }
 
     public static var writable: [SQL.Column<Optional>] {
-        Wrapped.Definition.writable.map(\.optional)
+        Wrapped.Definition.writable.map { $0.optional }
     }
 
     public subscript<Member>(

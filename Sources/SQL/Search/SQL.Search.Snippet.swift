@@ -9,22 +9,15 @@ extension SQL.Search {
             for character in marked {
                 let toggles = highlighted ? character == Self.close : character == Self.open
                 if toggles {
-                    if !current.isEmpty { runs.append(Run(text: current, highlighted: highlighted)) }
+                    if !current.isEmpty { runs.append(merging: Run(text: current, highlighted: highlighted)) }
                     current = ""
                     highlighted.toggle()
                 } else if character != Self.open && character != Self.close {
                     current.append(character)
                 }
             }
-            if !current.isEmpty { runs.append(Run(text: current, highlighted: highlighted)) }
-            self.runs = runs.reduce(into: []) { merged, run in
-                if let last = merged.last, last.highlighted == run.highlighted {
-                    merged.removeLast()
-                    merged.append(Run(text: last.text + run.text, highlighted: run.highlighted))
-                } else {
-                    merged.append(run)
-                }
-            }
+            if !current.isEmpty { runs.append(merging: Run(text: current, highlighted: highlighted)) }
+            self.runs = runs
         }
 
         public init(runs: [Run]) {
@@ -62,13 +55,7 @@ extension SQL.Search.Snippet {
                     highlighted = highlighted || found.highlighted
                     length = min(length, found.rest)
                 }
-                let text = String(Substring(rest.prefix(length)))
-                if let last = runs.last, last.highlighted == highlighted {
-                    runs.removeLast()
-                    runs.append(Run(text: last.text + text, highlighted: highlighted))
-                } else {
-                    runs.append(Run(text: text, highlighted: highlighted))
-                }
+                runs.append(merging: Run(text: String(Substring(rest.prefix(length))), highlighted: highlighted))
                 rest = rest.dropFirst(length)
                 offset += length
             }
@@ -85,6 +72,13 @@ extension SQL.Search.Snippet {
             if offset < end { return (run.highlighted, end - offset) }
         }
         return nil
+    }
+}
+
+extension [SQL.Search.Snippet.Run] {
+    fileprivate mutating func append(merging run: SQL.Search.Snippet.Run) {
+        guard let last, last.highlighted == run.highlighted else { return append(run) }
+        self[endIndex - 1] = SQL.Search.Snippet.Run(text: last.text + run.text, highlighted: run.highlighted)
     }
 }
 

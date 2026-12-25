@@ -12,7 +12,7 @@ extension SQL.Search {
             let collapsed = text.prefix(4 * Self.longest).split(whereSeparator: \.isWhitespace).joined(separator: " ")
             var kept = String(collapsed.prefix(Self.longest))
             while kept.last == " " { kept.removeLast() }
-            var groups: [[String]] = []
+            var groups: [Group] = []
             var literals: [String] = []
             var excluded: [String] = []
             var joins = false
@@ -33,16 +33,16 @@ extension SQL.Search {
                         continue
                     }
                     if joins, let last = groups.indices.last {
-                        groups[last].append(word)
+                        groups[last] = Group(words: groups[last].words + [word])
                     } else {
-                        groups.append([word])
+                        groups.append(Group(words: [word]))
                     }
                     joins = false
                 }
             }
             guard !groups.isEmpty || !literals.isEmpty else { return nil }
             self.text = kept
-            self.groups = groups.map(Group.init(words:))
+            self.groups = groups
             self.literals = literals
             self.exclusion = excluded.isEmpty ? nil : Group(words: excluded)
         }

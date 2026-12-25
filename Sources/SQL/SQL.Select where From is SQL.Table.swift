@@ -21,7 +21,7 @@ extension SQL.Select where From: SQL.Table {
         var select = self
         if select.clauses.columns.isEmpty {
             select.clauses.columns =
-                ([$_isSelecting.withValue(true) { From._fromTable?.columns }] + clauses.joins.map(\.tableColumns)).compactMap(\.self)
+                ([$_isSelecting.withValue(true) { From._fromTable?.columns() }] + clauses.joins.map(\.tableColumns)).compactMap(\.self)
         }
         select.clauses.columns.append(contentsOf: terms.map(\.selected))
         return select

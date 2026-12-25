@@ -10,8 +10,9 @@ extension _SelectSource {
 
 extension SQL.Table {
     public static var _fromTable: _FromTable? {
-        _FromTable(
-            columns: _allColumnsFragment,
+        let primary = primary
+        return _FromTable(
+            columns: { _allColumnsFragment },
             reference: primary.schema.map { "\(quote: $0).\(primary.fragment)" } ?? primary.fragment,
             alias: primary.correlation
         )

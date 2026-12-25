@@ -136,7 +136,7 @@ extension SQL.Query {
 
 extension SQL.Query.Function {
     public var fragment: ISO.`9075`.`2`.Fragment {
-        "\(name)(\(arguments.joined(separator: ", ")))"
+        "\(name)(\(ISO.`9075`.`2`.Fragment(listing: arguments) { $0 }))"
     }
 }
 

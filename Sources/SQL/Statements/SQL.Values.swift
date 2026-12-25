@@ -20,12 +20,9 @@ extension SQL.Values {
 
     public var query: ISO.`9075`.`2`.Fragment {
         guard !rows.isEmpty else { return "" }
-        var query: ISO.`9075`.`2`.Fragment = "VALUES "
-        query.append(
-            rows
-                .map { "(\($0.joined(separator: ", ")))" as ISO.`9075`.`2`.Fragment }
-                .joined(separator: ", ")
-        )
+        var query = ISO.`9075`.`2`.Fragment()
+        query.append(sql: "VALUES ")
+        query.append(rows: rows)
         return query
     }
 }

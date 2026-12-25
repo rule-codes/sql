@@ -98,25 +98,17 @@ extension SQL.Update: SQL.Statement {
         guard !isEmpty, !updates.isEmpty
         else { return "" }
 
-        var query: ISO.`9075`.`2`.Fragment = "UPDATE "
+        var query = ISO.`9075`.`2`.Fragment()
+        query.append(sql: "UPDATE ")
         if let conflictResolution {
-            query.append("\(conflictResolution) ")
+            query.append(conflictResolution)
+            query.append(sql: " ")
         }
-        if let schema = From.primary.schema {
-            query.append("\(quote: schema).")
-        }
-        query.append("\(quote: From.primary.name)")
-        if let correlation = From.primary.correlation {
-            query.append(" AS \(quote: correlation)")
-        }
-        query.append("\(.newline)\(updates)")
-        if !`where`.isEmpty {
-            let `where`: ISO.`9075`.`2`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
-            query.append("\(.newline)WHERE \(`where`)")
-        }
-        if !returning.isEmpty {
-            query.append("\(.newline)RETURNING \(returning.joined(separator: ", "))")
-        }
+        query.append(target: From.primary)
+        query.append(sql: "\n")
+        query.append(updates.fragment)
+        query.append(clause: "\nWHERE ", requiring: `where`)
+        query.append(clause: "\nRETURNING ", listing: returning)
         return query
     }
 }

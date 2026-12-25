@@ -12,7 +12,7 @@ extension SQL {
 
 extension SQL.Definition {
     public var fragment: ISO.`9075`.`2`.Fragment {
-        Self.all.map(\.fragment).joined(separator: ", ")
+        ISO.`9075`.`2`.Fragment(listing: Self.all) { $0.fragment }
     }
 
     @_disfavoredOverload

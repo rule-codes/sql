@@ -17,7 +17,7 @@ extension SQL {
 extension SQL.Migrator {
     public static var defaultTable: ISO.`9075`.`2`.Identifier { ISO.`9075`.`2`.Identifier("_sql_migrations") }
 
-    public var names: [String] { migrations.map(\.name) }
+    public var names: [String] { migrations.map { $0.name } }
 
     public mutating func register(
         _ name: String,
@@ -36,7 +36,7 @@ extension SQL.Migrator {
 
     public var duplicate: String? {
         var seen: Set<String> = []
-        return names.first { !seen.insert($0).inserted }
+        return migrations.first { !seen.insert($0.name).inserted }?.name
     }
 
     public func migrate(_ database: Database) async throws(Error) {

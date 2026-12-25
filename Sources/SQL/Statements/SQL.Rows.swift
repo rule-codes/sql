@@ -13,6 +13,14 @@ extension SQL {
 }
 
 extension SQL.Rows {
+    init<Row: SQL.Table>(writing rows: [Row], primaryKeys: Set<String> = []) {
+        let columns = Row.Definition.writable
+        self.init(
+            rows: rows.map { row in columns.map { $0.rendering(row, primaryKeys: primaryKeys) } },
+            elements: [Row.valuesElement(of: columns)]
+        )
+    }
+
     package mutating func append(_ other: Self) {
         rows.append(contentsOf: other.rows)
         if elements.isEmpty {

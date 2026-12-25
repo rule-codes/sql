@@ -87,11 +87,10 @@ extension SQL.Compound {
     public var query: ISO.`9075`.`2`.Fragment {
         var query = operands
         guard !query.isEmpty else { return query }
-        if !orderings.isEmpty {
-            query.append("\(.newline)ORDER BY \(orderings.joined(separator: ", "))")
-        }
+        query.append(clause: "\nORDER BY ", listing: orderings)
         if let bound {
-            query.append("\(.newline)LIMIT \(raw: bound.description)")
+            query.append(sql: "\nLIMIT ")
+            query.append(sql: bound.description)
         }
         return query
     }
@@ -100,7 +99,7 @@ extension SQL.Compound {
         let isUnion = `operator` != Operator.intersect.fragment && `operator` != Operator.except.fragment
         guard !lhs.isEmpty else { return isUnion ? rhs : "" }
         guard !rhs.isEmpty else { return `operator` == Operator.intersect.fragment ? "" : lhs }
-        return "\(lhs)\(.newline)\(`operator`.indented())\(.newline)\(rhs)"
+        return "\(lhs)\n\(`operator`.indented())\n\(rhs)"
     }
 }
 

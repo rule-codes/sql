@@ -6,8 +6,8 @@ extension SQL {
         public let values: [ISO.`9075`.`2`.Value]
 
         public init(_ pairs: KeyValuePairs<String, ISO.`9075`.`2`.Value>) {
-            self.columns = pairs.map(\.key)
-            self.values = pairs.map(\.value)
+            self.columns = pairs.map { $0.key }
+            self.values = pairs.map { $0.value }
         }
 
         public init(_ row: borrowing some ISO.`9075`.`3`.Row & ~Escapable) throws(ISO.`9075`.`3`.Error) {

@@ -18,7 +18,7 @@ extension SQL.Statement {
     public var _hasUpsertParsingAmbiguity: Bool { false }
 
     public var fragment: ISO.`9075`.`2`.Fragment {
-        "(\(.newline)\(query.indented())\(.newline))"
+        query.parenthesized()
     }
 }
 

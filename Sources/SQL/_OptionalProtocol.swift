@@ -37,7 +37,7 @@ extension Optional: SQL.Query.Expression where Wrapped: SQL.Query.Expression {
     public typealias QueryValue = Wrapped.QueryValue?
 
     public var fragment: ISO.`9075`.`2`.Fragment {
-        _allFragments.joined(separator: ", ")
+        ISO.`9075`.`2`.Fragment(listing: _allFragments) { $0 }
     }
 
     public static var _columnWidth: Cardinal {
@@ -85,7 +85,8 @@ extension Optional: SQL.Table, SQL.Query.Partial, SQL.Statement where Wrapped: S
     public typealias Draft = Wrapped.Draft?
 
     public static var primary: SQL.Primary {
-        SQL.Primary(name: Wrapped.primary.name, correlation: Wrapped.primary.correlation)
+        let primary = Wrapped.primary
+        return SQL.Primary(name: primary.name, correlation: primary.correlation)
     }
 
     public static var columns: Definition {

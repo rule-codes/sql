@@ -19,7 +19,7 @@ extension SQL.CTE {
 
     public var fragment: ISO.`9075`.`2`.Fragment {
         guard !select.isEmpty else { return "" }
-        return "\(tableName) AS \(materialization?.fragment ?? "")(\(.newline)\(select.indented())\(.newline))"
+        return "\(tableName) AS \(materialization?.fragment ?? "")\(select.parenthesized())"
     }
 
     var isRecursive: Bool {

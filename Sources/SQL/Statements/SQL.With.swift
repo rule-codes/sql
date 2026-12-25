@@ -45,10 +45,11 @@ extension SQL.With {
         guard !statement.isEmpty else { return "" }
         let cteFragments = ctes.compactMap(\.fragment.presence)
         guard !cteFragments.isEmpty else { return "" }
-        var query: ISO.`9075`.`2`.Fragment = ctes.contains(where: \.isRecursive) ? "WITH RECURSIVE " : "WITH "
-        query.append(
-            "\(cteFragments.joined(separator: ", "))\(.newline)\(statement)"
-        )
+        var query = ISO.`9075`.`2`.Fragment()
+        query.append(sql: ctes.contains(where: \.isRecursive) ? "WITH RECURSIVE " : "WITH ")
+        query.append(cteFragments, separator: ", ")
+        query.append(sql: "\n")
+        query.append(statement)
         return query
     }
 }

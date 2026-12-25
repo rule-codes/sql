@@ -34,7 +34,8 @@ extension SQL.Draft {
     }
 
     public static var primary: SQL.Primary {
-        SQL.Primary(name: SourceTable.primary.name, schema: SourceTable.primary.schema)
+        let primary = SourceTable.primary
+        return SQL.Primary(name: primary.name, schema: primary.schema)
     }
 }
 

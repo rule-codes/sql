@@ -340,7 +340,7 @@ package func _valuesColumns<each C: SQL.Query.Expression>(
 }
 
 extension SQL.Select {
-    public func distinct() -> Self {
+    public consuming func distinct() -> Self {
         var select = self
         select.isDistinct = true
         return select
@@ -352,24 +352,24 @@ extension SQL.Select {
         return select
     }
 
-    public func limit<each J: SQL.Table>(_ maxLength: (some SQL.Query.Expression<Int>)?) -> Self
+    public consuming func limit<each J: SQL.Table>(_ maxLength: (some SQL.Query.Expression<Int>)?) -> Self
     where Joins == (repeat each J) {
         _limit(maxLength?.fragment)
     }
 
-    public func offset<each J: SQL.Table>(_ offset: (some SQL.Query.Expression<Int>)?) -> Self
+    public consuming func offset<each J: SQL.Table>(_ offset: (some SQL.Query.Expression<Int>)?) -> Self
     where Joins == (repeat each J) {
         _offset(offset?.fragment)
     }
 
-    fileprivate func _limit(_ maxLength: ISO.`9075`.`2`.Fragment?) -> Self {
+    fileprivate consuming func _limit(_ maxLength: ISO.`9075`.`2`.Fragment?) -> Self {
         guard let maxLength else { return self }
         var select = self
         select.limit = _LimitClause(maxLength: maxLength, offset: select.limit?.offset)
         return select
     }
 
-    fileprivate func _offset(_ offset: ISO.`9075`.`2`.Fragment?) -> Self {
+    fileprivate consuming func _offset(_ offset: ISO.`9075`.`2`.Fragment?) -> Self {
         guard let offset else { return self }
         var select = self
         select.limit = _LimitClause(maxLength: select.limit?.maxLength, offset: offset)
@@ -1183,7 +1183,8 @@ extension SQL.Select where From: SQL.Table {
         return select
     }
 
-    public func and(_ other: SQL.Where<From>) -> Self {
+    public consuming func and(_ other: SQL.Where<From>) -> Self {
+        guard other.scope == .empty || !`where`.isEmpty || !other.predicates.isEmpty else { return self }
         var select = self
         select.where = (select.where + other.predicates).removingDuplicates()
         select.isEmpty = select.isEmpty || other.scope == .empty
@@ -1207,13 +1208,13 @@ extension SQL.Select where From: SQL.Table {
     }
 
     @_disfavoredOverload
-    public func group<C: SQL.Query.Expression, each J: SQL.Table>(
+    public consuming func group<C: SQL.Query.Expression, each J: SQL.Table>(
         by grouping: (From.Definition, repeat (each J).Definition) -> C
     ) -> Self where Joins == (repeat each J) {
         _group(by: grouping)
     }
 
-    public func group<
+    public consuming func group<
         C1: SQL.Query.Expression,
         C2: SQL.Query.Expression,
         each C3: SQL.Query.Expression,
@@ -1225,7 +1226,7 @@ extension SQL.Select where From: SQL.Table {
     }
 
     @_disfavoredOverload
-    private func _group<
+    private consuming func _group<
         each C: SQL.Query.Expression,
         each J: SQL.Table
     >(
@@ -1428,49 +1429,35 @@ extension SQL.Select: SQL.Query.Partial {
 
     public var query: ISO.`9075`.`2`.Fragment {
         guard !isEmpty else { return "" }
-        var query: ISO.`9075`.`2`.Fragment = "SELECT"
-        let fromTable = $_isSelecting.withValue(true) { From._fromTable }
-        let columns =
-            columns.isEmpty
-            ? ([fromTable?.columns] + joins.map(\.tableColumns)).compactMap(\.self)
-            : columns
-        if isDistinct {
-            query.append(" DISTINCT")
+        var query = ISO.`9075`.`2`.Fragment()
+        query.append(sql: isDistinct ? "SELECT DISTINCT " : "SELECT ")
+        let fromTable = From._fromTable
+        if columns.isEmpty {
+            var selected = joins.map(\.tableColumns)
+            if let columns = $_isSelecting.withValue(true, operation: { fromTable?.columns() }) { selected.insert(columns, at: 0) }
+            query.append(selected, separator: ", ")
+        } else {
+            query.append(columns, separator: ", ")
         }
-        query.append(" \(columns.joined(separator: ", "))")
-        if _rendersFromClause {
-            query.append("\(.newline)FROM ")
-            if let tableReference = clauses.from {
-                query.append(tableReference)
-            } else if let fromTable {
-                query.append(fromTable.reference)
-            }
+        if let reference = clauses.from ?? fromTable?.reference {
+            query.append(sql: "\nFROM ")
+            query.append(reference)
         }
         if let tableAlias = fromTable?.alias {
-            query.append(" AS \(quote: tableAlias)")
+            query.append(alias: tableAlias)
         }
         for join in joins {
-            query.append("\(.newline)\(join)")
+            query.append(sql: "\n")
+            query.append(join.fragment)
         }
-        if !`where`.isEmpty {
-            let `where`: ISO.`9075`.`2`.Fragment = `where`.map { "(\($0))" }.joined(separator: " AND ")
-            query.append("\(.newline)WHERE \(`where`)")
-        }
-        if !group.isEmpty {
-            query.append("\(.newline)GROUP BY \(group.joined(separator: ", "))")
-        }
-        if !having.isEmpty {
-            let having: ISO.`9075`.`2`.Fragment = having.map { "(\($0))" }.joined(separator: " AND ")
-            query.append("\(.newline)HAVING \(having)")
-        }
-        if !window.isEmpty {
-            query.append("\(.newline)WINDOW \(window.joined(separator: ", "))")
-        }
-        if !order.isEmpty {
-            query.append("\(.newline)ORDER BY \(order.joined(separator: ", "))")
-        }
+        query.append(clause: "\nWHERE ", requiring: `where`)
+        query.append(clause: "\nGROUP BY ", listing: group)
+        query.append(clause: "\nHAVING ", requiring: having)
+        query.append(clause: "\nWINDOW ", listing: window)
+        query.append(clause: "\nORDER BY ", listing: order)
         if let limit {
-            query.append("\(.newline)\(limit)")
+            query.append(sql: "\n")
+            query.append(limit.fragment)
         }
         return query
     }
@@ -1503,28 +1490,23 @@ extension SQL.Select {
         set { clauses.joins = newValue }
     }
     fileprivate var `where`: [ISO.`9075`.`2`.Fragment] {
-        get { clauses.where }
-        set { clauses.where = newValue }
+        _read { yield clauses.where }
         _modify { yield &clauses.where }
     }
     fileprivate var group: [ISO.`9075`.`2`.Fragment] {
-        get { clauses.group }
-        set { clauses.group = newValue }
+        _read { yield clauses.group }
         _modify { yield &clauses.group }
     }
     fileprivate var having: [ISO.`9075`.`2`.Fragment] {
-        get { clauses.having }
-        set { clauses.having = newValue }
+        _read { yield clauses.having }
         _modify { yield &clauses.having }
     }
     fileprivate var window: [ISO.`9075`.`2`.Fragment] {
-        get { clauses.window }
-        set { clauses.window = newValue }
+        _read { yield clauses.window }
         _modify { yield &clauses.window }
     }
     fileprivate var order: [ISO.`9075`.`2`.Fragment] {
-        get { clauses.order }
-        set { clauses.order = newValue }
+        _read { yield clauses.order }
         _modify { yield &clauses.order }
     }
     fileprivate var limit: _LimitClause? {

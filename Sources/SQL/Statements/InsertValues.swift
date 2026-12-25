@@ -8,7 +8,7 @@ extension SQL.Table {
         where updateFilter: (Definition, SQL.Aliased<Self, _ExcludedName>.Definition) -> [ISO.`9075`.`2`.Fragment] = { _, _ in [] }
     ) -> SQL.InsertOf<Self> {
         _insert(
-            columnNames: Definition.writable.map(\.name),
+            columnNames: Definition.writable.map { $0.name },
             values: .values(values().rows),
             existing: { _ -> ()? in nil },
             where: { _ in return [] },
@@ -469,79 +469,64 @@ extension SQL.Insert: SQL.Statement {
     public typealias From = Into
 
     public var query: ISO.`9075`.`2`.Fragment {
-        var query: ISO.`9075`.`2`.Fragment = "INSERT"
+        var query = ISO.`9075`.`2`.Fragment()
+        query.append(sql: "INSERT")
         if let conflictResolution {
-            query.append(" \(conflictResolution)")
+            query.append(sql: " ")
+            query.append(conflictResolution)
         }
-        query.append(" INTO ")
-        if let schema = Into.primary.schema {
-            query.append("\(quote: schema).")
-        }
-        query.append("\(quote: Into.primary.name)")
-        if let correlation = Into.primary.correlation {
-            query.append(" AS \(quote: correlation)")
-        }
+        query.append(sql: " INTO ")
+        query.append(target: Into.primary)
         if !columnNames.isEmpty {
-            query.append(
-                "\(.newline)(\(columnNames.map { "\(quote: $0)" }.joined(separator: ", ")))"
-            )
+            query.append(sql: "\n")
+            query.append(names: columnNames)
         }
         switch values {
         case .default:
-            query.append("\(.newline)DEFAULT VALUES")
+            query.append(sql: "\nDEFAULT VALUES")
 
         case .selection(let select, let hasUpsertParsingAmbiguity):
             guard !select.isEmpty else { return "" }
-            query.append("\(.newline)\(select)")
+            query.append(sql: "\n")
+            query.append(select)
             if updates != nil, hasUpsertParsingAmbiguity {
-                query.append("\(.newline)WHERE TRUE")
+                query.append(sql: "\nWHERE TRUE")
             }
 
         case .values(let values):
             guard !values.isEmpty else { return "" }
-            query.append("\(.newline)VALUES\(.newline)")
-            let values: [ISO.`9075`.`2`.Fragment] = values.map {
-                var value: ISO.`9075`.`2`.Fragment = "("
-                value.append($0.joined(separator: ", "))
-                value.append(")")
-                return value
-            }
-            query.append(values.joined(separator: ", "))
+            query.append(sql: "\nVALUES\n")
+            query.append(rows: values)
         }
 
         var hasInvalidWhere = false
         if let updates {
-            query.append("\(.newline)ON CONFLICT ")
+            query.append(sql: "\nON CONFLICT ")
             if !conflictTargetColumnNames.isEmpty {
-                query.append("(")
-                query.append(
-                    conflictTargetColumnNames.map { "\(quote: $0)" }.joined(separator: ", ")
-                )
-                query.append(")\(.newline)")
+                query.append(names: conflictTargetColumnNames)
+                query.append(sql: "\n")
                 if !conflictTargetFilter.isEmpty {
-                    query.append(
-                        "WHERE \(conflictTargetFilter.joined(separator: " AND "))\(.newline)"
-                    )
+                    query.append(sql: "WHERE ")
+                    query.append(conflictTargetFilter, separator: " AND ")
+                    query.append(sql: "\n")
                 }
             }
-            query.append("DO ")
+            query.append(sql: "DO ")
             if updates.isEmpty {
-                query.append("NOTHING")
+                query.append(sql: "NOTHING")
                 hasInvalidWhere = !updateFilter.isEmpty
             } else {
-                query.append("UPDATE \(bind: updates)")
+                query.append(sql: "UPDATE ")
+                query.append(updates.fragment)
                 if !updateFilter.isEmpty {
-                    query.append(
-                        "\(.newline)WHERE \(updateFilter.joined(separator: " AND "))"
-                    )
+                    query.append(sql: "\nWHERE ")
+                    query.append(updateFilter, separator: " AND ")
                 }
             }
         } else {
             hasInvalidWhere = !updateFilter.isEmpty
         }
-        if !returning.isEmpty {
-            query.append("\(.newline)RETURNING \(returning.joined(separator: ", "))")
-        }
+        query.append(clause: "\nRETURNING ", listing: returning)
         if hasInvalidWhere {
             let failure = ISO.`9075`.`2`.Value.Failure(
                 "Insert statement has an update 'where' without 'DO UPDATE' assignments: \(updateFilter.joined(separator: " AND ").debugDescription)"
@@ -554,10 +539,6 @@ extension SQL.Insert: SQL.Statement {
 
 extension SQL {
     public typealias InsertOf<Into: SQL.Table> = SQL.Insert<Into, ()>
-}
-
-func _writableRows<T: SQL.Table>(_ values: [T], primaryKeys: Set<String> = []) -> [[ISO.`9075`.`2`.Fragment]] {
-    values.map { value in T.Definition.writable.map { $0.rendering(value, primaryKeys: primaryKeys) } }
 }
 
 extension SQL.Table {
