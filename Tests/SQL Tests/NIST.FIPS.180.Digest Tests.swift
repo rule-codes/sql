@@ -6,9 +6,9 @@
     import Testing
     import Time
 
-    enum `NIST.FIPS.180.4.Digest Tests` {}
+    enum `NIST.FIPS.180.Digest Tests` {}
 
-    extension `NIST.FIPS.180.4.Digest Tests` {
+    extension `NIST.FIPS.180.Digest Tests` {
         @Suite struct Unit {
             struct Column: SQL.Query.Decoder {
                 var text: String?
