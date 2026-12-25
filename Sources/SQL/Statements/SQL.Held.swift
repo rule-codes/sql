@@ -1,4 +1,4 @@
-internal import Cardinal
+public import Cardinal
 public import ISO_9075_2
 
 extension SQL {
@@ -12,10 +12,8 @@ extension SQL.Held: SQL.Statement {
         guard !clauses.isEmpty else { return "" }
         return "\(SQL.Select<QueryValue, From, ()>(clauses: clauses).query)\(clauses.hold)"
     }
-}
 
-extension SQL.Held: SQL.Bounded {
-    func limited(to bound: Cardinal) -> ISO.`9075`.`2`.Fragment {
+    public func query(maximum bound: Cardinal) -> ISO.`9075`.`2`.Fragment {
         guard !clauses.isEmpty else { return "" }
         return "\(SQL.Select<QueryValue, From, ()>(clauses: clauses).limited(to: bound))\(clauses.hold)"
     }

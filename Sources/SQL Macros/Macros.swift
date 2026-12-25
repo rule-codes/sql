@@ -178,30 +178,36 @@ public macro _Draft<T>(_ primaryTable: T.Type) =
 public macro ColumnCheck<T>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailMacro")
 
-@_documentation(visibility: private)
-@attached(peer)
-public macro ColumnCheck<T: Codable>(_ type: T.Type) =
-    #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailMacro")
+#if !hasFeature(Embedded)
+    @_documentation(visibility: private)
+    @attached(peer)
+    public macro ColumnCheck<T: Codable>(_ type: T.Type) =
+        #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailMacro")
+#endif
 
 @_documentation(visibility: private)
 @attached(peer)
 public macro ColumnCheck<T: SQL.Query.Bindable>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
 
-@_documentation(visibility: private)
-@attached(peer)
-public macro ColumnCheck<T: SQL.Query.Bindable & Codable>(_ type: T.Type) =
-    #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
+#if !hasFeature(Embedded)
+    @_documentation(visibility: private)
+    @attached(peer)
+    public macro ColumnCheck<T: SQL.Query.Bindable & Codable>(_ type: T.Type) =
+        #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
+#endif
 
 @_documentation(visibility: private)
 @attached(peer)
 public macro ColumnCheck<T: SQL.Table>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckGroupMacro")
 
-@_documentation(visibility: private)
-@attached(peer)
-public macro ColumnCheck<T: SQL.Table & Codable>(_ type: T.Type) =
-    #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckGroupMacro")
+#if !hasFeature(Embedded)
+    @_documentation(visibility: private)
+    @attached(peer)
+    public macro ColumnCheck<T: SQL.Table & Codable>(_ type: T.Type) =
+        #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckGroupMacro")
+#endif
 
 @_documentation(visibility: private)
 @attached(peer)
@@ -230,11 +236,13 @@ public macro ColumnCheck<T: RawRepresentable>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailRawRepresentableMacro")
 where T.RawValue: SQL.Query.Bindable
 
-@_documentation(visibility: private)
-@attached(peer)
-public macro ColumnCheck<T: RawRepresentable & Codable>(_ type: T.Type) =
-    #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailRawRepresentableMacro")
-where T.RawValue: SQL.Query.Bindable
+#if !hasFeature(Embedded)
+    @_documentation(visibility: private)
+    @attached(peer)
+    public macro ColumnCheck<T: RawRepresentable & Codable>(_ type: T.Type) =
+        #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailRawRepresentableMacro")
+    where T.RawValue: SQL.Query.Bindable
+#endif
 
 @_documentation(visibility: private)
 @attached(peer)
@@ -242,11 +250,13 @@ public macro ColumnCheck<T: SQL.Query.Bindable & RawRepresentable>(_ type: T.Typ
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
 where T.RawValue: SQL.Query.Bindable
 
-@_documentation(visibility: private)
-@attached(peer)
-public macro ColumnCheck<T: SQL.Query.Bindable & RawRepresentable & Codable>(_ type: T.Type) =
-    #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
-where T.RawValue: SQL.Query.Bindable
+#if !hasFeature(Embedded)
+    @_documentation(visibility: private)
+    @attached(peer)
+    public macro ColumnCheck<T: SQL.Query.Bindable & RawRepresentable & Codable>(_ type: T.Type) =
+        #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
+    where T.RawValue: SQL.Query.Bindable
+#endif
 
 @_documentation(visibility: private)
 @attached(peer)
@@ -254,11 +264,13 @@ public macro ColumnCheck<T: SQL::_OptionalProtocol>(_ type: T.Type) =
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailRawRepresentableMacro")
 where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.Query.Bindable
 
-@_documentation(visibility: private)
-@attached(peer)
-public macro ColumnCheck<T: SQL::_OptionalProtocol & Codable>(_ type: T.Type) =
-    #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailRawRepresentableMacro")
-where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.Query.Bindable
+#if !hasFeature(Embedded)
+    @_documentation(visibility: private)
+    @attached(peer)
+    public macro ColumnCheck<T: SQL::_OptionalProtocol & Codable>(_ type: T.Type) =
+        #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckFailRawRepresentableMacro")
+    where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.Query.Bindable
+#endif
 
 @_documentation(visibility: private)
 @attached(peer)
@@ -268,13 +280,15 @@ public macro ColumnCheck<T: SQL::_OptionalProtocol & SQL.Query.Bindable>(
     #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
 where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.Query.Bindable
 
-@_documentation(visibility: private)
-@attached(peer)
-public macro ColumnCheck<T: SQL::_OptionalProtocol & SQL.Query.Bindable & Codable>(
-    _ type: T.Type
-) =
-    #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
-where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.Query.Bindable
+#if !hasFeature(Embedded)
+    @_documentation(visibility: private)
+    @attached(peer)
+    public macro ColumnCheck<T: SQL::_OptionalProtocol & SQL.Query.Bindable & Codable>(
+        _ type: T.Type
+    ) =
+        #externalMacro(module: "SQL_Macros_Implementation", type: "ColumnCheckPassMacro")
+    where T.Wrapped: RawRepresentable, T.Wrapped.RawValue: SQL.Query.Bindable
+#endif
 
 @_documentation(visibility: private)
 @attached(peer)

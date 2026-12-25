@@ -24,8 +24,12 @@ extension SQL {
 }
 
 extension SQL.Nulls {
-    init?<Value>(ordering _: Value.Type, _ direction: Order.Direction) {
-        guard Value.self is any _OptionalProtocol.Type else { return nil }
+    init?<Value: _Orderable>(ordering _: Value.Type, _ direction: Order.Direction) {
+        #if hasFeature(Embedded)
+            guard Value.self == Value._Optionalized.self else { return nil }
+        #else
+            guard Value.self is any _OptionalProtocol.Type else { return nil }
+        #endif
         switch direction {
         case .ascending: self = .last
         case .descending: self = .first
@@ -40,7 +44,7 @@ extension SQL.Nulls {
     }
 }
 
-extension SQL.Query.Expression {
+extension SQL.Query.Expression where QueryValue: _Orderable {
     var orderings: [ISO.`9075`.`2`.Fragment] {
         guard let nulls = SQL.Nulls(ordering: QueryValue.self, .ascending) else { return [fragment] }
         return _allFragments.map { "\($0) \(nulls.fragment)" }

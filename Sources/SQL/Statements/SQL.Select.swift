@@ -164,7 +164,7 @@ extension SQL.Table {
     }
 
     public static func order(
-        by ordering: KeyPath<Definition, some SQL.Query.Expression>
+        by ordering: KeyPath<Definition, some SQL.Query.Expression<some _Orderable>>
     ) -> SQL.SelectOf<Self> {
         SQL.Where().order(by: ordering)
     }
@@ -494,7 +494,7 @@ extension SQL.Select where From: SQL.Table {
             distinct: isDistinct,
             columns: columns
                 + $_isSelecting.withValue(true) {
-                    Array(repeat each selection((From.columns, repeat (each J).columns)))
+                    .fragments(repeat each selection((From.columns, repeat (each J).columns)))
                 },
             from: from,
             joins: joins,
@@ -575,7 +575,8 @@ extension SQL.Select where From: SQL.Table {
         )
     }
 
-    package func _join<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
+    func _join<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
+        _ operator: _JoinClause.Operator?,
         _ other: SQL.Select<(repeat each C), F, (repeat each J)>,
         constraint: SQL.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From, (F, repeat each J)>
@@ -588,7 +589,7 @@ extension SQL.Select where From: SQL.Table {
             joins: joins
                 + [
                     _JoinClause(
-                        operator: nil,
+                        operator: `operator`,
                         tableReference: other.tableReference,
                         table: F.self,
                         constraint: constraint
@@ -1236,7 +1237,7 @@ extension SQL.Select where From: SQL.Table {
         var select = self
         select.group
             .append(
-                contentsOf: Array(repeat each grouping(From.columns, repeat (each J).columns))
+                contentsOf: [ISO.`9075`.`2`.Fragment].fragments(repeat each grouping(From.columns, repeat (each J).columns))
             )
         return select
     }
@@ -1263,7 +1264,7 @@ extension SQL.Select where From: SQL.Table {
         return select
     }
 
-    public func order(by ordering: KeyPath<From.Definition, some SQL.Query.Expression>) -> Self
+    public func order(by ordering: KeyPath<From.Definition, some SQL.Query.Expression<some _Orderable>>) -> Self
     where Joins == () {
         var select = self
         select.order.append(contentsOf: From.columns[keyPath: ordering].orderings)
@@ -1345,7 +1346,7 @@ extension SQL.Select where From: SQL.Table {
         return SQL.Select<(repeat (each C2).QueryValue), From, Joins>(
             isEmpty: isEmpty,
             distinct: isDistinct,
-            columns: Array(repeat each transform(repeat { _ in next() }((each C1).self))),
+            columns: .fragments(repeat each transform(repeat { _ in next() }((each C1).self))),
             from: from,
             joins: joins,
             where: `where`,

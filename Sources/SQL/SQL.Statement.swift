@@ -11,6 +11,8 @@ extension SQL {
         var query: ISO.`9075`.`2`.Fragment { get }
 
         var _hasUpsertParsingAmbiguity: Bool { get }
+
+        func query(maximum bound: Cardinal) -> ISO.`9075`.`2`.Fragment
     }
 }
 
@@ -38,10 +40,5 @@ extension SQL.Statement {
 }
 
 extension SQL.Statement {
-    @usableFromInline
-    func query(maximum bound: Cardinal) -> ISO.`9075`.`2`.Fragment {
-        if let compound = self as? any SQL.Bounded { return compound.limited(to: bound) }
-        guard let select = self as? any SQL.Query.Select else { return query }
-        return select.limited(to: bound)
-    }
+    public func query(maximum _: Cardinal) -> ISO.`9075`.`2`.Fragment { query }
 }

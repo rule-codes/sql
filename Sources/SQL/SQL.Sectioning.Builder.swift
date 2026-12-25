@@ -4,7 +4,7 @@ extension SQL.Sectioning {
 }
 
 extension SQL.Sectioning.Builder {
-    public static func buildExpression(_ expression: some SQL.Query.Expression<Key>) -> SQL.Sectioning<Key> {
+    public static func buildExpression(_ expression: some SQL.Query.Expression<Key>) -> SQL.Sectioning<Key> where Key: _Orderable {
         SQL.Sectioning(expression)
     }
 

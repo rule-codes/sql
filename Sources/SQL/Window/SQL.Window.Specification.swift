@@ -51,7 +51,7 @@ extension SQL.Window.Specification {
         Self(partitions: partitions + expressions(), orderings: orderings, frame: frame)
     }
 
-    public func order(by expression: some SQL.Query.Expression) -> Self {
+    public func order(by expression: some SQL.Query.Expression<some _Orderable>) -> Self {
         Self(partitions: partitions, orderings: orderings + expression.orderings, frame: frame)
     }
 

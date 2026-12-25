@@ -75,18 +75,18 @@ extension SQL.Query {
         var group: ISO.`9075`.`2`.Fragment?
         var filter: ISO.`9075`.`2`.Fragment?
 
-        public init<each Argument: SQL.Query.Expression>(
+        public init<each Argument: SQL.Query.Expression, Ordering: SQL.Query.Expression, Grouping: SQL.Query.Expression>(
             _ name: String,
             quantifier: SQL.Quantifier = .all,
             _ arguments: repeat each Argument,
-            order: (some SQL.Query.Expression)? = Bool?.none,
-            within group: (some SQL.Query.Expression)? = Bool?.none,
+            order: Ordering? = Bool?.none,
+            within group: Grouping? = Bool?.none,
             filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
-        ) {
+        ) where Ordering.QueryValue: _Orderable, Grouping.QueryValue: _Orderable {
             self.init(
                 ISO.`9075`.`2`.Fragment(quote: name),
                 quantifier: quantifier,
-                Array(repeat each arguments),
+                .fragments(repeat each arguments),
                 order: order?.orderings.joined(separator: ", "),
                 within: group?.orderings.joined(separator: ", "),
                 filter: filter?.fragment
@@ -150,11 +150,11 @@ extension SQL.Query.Aggregate {
 }
 
 extension SQL.Query.Expression where QueryValue: _OptionalPromotable<String?> {
-    public func concatenated(
+    public func concatenated<Ordering: SQL.Query.Expression>(
         separator: String,
-        order: (some SQL.Query.Expression)? = Bool?.none,
+        order: Ordering? = Bool?.none,
         filter: (some SQL.Query.Expression<Bool>)? = Bool?.none
-    ) -> some SQL.Query.Expression<String?> {
+    ) -> some SQL.Query.Expression<String?> where Ordering.QueryValue: _Orderable {
         SQL.Query.Aggregate<String?>(
             "string_agg",
             [fragment, "\(bind: separator)"],

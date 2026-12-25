@@ -129,7 +129,7 @@ extension SQL.Query {
             _ arguments: repeat each Argument
         ) {
             self.name = name
-            self.arguments = Array(repeat each arguments)
+            self.arguments = .fragments(repeat each arguments)
         }
     }
 }

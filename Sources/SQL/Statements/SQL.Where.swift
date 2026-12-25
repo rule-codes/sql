@@ -120,18 +120,27 @@ extension SQL.Where: SQL.Query.Select {
         select().distinct()
     }
 
+    private func joined<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
+        _ operator: _JoinClause.Operator?,
+        _ other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
+        on constraint: ((From.Definition, F.Definition, repeat (each J).Definition)) -> some SQL.Query.Expression<Bool>
+    ) -> SQL.Select<(repeat each C), From, (F, repeat each J)> {
+        select()._join(
+            `operator`,
+            other.select(),
+            constraint: SQL.Expression<Bool>(
+                constraint((From.columns, F.columns, repeat (each J).columns)).fragment
+            )
+        )
+    }
+
     public func join<each C: SQL.Query.Representable, F: SQL.Table, each J: SQL.Table>(
         _ other: some SQL.Query.Select<(repeat each C), F, (repeat each J)>,
         on constraint: (
             (From.Definition, F.Definition, repeat (each J).Definition)
         ) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From, (F, repeat each J)> {
-        select()._join(
-            other.select(),
-            constraint: SQL.Expression<Bool>(
-                constraint((From.columns, F.columns, repeat (each J).columns)).fragment
-            )
-        )
+        joined(nil, other, on: constraint)
     }
 
     @_documentation(visibility: private)
@@ -154,7 +163,7 @@ extension SQL.Where: SQL.Query.Select {
             (F._Optionalized, repeat (each J)._Optionalized)
         >
     {
-        SQL.Select(clauses: select().join(left: other.select(), on: constraint).clauses)
+        SQL.Select(clauses: joined(.left, other, on: constraint).clauses)
     }
 
     @_documentation(visibility: private)
@@ -171,7 +180,7 @@ extension SQL.Where: SQL.Query.Select {
             (From.Definition, F.Definition, repeat (each J).Definition)
         ) -> some SQL.Query.Expression<Bool>
     ) -> SQL.Select<(repeat each C), From._Optionalized, (F, repeat each J)> {
-        return select().join(right: other.select(), on: constraint) as SQL.Select<(repeat each C), From._Optionalized, (F, repeat each J)>
+        SQL.Select(clauses: joined(.right, other, on: constraint).clauses)
     }
 
     @_documentation(visibility: private)
@@ -194,7 +203,7 @@ extension SQL.Where: SQL.Query.Select {
             (F._Optionalized, repeat (each J)._Optionalized)
         >
     {
-        SQL.Select(clauses: select().join(full: other.select(), on: constraint).clauses)
+        SQL.Select(clauses: joined(.full, other, on: constraint).clauses)
     }
 
     @_documentation(visibility: private)
@@ -295,7 +304,7 @@ extension SQL.Where: SQL.Query.Select {
     }
 
     public func order(
-        by ordering: KeyPath<From.Definition, some SQL.Query.Expression>
+        by ordering: KeyPath<From.Definition, some SQL.Query.Expression<some _Orderable>>
     ) -> SQL.SelectOf<From> {
         select().order(by: ordering)
     }

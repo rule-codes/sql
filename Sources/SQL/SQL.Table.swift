@@ -84,3 +84,21 @@ extension SQL.Table {
         SQL.Where<Self>().newest(per: partition, by: order)
     }
 }
+
+#if hasFeature(Embedded)
+    extension SQL.Table {
+        subscript<Values, Member>(
+            at values: KeyPath<Self, Values>,
+            column column: KeyPath<Values, Member>
+        ) -> Member {
+            self[keyPath: values][keyPath: column]
+        }
+
+        subscript<Values>(
+            at values: KeyPath<Self, Values>,
+            column column: PartialKeyPath<Values>
+        ) -> Any {
+            self[keyPath: values][keyPath: column]
+        }
+    }
+#endif

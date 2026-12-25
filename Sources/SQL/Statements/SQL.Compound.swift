@@ -68,13 +68,11 @@ extension SQL.Compound {
         return compound
     }
 
-    func limited(to bound: Cardinal) -> ISO.`9075`.`2`.Fragment {
+    public func query(maximum bound: Cardinal) -> ISO.`9075`.`2`.Fragment {
         guard self.bound == nil, bound < Cardinal(UInt.max) else { return query }
         return limit(bound + 1).query
     }
 }
-
-extension SQL.Compound: SQL.Bounded {}
 
 extension SQL.Compound {
     public var _hasUpsertParsingAmbiguity: Bool { hasUpsertParsingAmbiguity }

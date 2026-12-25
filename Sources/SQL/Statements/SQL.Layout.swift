@@ -53,6 +53,9 @@ extension [SQL.Layout] {
                 let field = element.fieldOffsets.firstIndex(of: target - element.offset),
                 field < element.columns.count
             {
+                #if hasFeature(Embedded)
+                    guard element.fieldOffsets.lastIndex(of: target - element.offset) == field else { return nil }
+                #endif
                 return Ordinal(UInt(bitPattern: position + field))
             }
             position += element.columns.count
@@ -67,7 +70,11 @@ extension SQL.Table {
     }
 
     public static var _valuesFieldOffsets: [Int] {
-        Definition.all.map { $0.fieldOffset ?? 0 }
+        #if hasFeature(Embedded)
+            Definition.all.map { $0.fieldOffset ?? -1 }
+        #else
+            Definition.all.map { $0.fieldOffset ?? 0 }
+        #endif
     }
 
     public static func _valuesColumnIndex(of keyPath: AnyKeyPath) -> Ordinal? {

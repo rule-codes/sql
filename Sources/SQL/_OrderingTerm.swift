@@ -7,7 +7,7 @@ public struct _OrderingTerm<Value>: SQL.Query.Expression, Sendable {
     public let direction: Order.Direction
     public let nulls: SQL.Nulls?
 
-    init(base: some SQL.Query.Expression<Value>, direction: Order.Direction, nulls: SQL.Nulls?) {
+    init(base: some SQL.Query.Expression<Value>, direction: Order.Direction, nulls: SQL.Nulls?) where Value: _Orderable {
         self.operand = base.fragment
         self.direction = direction
         self.nulls = nulls ?? SQL.Nulls(ordering: Value.self, direction)
