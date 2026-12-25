@@ -27,15 +27,15 @@
             Self.record("ISO.`9075`.`2`.Fragment.indented()", expected: 1) {
                 Benchmark.consume(newline.indented())
             }
-            Self.record("_Null.fragment", expected: 3) {
+            Self.record("_Null.fragment", expected: 2) {
                 Benchmark.consume(none.fragment)
             }
-            Self.record("SQL.Expression<Bool>.toggle()", expected: 4) {
+            Self.record("SQL.Expression<Bool>.toggle()", expected: 2) {
                 var toggled = condition
                 toggled.toggle()
                 Benchmark.consume(toggled)
             }
-            Self.record("SQL.Expression.negate()", expected: 4) {
+            Self.record("SQL.Expression.negate()", expected: 2) {
                 var negated = number
                 negated.negate()
                 Benchmark.consume(negated)
@@ -58,7 +58,7 @@
             Self.record("SQL.Query.Builder<_StatementClause>.buildBlock(_:_:)", expected: 2) {
                 Benchmark.consume(SQL.Query.Builder<_StatementClause>.buildBlock(fragments, fragments))
             }
-            Self.record("Optional.fragment", expected: 2) {
+            Self.record("Optional.fragment", expected: 1) {
                 Benchmark.consume(optional.fragment)
             }
         }
