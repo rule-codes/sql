@@ -870,6 +870,84 @@ extension `SQL Macros Tests` {
             }
         }
 
+        @Test func `an internal table without a draft gives its members no access modifier`() {
+            assertTableMacro {
+                """
+                @Table
+                struct Label {
+                  let title: String
+                }
+                """
+            } expansion: {
+                #"""
+                struct Label {
+                  @SQL_Macros::ColumnCheck(String.self)
+                  let title: String
+
+                  nonisolated struct Definition: SQL::SQL.Definition {
+                    typealias QueryValue = Label
+                    @SQL_Macros::_ColumnDefinition var title = SQL::_TableColumn<QueryValue, String>.for("title", keyPath: \QueryValue.title)
+                    @_optimize(none)
+                    static var all: [SQL::SQL.Column<QueryValue>] {
+                      var all: [SQL::SQL.Column<QueryValue>] = []
+                      all.append(contentsOf: QueryValue.columns.title._columns)
+                      return all
+                    }
+                    @_optimize(none)
+                    static var writable: [SQL::SQL.Column<QueryValue>] {
+                      var writable: [SQL::SQL.Column<QueryValue>] = []
+                      writable.append(contentsOf: QueryValue.columns.title._writableColumns)
+                      return writable
+                    }
+                    var fragment: ISO.`9075`.`2`.Fragment {
+                      "\(self.title)"
+                    }
+                  }
+
+                  nonisolated struct Selection: SQL::SQL.Selection {
+                    typealias QueryValue = Label
+                    let all: [ISO.`9075`.`2`.Fragment]
+                    init(
+                      title: some SQL::SQL.Query.Expression<String>
+                    ) {
+                      var all: [ISO.`9075`.`2`.Fragment] = []
+                      all.append(contentsOf: title._allFragments)
+                      self.all = all
+                    }
+                  }
+
+                  typealias QueryValue = Self
+
+                  typealias From = Swift.Never
+
+                  nonisolated static var columns: Self.Definition {
+                    Self.Definition()
+                  }
+
+                  nonisolated static var _columnWidth: Cardinal::Cardinal {
+                    var columnWidth: Cardinal::Cardinal = 0
+                    columnWidth += String._columnWidth
+                    return columnWidth
+                  }
+
+                  nonisolated static var primary: SQL::SQL.Primary {
+                    SQL::SQL.Primary(name: "label")
+                  }
+                }
+
+                nonisolated extension Label: SQL::SQL.Table, SQL::SQL.Query.Partial, SQL::_SelectSource {
+                  nonisolated init(decoder: inout some SQL::SQL.Query.Decoder & ~Swift.Escapable) throws(SQL::SQL.Query.Decoding.Error) {
+                    let title = try decoder.decode(Self.columns.title)
+                    guard let title else {
+                      throw SQL::SQL.Query.Decoding.Error.missingRequiredColumn
+                    }
+                    self.title = title
+                  }
+                }
+                """#
+            }
+        }
+
         @Test func `a draft column typed by its initializer measures its width through Self`() {
             assertTableMacro(
                 {

@@ -75,6 +75,21 @@
         }
     }
 
+    @Interface
+    struct Ledger: Ledger.Interface, Sendable {
+        protocol Interface {
+            func total() async throws(ISO.`9075`.`3`.Error) -> Int
+        }
+    }
+
+    extension Ledger: SQL.Interface {}
+
+    extension Ledger.Total: SQL.Reading {
+        static func answer(_: Input, _ connection: borrowing some SQL.Connection, in _: Void) throws(ISO.`9075`.`3`.Error) -> Int {
+            try SQL.Expression<Int>("SELECT 1").fetch.one(connection) ?? 0
+        }
+    }
+
     actor Told {
         var lines: [String] = []
         func tell(_ line: String) { lines.append(line) }
@@ -121,6 +136,15 @@
             await #expect(throws: Refusal.unsigned) { try await Counter(over: recording, in: { nil }).add(amount: 1) }
             recording.fail(.decoding("lost"))
             await #expect(throws: Refusal.unavailable) { try await Counter(over: recording, in: { nil }).count() }
+        }
+
+        @Test func `an interface without a context is built over the database alone, and passes its database error on`() async throws {
+            let recording = SQL.Recording()
+            recording.script([.init(["count": .int(5)])])
+            let ledger = Ledger(over: recording)
+            #expect(try await ledger.total() == 5)
+            recording.fail(.decoding("lost"))
+            await #expect(throws: ISO.`9075`.`3`.Error.decoding("lost")) { try await ledger.total() }
         }
 
         @Test func `a database that is not there yet is a database error, and one that came answers`() async throws {

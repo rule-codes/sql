@@ -198,6 +198,7 @@ let package = Package(
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
                 .product(name: "ISO 9075-2", package: "iso-9075-2"),
                 .product(name: "ISO 9075-3", package: "iso-9075-3"),
+                .product(name: "ISO 9075-11", package: "iso-9075-11"),
                 .product(name: "Test Runner Inline Snapshot", package: "test-runner"),
                 .product(name: "Test Runner Apple Testing Bridge", package: "test-runner"),
                 .product(name: "Compiler Test Support", package: "compiler"),

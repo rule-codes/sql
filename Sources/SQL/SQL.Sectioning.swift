@@ -16,3 +16,6 @@ extension SQL {
         }
     }
 }
+
+extension SQL.Sectioning: Swift.Equatable where Key: Swift.Equatable {}
+extension SQL.Sectioning: Swift.Hashable where Key: Swift.Hashable {}

@@ -1429,18 +1429,19 @@ extension SQL.Select: SQL.Query.Partial {
         clauses.from != nil || From._fromTable != nil
     }
 
+    var selectedColumns: [ISO.`9075`.`2`.Fragment] {
+        guard columns.isEmpty else { return columns }
+        var selected = joins.map(\.tableColumns)
+        if let columns = $_isSelecting.withValue(true, operation: { From._fromTable?.columns() }) { selected.insert(columns, at: 0) }
+        return selected
+    }
+
     public var query: ISO.`9075`.`2`.Fragment {
         guard !isEmpty else { return "" }
         var query = ISO.`9075`.`2`.Fragment()
         query.append(sql: isDistinct ? "SELECT DISTINCT " : "SELECT ")
         let fromTable = From._fromTable
-        if columns.isEmpty {
-            var selected = joins.map(\.tableColumns)
-            if let columns = $_isSelecting.withValue(true, operation: { fromTable?.columns() }) { selected.insert(columns, at: 0) }
-            query.append(selected, separator: ", ")
-        } else {
-            query.append(columns, separator: ", ")
-        }
+        query.append(selectedColumns, separator: ", ")
         if let reference = clauses.from ?? fromTable?.reference {
             query.append(sql: "\nFROM ")
             query.append(reference)

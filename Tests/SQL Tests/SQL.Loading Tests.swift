@@ -61,6 +61,21 @@ import Testing
         #expect(recording.executed.count == 3)
     }
 
+    @Test func `one row comes with its children, by one statement of one row`() async throws {
+        let recording = Self.scripted()
+        let check = try await recording.read { connection throws(ISO.`9075`.`3`.Error) in
+            try Check.Record.all.fetch.one(connection, as: Self.check())
+        }
+        #expect(check == Check(name: "one", findings: [.init(rule: "y", sites: [])]))
+        #expect(
+            recording.executed.first?.sql == """
+                SELECT "checks"."id", "checks"."name"
+                FROM "checks"
+                LIMIT $1
+                """
+        )
+    }
+
     @Test func `no row asks for no children`() async throws {
         let recording = SQL.Recording()
         recording.script([])

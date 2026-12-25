@@ -124,3 +124,21 @@ extension `SQL.Where Tests` {
         #expect(#matching(asked, Memo.Record.self, \.name, \.state).query == (parts.first + parts.then).query)
     }
 }
+
+struct Remark: Equatable {
+    let note: String?
+}
+
+extension `SQL.Where Tests` {
+    @Table("remarks")
+    @Mapped(Remark.self)
+    struct Kept {
+        let note: String?
+    }
+
+    @Test func `an optional field that is asked holds its column, and one that is absent asks nothing`() {
+        let note: String? = "a"
+        #expect(Kept.fields.note.rows(holding: note, in: Kept.columns.note).query == Kept.where { $0.note.eq("a") }.query)
+        #expect(Kept.fields.note.rows(holding: String?.none, in: Kept.columns.note).query == Kept.all.query)
+    }
+}

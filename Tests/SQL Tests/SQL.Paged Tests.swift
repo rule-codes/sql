@@ -20,6 +20,10 @@ import Testing
         SQL.Row(["id": .int(id), "due": .int(due), "due 2": .int(due), "id 2": .int(id)])
     }
 
+    static func keyed(_ id: Int64, due: Int64) -> SQL.Row {
+        SQL.Row(["id": .int(id), "due": .int(due), "id 2": .int(id)])
+    }
+
     static func refusal<Row, Start>(
         _ page: @Sendable (borrowing SQL.Recording.Connection) throws(ISO.`9075`.`3`.Error) -> SQL.Paged<Row, Start>
     ) async -> Bool {
@@ -109,5 +113,58 @@ extension `SQL.Paged Tests` {
         recording.script([])
         let next = try await recording.read { connection throws(ISO.`9075`.`3`.Error) in try Task.all.fetch.page(connection, before: nil, limit: 2).next }
         #expect(next == nil)
+    }
+}
+
+extension `SQL.Paged Tests` {
+    @Test func `a page before a key goes down from it, in every form`() async throws {
+        let recording = SQL.Recording()
+        recording.script([Self.keyed(4, due: 6), Self.keyed(3, due: 5)])
+        recording.script([SQL.Row(["due": .int(6), "id": .int(4)])])
+        recording.script([Self.keyed(4, due: 6), Self.keyed(3, due: 5)])
+        try await recording.read { connection throws(ISO.`9075`.`3`.Error) in
+            let whole = try Task.all.fetch.page(connection, before: 5, limit: 1)
+            #expect(whole.page == SQL.Page(rows: [Task(id: 4, due: 6)], more: true))
+            #expect(whole.next == 4)
+            let dues = try Task.all.fetch.page(connection, select: { $0.due }, before: 5, limit: 1)
+            #expect(dues.page == SQL.Page(rows: [6], more: false))
+            let loaded = try Task.all.fetch.page(connection, before: 5, limit: 1, as: SQL.Loaded(Self.Loud.init(id:), SQL.Own(\Task.id)))
+            #expect(loaded.page == SQL.Page(rows: [Self.Loud(id: 4)], more: true))
+        }
+        let rows = """
+            SELECT "tasks"."id", "tasks"."due", "tasks"."id"
+            FROM "tasks"
+            WHERE (("tasks"."id") < ($1))
+            ORDER BY "tasks"."id" DESC
+            LIMIT 2
+            """
+        let dues = """
+            SELECT "tasks"."due", "tasks"."id"
+            FROM "tasks"
+            WHERE (("tasks"."id") < ($1))
+            ORDER BY "tasks"."id" DESC
+            LIMIT 2
+            """
+        #expect(recording.executed.map(\.sql) == [rows, dues, rows])
+    }
+
+    @Test func `a page of a table without its default scope selects the table's columns, and starts the next`() async throws {
+        let recording = SQL.Recording()
+        recording.script([Self.keyed(1, due: 5), Self.keyed(2, due: 6)])
+        try await recording.read { connection throws(ISO.`9075`.`3`.Error) in
+            let page = try Task.unscoped.fetch.page(connection, unique: { $0.id.asc() }, after: nil, limit: 1)
+            #expect(page.rows == [Task(id: 1, due: 5)])
+            #expect(page.next == 1)
+        }
+        #expect(
+            recording.executed.map(\.sql) == [
+                """
+                SELECT "tasks"."id", "tasks"."due", "tasks"."id"
+                FROM "tasks"
+                ORDER BY "tasks"."id" ASC
+                LIMIT 2
+                """
+            ]
+        )
     }
 }

@@ -16,7 +16,12 @@
             "Page Start Without Key.swift",
         ]
 
-        static func typecheck(_ names: [String]) throws -> Compiler.Run {
+        static let forgotten = [
+            "Mapped Field Missing In Record.swift",
+            "Mapped Field Missing In Value.swift",
+        ]
+
+        static func typecheck(_ names: [String], beside shared: String = "Page Tables.swift") throws -> Compiler.Run {
             let products = try Compiler.Products(holding: "SQL", above: Bundle.module)
             let fixtures = try #require(Bundle.module.resourceURL).appendingPathComponent("Fixtures")
             return try Compiler.run(
@@ -28,7 +33,7 @@
                     "-enable-experimental-feature", "Lifetimes",
                     "-module-name", "Proof",
                 ] + products.search + products.plugins(["SQL Macros Implementation"])
-                    + (["Page Tables.swift"] + names).map { fixtures.appendingPathComponent($0).path }
+                    + ([shared] + names).map { fixtures.appendingPathComponent($0).path }
             )
         }
     }
@@ -47,6 +52,18 @@
                 #expect(errors.contains { $0.contains("/\(name):") }, "\(name) compiles")
             }
             #expect(errors.allSatisfy { error in Self.refused.contains { error.contains("/\($0):") } }, "\(run.output)")
+        }
+
+        @Test func `a mapping whose record and value name the same fields compiles`() throws {
+            let run = try Self.typecheck(["Mapped Stated.swift"], beside: "Mapped Values.swift")
+            #expect(run.succeeded, "\(run.output)")
+        }
+
+        @Test func `a field forgotten in the record or in the value does not compile, also one with a default`() throws {
+            for name in Self.forgotten {
+                let run = try Self.typecheck([name], beside: "Mapped Values.swift")
+                #expect(run.resolved && run.rejected, "\(name) compiles: \(run.output)")
+            }
         }
     }
 #endif
