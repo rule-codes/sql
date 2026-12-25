@@ -1,0 +1,16 @@
+public import ISO_9075_3
+
+extension Array where Element: SQL.Mapped {
+    public func values() throws(ISO.`9075`.`3`.Error) -> [Element.Value] {
+        var values: [Element.Value] = []
+        values.reserveCapacity(count)
+        for row in self {
+            do throws(SQL.Unreadable) {
+                values.append(try row.value())
+            } catch {
+                throw .decoding("\(error.table).\(error.column) cannot be read: \(error.stored)")
+            }
+        }
+        return values
+    }
+}

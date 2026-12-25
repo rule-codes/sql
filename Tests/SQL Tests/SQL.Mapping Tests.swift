@@ -1,4 +1,5 @@
 import ISO_9075_2
+import ISO_9075_3
 import Optic
 import SQL
 import SQL_Macros
@@ -54,6 +55,16 @@ extension Memo {
     @Test func `an unreadable row names its table, its column and what it held`() {
         let row = Memo.Record(name: "one", state: "lost", since: note.since, body: "", value: "")
         #expect(throws: SQL.Unreadable(table: "notes", column: "current state", stored: "lost")) { try row.value() }
+    }
+
+    @Test func `rows answer their values, in their order`() throws {
+        let other = Memo.Record(name: "two", state: "open", since: note.since, body: "another", value: "")
+        #expect(try [Memo.Record(note), other].values().map(\.body) == ["the body", "another"])
+    }
+
+    @Test func `one unreadable row fails the values of all`() {
+        let lost = Memo.Record(name: "one", state: "lost", since: note.since, body: "", value: "")
+        #expect(throws: ISO.`9075`.`3`.Error.decoding("notes.current state cannot be read: lost")) { try [Memo.Record(note), lost].values() }
     }
 
     @Test func `the columns body and value stay usable in a query`() {
