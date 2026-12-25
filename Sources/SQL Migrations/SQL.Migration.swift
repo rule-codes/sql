@@ -19,6 +19,14 @@ extension SQL {
 }
 
 extension SQL.Migration where Connection: ~Copyable & ~Escapable {
+    public init(name: String, statements: [SQL.Expression<Void>]) {
+        self.init(name: name) { (connection: borrowing Connection) throws(ISO.`9075`.`3`.Error) in
+            for statement in statements {
+                _ = try connection.execute(statement.query)
+            }
+        }
+    }
+
     public func lock(_ text: String) -> String {
         "\(name) \(NIST.FIPS.`180`.SHA256.digest([Byte](utf8: text)).hex)"
     }

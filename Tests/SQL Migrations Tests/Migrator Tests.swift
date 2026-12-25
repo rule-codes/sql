@@ -18,6 +18,16 @@ extension `Migrator Tests` {
             #expect(migrator.names == ["v1", "v2"])
         }
 
+        @Test(.timeLimit(.minutes(1))) func `a migration of statements runs them in order and is then recorded`() async throws {
+            let database = SQL.Recording()
+            var migrator = SQL.Migrator<SQL.Recording>()
+            migrator.register("v1", statements: [SQL.Expression("CREATE TABLE a"), SQL.Expression("CREATE TABLE b")])
+            try await migrator.migrate(database)
+            let executed = database.executed.dropFirst(2)
+            #expect(executed.prefix(2).map(\.sql) == ["CREATE TABLE a", "CREATE TABLE b"])
+            #expect(executed.dropFirst(2).map(\.values) == [[.text("v1")]])
+        }
+
         @Test func `pending leaves out the applied ones, in order`() {
             let migrator = SQL.Migrator<SQL.Recording>(["a", "b", "c", "d"].map { name in SQL.Migration(name: name) { _ in } })
             #expect(migrator.pending(applied: ["a", "c"]).map(\.name) == ["b", "d"])

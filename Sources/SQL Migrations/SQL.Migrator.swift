@@ -26,6 +26,10 @@ extension SQL.Migrator {
         migrations.append(SQL.Migration(name: name, up: up))
     }
 
+    public mutating func register(_ name: String, statements: [SQL.Expression<Void>]) {
+        migrations.append(SQL.Migration(name: name, statements: statements))
+    }
+
     public mutating func register(_ migration: SQL.Migration<Database.Connection>) {
         migrations.append(migration)
     }
