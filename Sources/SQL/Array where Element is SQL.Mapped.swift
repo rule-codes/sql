@@ -13,4 +13,8 @@ extension Array where Element: SQL.Mapped {
         }
         return values
     }
+
+    public func values<Failure: SQL.Failure>(as _: Failure.Type) throws(Failure) -> [Element.Value] {
+        try Failure.database { () throws(ISO.`9075`.`3`.Error) in try values() }
+    }
 }

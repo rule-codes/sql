@@ -73,7 +73,7 @@ extension SQL.Table where DefaultScope == SQL.Where<Self> {
 
 extension SQL.Table {
     @inlinable
-    public static var fetch: SQL.Fetching<DefaultScope> { all.fetch }
+    public static var fetch: SQL.Fetching<DefaultScope, ISO.`9075`.`3`.Error> { all.fetch }
 }
 
 extension SQL.Table {

@@ -36,7 +36,26 @@ extension SQL.Statement {
     }
 
     @inlinable
-    public var fetch: SQL.Fetching<Self> { SQL.Fetching(self) }
+    public func execute<Failure: SQL.Failure>(
+        _ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable,
+        as _: Failure.Type
+    ) throws(Failure) where QueryValue == () {
+        try Failure.database { () throws(ISO.`9075`.`3`.Error) in try execute(connection) }
+    }
+
+    @inlinable
+    public func changed<Failure: SQL.Failure>(
+        _ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable,
+        as _: Failure.Type
+    ) throws(Failure) -> Cardinal where QueryValue == () {
+        try Failure.database { () throws(ISO.`9075`.`3`.Error) in try changed(connection) }
+    }
+
+    @inlinable
+    public var fetch: SQL.Fetching<Self, ISO.`9075`.`3`.Error> { SQL.Fetching(self) }
+
+    @inlinable
+    public func fetching<Failure: SQL.Failure>(as _: Failure.Type) -> SQL.Fetching<Self, Failure> { SQL.Fetching(self) }
 }
 
 extension SQL.Statement {

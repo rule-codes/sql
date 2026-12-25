@@ -7,15 +7,17 @@ extension SQL.Fetching where Base: SQL.Query.Select {
         unique order: (Base.From.Definition) -> (_OrderingTerm<First>, repeat _OrderingTerm<each Value>),
         after last: (First.QueryOutput, repeat (each Value).QueryOutput)?,
         limit: Cardinal
-    ) throws(ISO.`9075`.`3`.Error) -> SQL.Paged<Base.From.QueryOutput, (First.QueryOutput, repeat (each Value).QueryOutput)>
+    ) throws(Failure) -> SQL.Paged<Base.From.QueryOutput, (First.QueryOutput, repeat (each Value).QueryOutput)>
     where Base.QueryValue == (), Base.Joins == () {
-        let terms = [_PageTerm] { order(Base.From.columns) }
-        let condition = terms.condition(after: last, as: (First, repeat each Value).self)
-        let query = try base.select().paged(by: terms, from: condition).selecting(terms).limited(to: limit)
-        let rows = try connection.fetchAll(query) { decoder throws(SQL.Query.Decoding.Error) in
-            (row: try Base.From(decoder: &decoder).output, start: try decoder.decode(columns: (First, repeat each Value).self))
+        try Failure.database { () throws(ISO.`9075`.`3`.Error) in
+            let terms = [_PageTerm] { order(Base.From.columns) }
+            let condition = terms.condition(after: last, as: (First, repeat each Value).self)
+            let query = try base.select().paged(by: terms, from: condition).selecting(terms).limited(to: limit)
+            let rows = try connection.fetchAll(query) { decoder throws(SQL.Query.Decoding.Error) in
+                (row: try Base.From(decoder: &decoder).output, start: try decoder.decode(columns: (First, repeat each Value).self))
+            }
+            return SQL.Paged(reading: rows, limit: limit)
         }
-        return SQL.Paged(reading: rows, limit: limit)
     }
 }
 
@@ -25,9 +27,11 @@ extension SQL.Fetching {
         unique order: (From.Definition, repeat (each Join).Definition) -> (_OrderingTerm<First>, repeat _OrderingTerm<each Value>),
         after last: (First.QueryOutput, repeat (each Value).QueryOutput)?,
         limit: Cardinal
-    ) throws(ISO.`9075`.`3`.Error) -> SQL.Paged<Row.QueryOutput, (First.QueryOutput, repeat (each Value).QueryOutput)>
+    ) throws(Failure) -> SQL.Paged<Row.QueryOutput, (First.QueryOutput, repeat (each Value).QueryOutput)>
     where Base == SQL.Select<Row, From, (repeat each Join)> {
-        try page(connection, by: [_PageTerm] { order(From.columns, repeat (each Join).columns) }, after: last, as: (First, repeat each Value).self, limit: limit)
+        try Failure.database { () throws(ISO.`9075`.`3`.Error) in
+            try page(connection, by: [_PageTerm] { order(From.columns, repeat (each Join).columns) }, after: last, as: (First, repeat each Value).self, limit: limit)
+        }
     }
 
     // WHEN TO REMOVE: When the form above accepts a statement of one join that a function returned; Swift 6.4 takes its pack for a tuple.
@@ -36,9 +40,11 @@ extension SQL.Fetching {
         unique order: (From.Definition, Join.Definition) -> (_OrderingTerm<First>, repeat _OrderingTerm<each Value>),
         after last: (First.QueryOutput, repeat (each Value).QueryOutput)?,
         limit: Cardinal
-    ) throws(ISO.`9075`.`3`.Error) -> SQL.Paged<Row.QueryOutput, (First.QueryOutput, repeat (each Value).QueryOutput)>
+    ) throws(Failure) -> SQL.Paged<Row.QueryOutput, (First.QueryOutput, repeat (each Value).QueryOutput)>
     where Base == SQL.Select<Row, From, Join> {
-        try page(connection, by: [_PageTerm] { order(From.columns, Join.columns) }, after: last, as: (First, repeat each Value).self, limit: limit)
+        try Failure.database { () throws(ISO.`9075`.`3`.Error) in
+            try page(connection, by: [_PageTerm] { order(From.columns, Join.columns) }, after: last, as: (First, repeat each Value).self, limit: limit)
+        }
     }
 
     private func page<Row: SQL.Query.Representable, From: SQL.Table, Joins, First: SQL.Query.Bindable, each Value: SQL.Query.Bindable>(

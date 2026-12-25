@@ -30,6 +30,21 @@ private struct Refused: SQL.Failure {
         #expect(throws: ISO.`9075`.`3`.Error.self) { try row.value(at: 2) }
     }
 
+    @Test func `a read and a write throw the failure the caller names`() async throws {
+        let database = SQL.Recording()
+        let changed = try await database.write(lifting: Refused.self) { connection throws(Refused) in
+            try Reminder.delete().execute(connection, as: Refused.self)
+            return try Reminder.delete().changed(connection, as: Refused.self)
+        }
+        #expect(changed == 0)
+        database.fail(.decoding("gone"))
+        await #expect(throws: Refused.self) {
+            try await database.read(lifting: Refused.self) { connection throws(Refused) in
+                try Reminder.all.fetching(as: Refused.self).all(connection).count
+            }
+        }
+    }
+
     @Test func `a database is reachable when it can be read`() async {
         let database = SQL.Recording()
         #expect(await database.reachable)

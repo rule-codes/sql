@@ -29,8 +29,10 @@ extension SQL.Row {
 }
 
 extension SQL.Fetching where Base: SQL.Statement {
-    public func rows(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) -> [SQL.Row] {
-        try connection.fetchAll(base.query) { (row: borrowing _) throws(ISO.`9075`.`3`.Error) in try SQL.Row(row) }
+    public func rows(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(Failure) -> [SQL.Row] {
+        try Failure.database { () throws(ISO.`9075`.`3`.Error) in
+            try connection.fetchAll(base.query) { (row: borrowing _) throws(ISO.`9075`.`3`.Error) in try SQL.Row(row) }
+        }
     }
 }
 
