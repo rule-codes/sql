@@ -1,6 +1,7 @@
 // swift-format-ignore-file: AmbiguousTrailingClosureOverload
 
 public import ISO_9075_2
+public import _Concurrency
 
 extension SQL.Table {
     public static func select<ResultColumn: SQL.Query.Expression>(

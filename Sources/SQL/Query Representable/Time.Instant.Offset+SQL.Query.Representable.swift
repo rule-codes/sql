@@ -14,7 +14,12 @@ extension Time.Instant.Offset: SQL.Query.Bindable {
         do throws(Time.Instant.Error) {
             return .int(try value)
         } catch {
-            return .invalid(ISO.`9075`.`2`.Value.Failure(error))
+            #if hasFeature(Embedded)
+                _ = error
+                return .invalid(ISO.`9075`.`2`.Value.Failure("an instant that has no count since its epoch"))
+            #else
+                return .invalid(ISO.`9075`.`2`.Value.Failure(error))
+            #endif
         }
     }
 }

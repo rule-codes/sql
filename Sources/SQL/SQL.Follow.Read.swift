@@ -1,4 +1,5 @@
 public import ISO_9075_3
+public import _Concurrency
 
 extension SQL.Follow {
     public struct Read<Value: Sendable>: AsyncSequence {

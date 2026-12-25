@@ -1,4 +1,5 @@
 public import ISO_9075_2
+import Standard_Library_Extensions
 
 extension SQL {
     public struct CTE: SQL.Query.Expression, Sendable {
@@ -25,7 +26,7 @@ extension SQL.CTE {
     var isRecursive: Bool {
         let name = tableName.debugDescription
         let select = select.debugDescription
-        return select.contains("FROM \(name)") || select.contains("JOIN \(name)")
+        return select.range(of: "FROM \(name)") != nil || select.range(of: "JOIN \(name)") != nil
     }
 }
 

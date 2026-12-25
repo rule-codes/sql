@@ -100,26 +100,30 @@ extension SQL.Aliased: Equatable where Base: Equatable {}
 
 extension SQL.Aliased: Hashable where Base: Hashable {}
 
-extension SQL.Aliased: Decodable where Base: Decodable {
-    public init(from decoder: any Decoder) throws {
-        do {
-            self.init(base: try decoder.singleValueContainer().decode(Base.self))
-        } catch {
-            self.init(base: try Base(from: decoder))
+#if !hasFeature(Embedded)
+    extension SQL.Aliased: Decodable where Base: Decodable {
+        public init(from decoder: any Decoder) throws {
+            do {
+                self.init(base: try decoder.singleValueContainer().decode(Base.self))
+            } catch {
+                self.init(base: try Base(from: decoder))
+            }
         }
     }
-}
+#endif
 
-extension SQL.Aliased: Encodable where Base: Encodable {
-    public func encode(to encoder: any Encoder) throws {
-        do {
-            var container = encoder.singleValueContainer()
-            try container.encode(self.base)
-        } catch {
-            try self.base.encode(to: encoder)
+#if !hasFeature(Embedded)
+    extension SQL.Aliased: Encodable where Base: Encodable {
+        public func encode(to encoder: any Encoder) throws {
+            do {
+                var container = encoder.singleValueContainer()
+                try container.encode(self.base)
+            } catch {
+                try self.base.encode(to: encoder)
+            }
         }
     }
-}
+#endif
 
 extension ISO.`9075`.`2`.Fragment {
     package func aliasing<T: SQL.Table, Name: SQL.Alias>(

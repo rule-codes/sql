@@ -7,8 +7,10 @@ extension SQL {
     }
 }
 
-extension SQL.Alias {
-    public static var name: String {
-        _typeName(Self.self, qualified: false).lowercased(.word)
+#if !hasFeature(Embedded)
+    extension SQL.Alias {
+        public static var name: String {
+            _typeName(Self.self, qualified: false).lowercased(.word)
+        }
     }
-}
+#endif

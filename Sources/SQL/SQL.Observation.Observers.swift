@@ -1,5 +1,6 @@
 public import Cardinal
 internal import Synchronization
+public import _Concurrency
 
 extension SQL.Observation {
     public final class Observers: Sendable {
