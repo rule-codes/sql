@@ -27,7 +27,7 @@ import Testing
                 == """
                 SELECT "tasks"."id", "tasks"."list"
                 FROM "tasks"
-                ORDER BY "tasks"."list"\(isGrouped ? "" : " DESC")
+                ORDER BY "tasks"."list"\(isGrouped ? " NULLS LAST" : " DESC NULLS FIRST")
                 """
         )
     }

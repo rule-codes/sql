@@ -52,11 +52,11 @@ extension SQL.Window.Specification {
     }
 
     public func order(by expression: some SQL.Query.Expression) -> Self {
-        Self(partitions: partitions, orderings: orderings + [expression.fragment], frame: frame)
+        Self(partitions: partitions, orderings: orderings + expression.orderings, frame: frame)
     }
 
     public func order(
-        @SQL.Query.Builder<()>
+        @SQL.Query.Builder<_OrderClause>
         by expressions: () -> [ISO.`9075`.`2`.Fragment]
     ) -> Self {
         Self(partitions: partitions, orderings: orderings + expressions(), frame: frame)

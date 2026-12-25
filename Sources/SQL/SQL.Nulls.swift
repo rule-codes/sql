@@ -23,6 +23,30 @@ extension SQL {
     }
 }
 
+extension SQL.Nulls {
+    init?<Value>(ordering _: Value.Type, _ direction: Order.Direction) {
+        guard Value.self is any _OptionalProtocol.Type else { return nil }
+        switch direction {
+        case .ascending: self = .last
+        case .descending: self = .first
+        }
+    }
+
+    var fragment: ISO.`9075`.`2`.Fragment {
+        switch self {
+        case .first: "NULLS FIRST"
+        case .last: "NULLS LAST"
+        }
+    }
+}
+
+extension SQL.Query.Expression {
+    var orderings: [ISO.`9075`.`2`.Fragment] {
+        guard let nulls = SQL.Nulls(ordering: QueryValue.self, .ascending) else { return [fragment] }
+        return _allFragments.map { "\($0) \(nulls.fragment)" }
+    }
+}
+
 extension _OrderingTerm {
     public typealias QueryValue = Never
 
@@ -36,12 +60,7 @@ extension _OrderingTerm {
             case .ascending: "ASC"
             case .descending: "DESC"
             }
-        let nulls: ISO.`9075`.`2`.Fragment =
-            switch nulls {
-            case .first: " NULLS FIRST"
-            case .last: " NULLS LAST"
-            case nil: ""
-            }
-        return "\(operand) \(direction)\(nulls)"
+        guard let nulls else { return "\(operand) \(direction)" }
+        return "\(operand) \(direction) \(nulls.fragment)"
     }
 }

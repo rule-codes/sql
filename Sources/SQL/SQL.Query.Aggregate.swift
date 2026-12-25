@@ -87,8 +87,8 @@ extension SQL.Query {
                 ISO.`9075`.`2`.Fragment(quote: name),
                 quantifier: quantifier,
                 Array(repeat each arguments),
-                order: order?.fragment,
-                within: group?.fragment,
+                order: order?.orderings.joined(separator: ", "),
+                within: group?.orderings.joined(separator: ", "),
                 filter: filter?.fragment
             )
         }
@@ -158,7 +158,7 @@ extension SQL.Query.Expression where QueryValue: _OptionalPromotable<String?> {
         SQL.Query.Aggregate<String?>(
             "string_agg",
             [fragment, "\(bind: separator)"],
-            order: order?.fragment,
+            order: order?.orderings.joined(separator: ", "),
             filter: filter?.fragment
         )
     }

@@ -10,6 +10,6 @@ public struct _OrderingTerm<Value>: SQL.Query.Expression, Sendable {
     init(base: some SQL.Query.Expression<Value>, direction: Order.Direction, nulls: SQL.Nulls?) {
         self.operand = base.fragment
         self.direction = direction
-        self.nulls = nulls
+        self.nulls = nulls ?? SQL.Nulls(ordering: Value.self, direction)
     }
 }

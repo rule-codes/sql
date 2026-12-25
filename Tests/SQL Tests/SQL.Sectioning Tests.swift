@@ -18,7 +18,7 @@ import Testing
                 SELECT "chores"."id", "chores"."title", "chores"."list", "chores"."list"
                 FROM "chores"
                 WHERE (("chores"."id") > (1))
-                ORDER BY "chores"."list"
+                ORDER BY "chores"."list" NULLS LAST
                 """
         )
     }
@@ -30,7 +30,7 @@ import Testing
                 == """
                 SELECT "chores"."title", "chores"."list"
                 FROM "chores"
-                ORDER BY "chores"."list" DESC, "chores"."id"
+                ORDER BY "chores"."list" DESC NULLS FIRST, "chores"."id"
                 """
         )
     }
@@ -45,7 +45,7 @@ import Testing
                 SELECT "chores"."title", "chores"."list"
                 FROM "chores"
                 JOIN "chores" AS "other" ON ("chores"."id") = ("other"."id")
-                ORDER BY "chores"."list"
+                ORDER BY "chores"."list" NULLS LAST
                 """
         )
     }

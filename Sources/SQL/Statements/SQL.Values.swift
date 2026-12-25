@@ -92,11 +92,15 @@ extension SQL.Select where Joins == () {
         by ordering: KeyPath<Columns, Member>
     ) -> Self
     where From == SQL.Values<Columns> {
-        _order(_valuesNamedColumns()[dynamicMember: ordering].fragment)
+        var select = self
+        for fragment in _valuesNamedColumns()[dynamicMember: ordering].orderings {
+            select = select._order(fragment)
+        }
+        return select
     }
 
     public func order(
-        @SQL.Query.Builder<()>
+        @SQL.Query.Builder<_OrderClause>
         by ordering: (SQL.Columns.Values<Columns>) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where From == SQL.Values<Columns> {
@@ -108,7 +112,7 @@ extension SQL.Select where Joins == () {
     }
 
     public func order<each C: SQL.Query.Expression>(
-        @SQL.Query.Builder<()>
+        @SQL.Query.Builder<_OrderClause>
         by ordering: (repeat SQL.Columns.Values<each C>) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where From == SQL.Values<(repeat each C)> {

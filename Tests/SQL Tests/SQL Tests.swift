@@ -144,6 +144,12 @@ extension `SQL Tests` {
 
 extension `SQL Tests` {
     @Suite struct `Ordering terms` {
+        @Table("remark")
+        struct Remark {
+            let id: Int
+            var note: String?
+        }
+
         @Test func `a direction and null ordering render after the expression`() throws {
             let sql = try Numbered().render(Reminder.order { $0.title.ordered(.descending, nulls: .last) }.query).sql
             #expect(sql.contains(#"ORDER BY "reminder"."title" DESC NULLS LAST"#))
@@ -153,6 +159,47 @@ extension `SQL Tests` {
             let sql = try Numbered().render(Reminder.order { $0.title.asc() }.query).sql
             #expect(sql.contains(#"ORDER BY "reminder"."title" ASC"#))
             #expect(!sql.contains("NULLS"))
+        }
+
+        @Test func `an optional column renders its nulls last ascending and first descending`() throws {
+            #expect(try order(of: Remark.order { $0.note.asc() }) == #""remark"."note" ASC NULLS LAST"#)
+            #expect(try order(of: Remark.order { $0.note.desc() }) == #""remark"."note" DESC NULLS FIRST"#)
+            #expect(try order(of: Remark.order { $0.note.ordered(.descending) }) == #""remark"."note" DESC NULLS FIRST"#)
+        }
+
+        @Test func `a stated null position wins, such as the engine's own that an SQLite index needs behind a first term`() throws {
+            #expect(try order(of: Remark.order { $0.note.asc(nulls: .first) }) == #""remark"."note" ASC NULLS FIRST"#)
+            #expect(try order(of: Remark.order { $0.note.desc(nulls: .last) }) == #""remark"."note" DESC NULLS LAST"#)
+        }
+
+        @Test func `a bare optional column renders its nulls last and a required one nothing`() throws {
+            #expect(try order(of: Remark.order { ($0.note, $0.id) }) == #""remark"."note" NULLS LAST, "remark"."id""#)
+            #expect(try order(of: Remark.order(by: \.note)) == #""remark"."note" NULLS LAST"#)
+            #expect(try order(of: Remark.order(by: \.id)) == #""remark"."id""#)
+            #expect(try order(of: Remark.where { $0.id > 1 }.order(by: \.note)) == #""remark"."note" NULLS LAST"#)
+        }
+
+        @Test func `a window orders an optional column with its nulls last and partitions by it bare`() throws {
+            let window = SQL.Window.rowNumber().over { $0.partition(by: Remark.columns.note).order(by: Remark.columns.note) }
+            #expect(try Numbered().render(window.fragment).sql.hasSuffix(#"(PARTITION BY "remark"."note" ORDER BY "remark"."note" NULLS LAST)"#))
+            let built = SQL.Window.rowNumber().over { $0.order { (Remark.columns.note, Remark.columns.id) } }
+            #expect(try Numbered().render(built.fragment).sql.hasSuffix(#"(ORDER BY "remark"."note" NULLS LAST, "remark"."id")"#))
+        }
+
+        @Test func `a text aggregate orders an optional column with its nulls last`() throws {
+            let text = Remark.columns.note.concatenated(separator: ",", order: Remark.columns.note)
+            #expect(try Numbered().render(text.fragment).sql.hasSuffix(#" ORDER BY "remark"."note" NULLS LAST)"#))
+        }
+
+        @Test func `the newest rows keep the null position they state`() throws {
+            let sql = try Numbered().render(Remark.newest(per: { $0.id }, by: { $0.note }).query).sql
+            #expect(sql.contains(#"ORDER BY "remark"."note" DESC NULLS LAST)"#))
+        }
+
+        private func order(of statement: some SQL.Statement) throws -> String {
+            let sql = try Numbered().render(statement.query).sql
+            let start = try #require(sql.firstRange(of: "ORDER BY "))
+            return String(sql[start.upperBound...])
         }
     }
 }

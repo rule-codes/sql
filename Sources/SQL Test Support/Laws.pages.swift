@@ -23,6 +23,8 @@ extension Laws {
         try Place.insert { places.reversed() }.execute(connection)
         try Mark.insert { marks.reversed() }.execute(connection)
 
+        try orders(on: connection, collector)
+
         for limit in [1, 2, 3, 5] as [Cardinal] {
             func turn<Row, Start>(
                 _ law: String,

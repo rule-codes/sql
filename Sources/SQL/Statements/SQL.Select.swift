@@ -169,7 +169,7 @@ extension SQL.Table {
     }
 
     public static func order(
-        @SQL.Query.Builder<()>
+        @SQL.Query.Builder<_OrderClause>
         by ordering: (Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> SQL.SelectOf<Self> {
         SQL.Where().order(by: ordering)
@@ -302,7 +302,7 @@ extension SQL.Select where Joins == () {
     }
 
     public func order<each C: SQL.Query.Expression>(
-        @SQL.Query.Builder<()>
+        @SQL.Query.Builder<_OrderClause>
         by ordering: (repeat SQL.Columns.Values<each C>) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where From == SQL.Columns.Values<(repeat each C)> {
@@ -1264,12 +1264,12 @@ extension SQL.Select where From: SQL.Table {
     public func order(by ordering: KeyPath<From.Definition, some SQL.Query.Expression>) -> Self
     where Joins == () {
         var select = self
-        select.order.append(From.columns[keyPath: ordering].fragment)
+        select.order.append(contentsOf: From.columns[keyPath: ordering].orderings)
         return select
     }
 
     public func order<each J: SQL.Table>(
-        @SQL.Query.Builder<()>
+        @SQL.Query.Builder<_OrderClause>
         by ordering: (From.Definition, repeat (each J).Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> Self
     where Joins == (repeat each J) {

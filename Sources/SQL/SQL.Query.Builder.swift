@@ -63,6 +63,18 @@ extension SQL.Query.Builder<()> {
     }
 }
 
+extension SQL.Query.Builder<_OrderClause> {
+    public static func buildExpression<each C: SQL.Query.Expression>(
+        _ expression: (repeat each C)
+    ) -> [ISO.`9075`.`2`.Fragment] {
+        var orderings: [ISO.`9075`.`2`.Fragment] = []
+        for term in repeat each expression {
+            orderings.append(contentsOf: term.orderings)
+        }
+        return orderings
+    }
+}
+
 extension SQL.Query.Builder<_StatementClause> {
     public static func buildExpression(
         _ expression: some SQL.Statement

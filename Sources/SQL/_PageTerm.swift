@@ -14,7 +14,7 @@ extension _PageTerm {
             operand: term.operand,
             selected: selected.operand,
             direction: term.direction,
-            nulls: term.nulls ?? (Value.self is any _OptionalProtocol.Type ? term.direction.nulls : nil)
+            nulls: term.nulls
         )
     }
 
@@ -87,13 +87,6 @@ extension Order.Direction {
         switch self {
         case .ascending: ">"
         case .descending: "<"
-        }
-    }
-
-    fileprivate var nulls: SQL.Nulls {
-        switch self {
-        case .ascending: .last
-        case .descending: .first
         }
     }
 }
