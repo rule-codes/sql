@@ -12,7 +12,7 @@ public enum Laws {}
 extension Laws {
 
     static let schema: [ISO.`9075`.`2`.Fragment] = [
-        #"CREATE TABLE "sql_execution_laws_samples" ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "ratio" DOUBLE PRECISION NOT NULL, "flag" BOOLEAN NOT NULL, "note" TEXT, "bytes" \#(ISO.9075.Keyword.binaryLargeObject) NOT NULL, "at" TIMESTAMP WITH TIME ZONE NOT NULL, "reference" UUID NOT NULL)"#,
+        #"CREATE TABLE "sql_execution_laws_samples" ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "ratio" DOUBLE PRECISION NOT NULL, "flag" BOOLEAN NOT NULL, "note" TEXT, "bytes" \#(ISO.`9075`.`2`.Keyword.binaryLargeObject) NOT NULL, "at" TIMESTAMP WITH TIME ZONE NOT NULL, "reference" UUID NOT NULL)"#,
         #"CREATE TABLE "sql_execution_laws_tags" ("id" INTEGER PRIMARY KEY, "sample" INTEGER NOT NULL, "label" TEXT NOT NULL)"#,
         #"CREATE TABLE "sql_execution_laws_texts" ("id" INTEGER PRIMARY KEY, "body" TEXT NOT NULL)"#,
         #"CREATE TABLE "sql_execution_laws_stamps" ("id" INTEGER PRIMARY KEY, "count" BIGINT NOT NULL, "text" TEXT NOT NULL)"#,
