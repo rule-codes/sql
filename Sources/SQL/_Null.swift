@@ -392,7 +392,7 @@ extension SQL.Query.Expression where QueryValue == String {
         like("\(Self.escaped(prefix))%", escape: "\\")
     }
 
-    private static func escaped(_ literal: some StringProtocol) -> String {
+    static func escaped(_ literal: some StringProtocol) -> String {
         String(literal)
             .replacing("\\", with: "\\\\")
             .replacing("%", with: "\\%")

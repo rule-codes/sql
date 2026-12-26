@@ -64,7 +64,7 @@ extension SQL.Search.Engine {
 
 extension SQL.Search.Engine {
     public func holds(_ column: SQL.Search.Column, literal: String) -> some SQL.Query.Expression<Bool> {
-        SQL.Expression("(LOWER(\(column.reference)) LIKE LOWER(\(bind: Self.pattern(literal))) ESCAPE '\\')", as: Bool.self)
+        SQL.Expression("(LOWER(\(column.reference)) LIKE LOWER(\(bind: "%\(SQL.Expression<String>.escaped(literal))%")) ESCAPE '\\')", as: Bool.self)
     }
 
     public func snippet(_ column: SQL.Search.Column, literal: String, context: Cardinal = 100) -> some SQL.Query.Expression<String> {
@@ -81,14 +81,5 @@ extension SQL.Search.Engine {
             """,
             as: String.self
         )
-    }
-
-    static func pattern(_ literal: String) -> String {
-        let escaped =
-            literal
-            .replacing("\\", with: "\\\\")
-            .replacing("%", with: "\\%")
-            .replacing("_", with: "\\_")
-        return "%\(escaped)%"
     }
 }
