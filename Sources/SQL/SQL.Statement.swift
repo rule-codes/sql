@@ -61,3 +61,10 @@ extension SQL.Statement {
 extension SQL.Statement {
     public func query(maximum _: Cardinal) -> ISO.`9075`.`2`.Fragment { query }
 }
+
+extension Swift.Sequence where Element: SQL.Statement, Element.QueryValue == () {
+    @inlinable
+    public func execute(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(ISO.`9075`.`3`.Error) {
+        for statement in self { try statement.execute(connection) }
+    }
+}

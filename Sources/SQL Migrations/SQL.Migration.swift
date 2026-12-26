@@ -21,9 +21,7 @@ extension SQL {
 extension SQL.Migration where Connection: ~Copyable & ~Escapable {
     public init(name: String, statements: [SQL.Expression<Void>]) {
         self.init(name: name) { (connection: borrowing Connection) throws(ISO.`9075`.`3`.Error) in
-            for statement in statements {
-                _ = try connection.execute(statement.query)
-            }
+            try statements.execute(connection)
         }
     }
 
