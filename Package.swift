@@ -201,6 +201,7 @@ let package = Package(
                 .product(name: "ISO 9075-11", package: "iso-9075-11"),
                 .product(name: "Test Runner Inline Snapshot", package: "test-runner"),
                 .product(name: "Test Runner Apple Testing Bridge", package: "test-runner"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
                 .product(name: "Compiler Test Support", package: "compiler"),
             ],
             resources: [.copy("Fixtures")]
