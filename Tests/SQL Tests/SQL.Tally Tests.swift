@@ -19,4 +19,28 @@ import Testing
         #expect(first.longest == .seconds(3))
         #expect(tally.take(10).isEmpty)
     }
+
+    @Test func `the lines tell the total, the wait for a connection first, and then the costliest statements, and start again from nothing`() throws {
+        let tally = SQL.Tally()
+        tally.add(waiting: .seconds(1))
+        tally.add(SQL.Observation(statement: "select 1\nfrom a", rows: 2, duration: .seconds(3)))
+        tally.add(SQL.Observation(statement: "select 1\nfrom a", rows: 1, duration: .seconds(2), failure: "gone"))
+        for number in 1...20 {
+            tally.add(SQL.Observation(statement: "select \(number) from b", rows: 1, duration: .milliseconds(number)))
+        }
+        let lines = tally.lines()
+        try #require(lines.count == 2 + Int(clamping: SQL.Tally.most))
+        #expect(lines[0].contains("of 21 texts"))
+        #expect(lines[1].hasSuffix(SQL.Tally.waiting))
+        #expect(lines[2].hasSuffix("over 2 times, at most 3.0 seconds, 3 rows, 1 failed: select 1 from a"))
+        #expect(lines[3].hasSuffix("select 20 from b"))
+        #expect(tally.lines().isEmpty)
+    }
+
+    @Test func `a long statement is cut`() throws {
+        let tally = SQL.Tally()
+        tally.add(SQL.Observation(statement: String(repeating: "a", count: 10_000), rows: 0, duration: .seconds(1)))
+        let line = try #require(tally.lines().last)
+        #expect(line.count < SQL.Tally.shown + 200)
+    }
 }
