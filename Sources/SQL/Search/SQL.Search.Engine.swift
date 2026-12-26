@@ -1,5 +1,6 @@
 public import Cardinal
 public import ISO_9075_2
+public import ISO_9075_3
 import Standard_Library_Extensions
 
 extension SQL.Search {
@@ -10,6 +11,7 @@ extension SQL.Search {
         let highlighting: @Sendable (Column, Query.Group, Cardinal) -> ISO.`9075`.`2`.Fragment
         let containing: @Sendable (ISO.`9075`.`2`.Fragment, String) -> ISO.`9075`.`2`.Fragment
         let locating: @Sendable (ISO.`9075`.`2`.Fragment, ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
+        let indexing: Indexing
 
         public init(
             matching: @escaping @Sendable (Column, Query.Group) -> ISO.`9075`.`2`.Fragment,
@@ -17,7 +19,8 @@ extension SQL.Search {
             ranking: @escaping @Sendable (Column, Query.Group) -> ISO.`9075`.`2`.Fragment,
             highlighting: @escaping @Sendable (Column, Query.Group, Cardinal) -> ISO.`9075`.`2`.Fragment,
             containing: @escaping @Sendable (ISO.`9075`.`2`.Fragment, String) -> ISO.`9075`.`2`.Fragment,
-            locating: @escaping @Sendable (ISO.`9075`.`2`.Fragment, ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment
+            locating: @escaping @Sendable (ISO.`9075`.`2`.Fragment, ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment,
+            indexing: Indexing
         ) {
             self.matching = matching
             self.requiring = requiring
@@ -25,6 +28,7 @@ extension SQL.Search {
             self.highlighting = highlighting
             self.containing = containing
             self.locating = locating
+            self.indexing = indexing
         }
     }
 }
@@ -81,5 +85,38 @@ extension SQL.Search.Engine {
             """,
             as: String.self
         )
+    }
+}
+
+extension SQL.Search.Engine {
+    public func schema(of index: SQL.Search.Index) -> [ISO.`9075`.`2`.Fragment] {
+        let collation = indexing.collation
+        var statements: [ISO.`9075`.`2`.Fragment] = [
+            """
+            CREATE TABLE \(quote: index.name) ("key" \(indexing.key), "title" TEXT NOT NULL, \
+            "folded" TEXT \(collation) NOT NULL, "secondary" TEXT NOT NULL, "body" TEXT NOT NULL, \
+            "priority" BIGINT NOT NULL\(indexing.columns(index)))
+            """,
+            """
+            CREATE TABLE \(quote: index.words) ("word" TEXT \(collation) NOT NULL, "key" BIGINT NOT NULL, \
+            "field" INTEGER NOT NULL, PRIMARY KEY ("word", "key", "field"))
+            """,
+            "CREATE INDEX \(quote: "\(index.words)_key") ON \(quote: index.words) (\"key\")",
+            """
+            CREATE TABLE \(quote: index.grams) ("gram" TEXT \(collation) NOT NULL, "term" TEXT \(collation) NOT NULL, \
+            "size" INTEGER NOT NULL, PRIMARY KEY ("gram", "term"))
+            """,
+        ]
+        statements += indexing.stems(index)
+        return statements
+    }
+
+    public func create(
+        _ index: SQL.Search.Index,
+        on connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
+    ) throws(ISO.`9075`.`3`.Error) {
+        for statement in schema(of: index) {
+            _ = try connection.execute(statement)
+        }
     }
 }

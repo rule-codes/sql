@@ -22,7 +22,14 @@ private func render(_ expression: some SQL.Query.Expression) throws -> ISO.`9075
         ranking: { column, _ in "rank(\(column.reference))" },
         highlighting: { column, _, words in "highlight(\(column.reference), \(raw: words))" },
         containing: { text, needle in "contains(\(text), \(bind: needle))" },
-        locating: { needle, text in "locate(\(needle), \(text))" }
+        locating: { needle, text in "locate(\(needle), \(text))" },
+        indexing: SQL.Search.Engine.Indexing(
+            key: "BIGINT PRIMARY KEY",
+            collation: "",
+            columns: { _ in "" },
+            stems: { _ in [] },
+            stemmed: { index, _, word in "SELECT \"key\" FROM \(quote: index.stems) WHERE \"word\" = \(bind: word)" }
+        )
     )
 
     @Test func `each question is put in the words of the engine`() throws {
