@@ -56,4 +56,30 @@ private struct Broken: Swift.Error, CustomStringConvertible {
         }
         #expect(observers.isEmpty)
     }
+
+    @Test func `a wait is told to the observers of waits and not to those of statements`() async {
+        let observers = SQL.Observation.Observers()
+        let log = Log()
+        // SAFETY: an observer is synchronous, so no actor can own what it writes.
+        let waits = Mutex<[SQL.Observation.Wait]>([])
+        let statements = observers.observe { log.add($0) }
+        let subscription = observers.waits.observe { wait in waits.withLock { $0.append(wait) } }
+        #expect(await observers.waits.measure { 7 } == 7)
+        subscription.cancel()
+        #expect(await observers.waits.measure { 8 } == 8)
+        #expect(waits.withLock { $0.count } == 1)
+        #expect(log.seen.isEmpty)
+        statements.cancel()
+    }
+
+    @Test func `a statement over its bound, or failed, is logged with the name of its database`() {
+        let bound = SQL.Observation.Bound(rows: 1, duration: .seconds(1))
+        let within = SQL.Observation(statement: "select 1", rows: 1, duration: .seconds(1))
+        let over = SQL.Observation(statement: "select 2", rows: 2, duration: .zero)
+        #expect(!bound.exceeded(by: within))
+        #expect(bound.exceeded(by: over))
+        #expect(bound.line(over, database: "a database").hasPrefix("a database: a statement over its bound of 1 rows"))
+        let failed = SQL.Observation(statement: "select 3", rows: 0, duration: .zero, failure: "gone")
+        #expect(bound.line(failed, database: "a database").hasPrefix("a database: a statement failed with 0 rows"))
+    }
 }

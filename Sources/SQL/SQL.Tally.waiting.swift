@@ -7,18 +7,16 @@ extension SQL.Tally {
 
     public static let shown = 400
 
-    public func add(waiting duration: Duration) {
-        add(SQL.Observation(statement: Self.waiting, rows: 0, duration: duration))
-    }
-
     public func lines(most: Cardinal = SQL.Tally.most, shown: Int = SQL.Tally.shown) -> [String] {
-        let sums = take(1_000)
-        guard !sums.isEmpty else { return [] }
-        let waits = sums.filter { $0.statement == Self.waiting }
-        let statements = sums.filter { $0.statement != Self.waiting }
+        let (statements, waits) = drain()
+        guard !statements.isEmpty || waits.count > 0 else { return [] }
         let whole = statements.reduce(Duration.zero) { $0 + $1.total }
-        return ["statements: \(whole) in all, of \(statements.count) texts"]
-            + (waits + statements.prefix(Int(clamping: most))).map { sum in
+        var lines = ["statements: \(whole) in all, of \(statements.count) texts"]
+        if waits.count > 0 {
+            lines.append("statements: \(waits.total) over \(waits.count) times, at most \(waits.longest): \(Self.waiting)")
+        }
+        return lines
+            + statements.prefix(Int(clamping: most)).map { sum in
                 "statements: \(sum.total) over \(sum.count) times, at most \(sum.longest), \(sum.rows) rows, \(sum.failures) failed: "
                     + sum.statement.prefix(shown).split(whereSeparator: \.isNewline).joined(separator: " ")
             }

@@ -5,8 +5,8 @@ public import _Concurrency
 extension SQL.Observation {
     public final class Observers: Sendable {
         // SAFETY: guards the table of observers while one is added, removed or copied out; no await inside.
-        private let state = Mutex<State>(State())
-        private let stopwatch: @Sendable () -> @Sendable () -> Duration
+        let state = Mutex<State>(State())
+        let stopwatch: @Sendable () -> @Sendable () -> Duration
 
         public init<Timer: Clock<Duration>>(clock: Timer = ContinuousClock()) {
             self.stopwatch = {
@@ -19,6 +19,8 @@ extension SQL.Observation {
 
 extension SQL.Observation.Observers {
     public var isEmpty: Bool { state.withLock { $0.observers.isEmpty } }
+
+    public var waits: Waits { Waits(observers: self) }
 
     public func observe(_ observer: @escaping @Sendable (SQL.Observation) -> Void) -> SQL.Observation.Subscription {
         let key = state.withLock { state in

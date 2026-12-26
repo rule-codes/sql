@@ -5,7 +5,7 @@ extension SQL {
     public final class Tally: Sendable {
         // swift-linter:disable:next lock without reason
         // REASON: added to from the workers' threads, which are synchronous, and taken in one short step; no await inside.
-        private let sums = Mutex<[String: Sum]>([:])
+        private let sums = Mutex(Sums())
 
         public init() {}
     }
@@ -13,14 +13,22 @@ extension SQL {
 
 extension SQL.Tally {
     public func add(_ observation: SQL.Observation) {
-        sums.withLock { $0[observation.statement, default: Sum(statement: observation.statement)].add(observation) }
+        sums.withLock { $0.statements[observation.statement, default: Sum(statement: observation.statement)].add(observation) }
+    }
+
+    public func add(waiting duration: Duration) {
+        sums.withLock { $0.waits.add(duration) }
     }
 
     public func take(_ most: Cardinal) -> [Sum] {
+        Array(drain().statements.prefix(Int(clamping: most)))
+    }
+
+    func drain() -> (statements: [Sum], waits: Waits) {
         let taken = sums.withLock { sums in
-            defer { sums = [:] }
-            return Array(sums.values)
+            defer { sums = Sums() }
+            return sums
         }
-        return Array(taken.sorted { ($0.total, $1.statement) > ($1.total, $0.statement) }.prefix(Int(clamping: most)))
+        return (taken.statements.values.sorted { ($0.total, $1.statement) > ($1.total, $0.statement) }, taken.waits)
     }
 }
