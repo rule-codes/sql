@@ -1,5 +1,6 @@
 // swift-format-ignore-file: AmbiguousTrailingClosureOverload
 
+internal import Cardinal
 public import ISO_9075_2
 
 extension SQL {
@@ -42,7 +43,7 @@ extension SQL.Select where Joins == () {
     where From == SQL.Values<Columns> {
         let elements = values._valuesElements
         let names = elements.flatMap(\.columns).enumerated().map { position, column in
-            let decoded = column.decoding("\(quote: "column\(position + 1)")")
+            let decoded = column.decoding("\(quote: "column\(position &+ 1)")")
             return column.name.map { "\(decoded) AS \(quote: $0)" } ?? decoded
         }
         self.init(
@@ -124,11 +125,12 @@ extension SQL.Select where Joins == () {
     private func _valuesColumnNames<each C: SQL.Query.Expression>()
         -> (repeat SQL.Columns.Values<each C>)
     where From == SQL.Values<(repeat each C)> {
-        let names = _valuesElements.flatMap { $0.columns.map(\.name) }
-        return _valuesColumns { range in
-            range.map { position in
-                let name = names.indices.contains(position) ? names[position] : nil
-                return "\(quote: name ?? "column\(position + 1)")"
+        var names = _valuesElements.flatMap { $0.columns.map(\.name) }.makeIterator()
+        var number = Cardinal.zero
+        return _valuesColumns { width in
+            (0..<UInt(width)).map { _ in
+                number = number.add.saturating(.one)
+                return "\(quote: names.next().flatMap(\.self) ?? "column\(number)")"
             }
         }
     }
@@ -137,7 +139,7 @@ extension SQL.Select where Joins == () {
     where From == SQL.Values<Columns> {
         let names = _valuesElements.flatMap { $0.columns.map(\.name) }
         return SQL.Columns.Values(
-            columns: names.indices.map { "\(quote: names[$0] ?? "column\($0 + 1)")" },
+            columns: names.enumerated().map { position, name in "\(quote: name ?? "column\(position &+ 1)")" },
             elements: _valuesElements
         )
     }

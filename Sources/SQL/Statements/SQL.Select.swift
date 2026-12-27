@@ -1,5 +1,6 @@
 // swift-format-ignore-file: AmbiguousTrailingClosureOverload
 
+internal import Cardinal
 public import ISO_9075_2
 public import _Concurrency
 
@@ -257,13 +258,7 @@ extension SQL.Select where Joins == () {
         From == SQL.Columns.Values<(repeat (each Value).QueryValue)>
     {
         self.init(clauses: _SelectClauses())
-        columns = $_isSelecting.withValue(true) {
-            var columns: [ISO.`9075`.`2`.Fragment] = []
-            for value in repeat each values {
-                columns.append(value.fragment)
-            }
-            return columns
-        }
+        columns = _selecting { .fragments(repeat each values) }
         clauses.valuesElements = SQL.Layout.elements(
             for: repeat ((each Value).QueryValue).self
         )
@@ -292,11 +287,12 @@ extension SQL.Select where Joins == () {
     ) -> Self
     where From == SQL.Columns.Values<(repeat each C)> {
         var select = self
-        let columns: (repeat SQL.Columns.Values<each C>) = _valuesColumns { range in
-            guard range.upperBound <= clauses.columns.count else {
-                preconditionFailure("Could not determine the columns for value at position \(range.lowerBound)")
+        var selected = clauses.columns.makeIterator()
+        let columns: (repeat SQL.Columns.Values<each C>) = _valuesColumns { width in
+            guard let column = selected.next(), width == .one else {
+                return [.failing("a condition cannot name one column of a selected value that has several")]
             }
-            return Array(clauses.columns[range])
+            return [column]
         }
         select.where.append(contentsOf: predicate(repeat each columns))
         return select
@@ -308,8 +304,12 @@ extension SQL.Select where Joins == () {
     ) -> Self
     where From == SQL.Columns.Values<(repeat each C)> {
         var select = self
-        let columns: (repeat SQL.Columns.Values<each C>) = _valuesColumns { range in
-            range.map { "\(raw: $0 + 1)" }
+        var number = Cardinal.zero
+        let columns: (repeat SQL.Columns.Values<each C>) = _valuesColumns { width in
+            (0..<UInt(width)).map { _ in
+                number = number.add.saturating(.one)
+                return "\(raw: number)"
+            }
         }
         select.order.append(contentsOf: ordering(repeat each columns))
         return select
@@ -329,13 +329,10 @@ extension SQL.Select where Joins == () {
 }
 
 package func _valuesColumns<each C: SQL.Query.Expression>(
-    at columns: (Range<Int>) -> [ISO.`9075`.`2`.Fragment]
+    of columns: (Cardinal) -> [ISO.`9075`.`2`.Fragment]
 ) -> (repeat SQL.Columns.Values<each C>) {
-    var index = 0
     func column<Value: SQL.Query.Expression>(_: Value.Type) -> SQL.Columns.Values<Value> {
-        let width = Int(bitPattern: Value._columnWidth)
-        defer { index += width }
-        return SQL.Columns.Values(columns: columns(index..<index + width))
+        SQL.Columns.Values(columns: columns(Value._columnWidth))
     }
     return (repeat column((each C).self))
 }
@@ -493,7 +490,7 @@ extension SQL.Select where From: SQL.Table {
             isEmpty: isEmpty,
             distinct: isDistinct,
             columns: columns
-                + $_isSelecting.withValue(true) {
+                + _selecting {
                     .fragments(repeat each selection((From.columns, repeat (each J).columns)))
                 },
             from: from,
@@ -1338,10 +1335,7 @@ extension SQL.Select where From: SQL.Table {
     {
         var iterator = columns.makeIterator()
         func next<Element>() -> SQL.Expression<Element> {
-            guard let column = iterator.next() else {
-                preconditionFailure("a selection has one column for each of its values")
-            }
-            return SQL.Expression(column)
+            SQL.Expression(iterator.next() ?? .failing("a selection has no column for one of its values"))
         }
         return SQL.Select<(repeat (each C2).QueryValue), From, Joins>(
             isEmpty: isEmpty,
@@ -1432,7 +1426,7 @@ extension SQL.Select: SQL.Query.Partial {
     var selectedColumns: [ISO.`9075`.`2`.Fragment] {
         guard columns.isEmpty else { return columns }
         var selected = joins.map(\.tableColumns)
-        if let columns = $_isSelecting.withValue(true, operation: { From._fromTable?.columns() }) { selected.insert(columns, at: 0) }
+        if let columns = _selecting({ From._fromTable?.columns() }) { selected.insert(columns, at: 0) }
         return selected
     }
 

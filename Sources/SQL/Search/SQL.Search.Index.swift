@@ -3,7 +3,6 @@ extension SQL.Search {
         public let name: String
 
         public init(_ name: String) {
-            precondition(!name.isEmpty, "a search index needs a name")
             self.name = name
         }
     }

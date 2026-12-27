@@ -16,7 +16,7 @@ public struct _JoinClause: SQL.Query.Expression, Sendable {
         self.constraint = constraint.fragment
         self.operator = `operator`?.fragment
         tableAlias = table.primary.correlation
-        tableColumns = $_isSelecting.withValue(true) { table.columns.fragment }
+        tableColumns = _selecting { table.columns.fragment }
         self.tableReference = tableReference ?? table.primary.fragment
     }
 

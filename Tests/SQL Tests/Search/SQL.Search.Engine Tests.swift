@@ -15,7 +15,7 @@ private func render(_ expression: some SQL.Query.Expression) throws -> ISO.`9075
 
 @Suite struct `SQL.Search.Engine Tests` {
     let column = SQL.Search.Column(\Page.Definition.text)
-    let group = SQL.Search.Query.Group(words: ["a", "b"])
+    let group = SQL.Search.Query.Group("a", ["b"])
     let engine = SQL.Search.Engine(
         matching: { column, group in "match(\(column.reference), \(bind: group.words.joined(separator: "|")))" },
         requiring: { column, group in "require(\(column.reference), \(bind: group.words.joined(separator: "&")))" },

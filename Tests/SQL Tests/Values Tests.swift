@@ -1,3 +1,4 @@
+import ISO_9075_2
 import SQL
 import SQL_Macros
 import SQL_Test
@@ -263,6 +264,36 @@ extension `Values Tests` {
             #expect(try Numbered().render(values.order(by: \.1.player).query).sql == rows + "ORDER BY \"player\"")
         }
 
+        @Test func `a key path that is no column makes a statement that fails`() {
+            let values = SQL.Select(SQL.Values { (1, "Hello", true) }).order(by: \.1.count)
+            #expect(throws: ISO.`9075`.`2`.Value.Failure("no column belongs to the key path of a value")) {
+                try Numbered().render(values.query)
+            }
+            let inside = SQL.Select(SQL.Values { (1, Stamp(seconds: 1, rest: 2)) }).order(by: \.1.rest)
+            #expect(throws: ISO.`9075`.`2`.Value.Failure.self) { try Numbered().render(inside.query) }
+        }
+
+        @Test func `a key path finds a value that stands behind smaller ones`() throws {
+            let values = SQL.Select(SQL.Values { (true, 2, false, 4, "e") })
+            #expect(try Numbered().render(values.order(by: \.1).query).sql.hasSuffix("ORDER BY \"column2\""))
+            #expect(try Numbered().render(values.order(by: \.3).query).sql.hasSuffix("ORDER BY \"column4\""))
+            #expect(try Numbered().render(values.order(by: \.4).query).sql.hasSuffix("ORDER BY \"column5\""))
+        }
+
+        @Test func `a condition names a selected value that stands after one of several columns`() throws {
+            let select = SQL.Select(HighScore.Columns(score: 100, player: "Blob"), 7, 8)
+            let found = select.where { _, seven, _ in seven.eq(9) }
+            let rendering = try Numbered().render(found.query)
+            #expect(rendering.sql == "SELECT $1 AS \"score\", $2 AS \"player\", $3, $4\nWHERE (($5) = ($6))")
+            #expect(rendering.values == [.int(100), .text("Blob"), .int(7), .int(8), .int(7), .int(9)])
+        }
+
+        @Test func `a condition on one column of a selected value that has several makes a statement that fails`() {
+            let select = SQL.Select(7, HighScore.Columns(score: 100, player: "Blob"))
+            let found = select.where { _, highScore in highScore.score.eq(100) }
+            #expect(throws: ISO.`9075`.`2`.Value.Failure.self) { try Numbered().render(found.query) }
+        }
+
         @Test func `select mixed rows positional`() async {
             await snapshot(as: .sql) {
                 SQL.Select(
@@ -389,6 +420,23 @@ extension `Values Tests` {
             }
         }
     }
+}
+
+private struct Stamp: SQL.Query.Representable, SQL.Query.Bindable, SQL.Query.Decodable {
+    typealias QueryValue = Self
+    let seconds: Int
+    let rest: Int
+
+    init(seconds: Int, rest: Int) {
+        self.seconds = seconds
+        self.rest = rest
+    }
+
+    init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
+        self.init(seconds: try Int(decoder: &decoder), rest: 0)
+    }
+
+    var parameter: ISO.`9075`.`2`.Value { seconds.parameter }
 }
 
 @Table

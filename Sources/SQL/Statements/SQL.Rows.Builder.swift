@@ -74,12 +74,8 @@ extension SQL.Rows {
             Value == (repeat (each V).QueryValue),
             repeat (each V).QueryValue: SQL.Query.Representable
         {
-            var valueFragment: [ISO.`9075`.`2`.Fragment] = []
-            for column in repeat each expression {
-                valueFragment.append(column.fragment)
-            }
-            return SQL.Rows(
-                rows: [valueFragment],
+            SQL.Rows(
+                rows: [.fragments(repeat each expression)],
                 elements: SQL.Layout.elements(for: repeat ((each V).QueryValue).self)
             )
         }
@@ -120,7 +116,7 @@ extension SQL.Rows {
 
         public static func buildArray(_ components: [SQL.Rows<Value>]) -> SQL.Rows<Value> {
             var rows = SQL.Rows<Value>(rows: [])
-            rows.rows.reserveCapacity(components.reduce(0) { $0 + $1.rows.count })
+            rows.rows.reserveCapacity(components.reduce(0) { $0 &+ $1.rows.count })
             for component in components {
                 rows.append(component)
             }

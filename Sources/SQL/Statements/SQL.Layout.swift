@@ -1,3 +1,4 @@
+import Cardinal
 import ISO_9075_2
 public import Ordinal
 
@@ -22,9 +23,9 @@ extension SQL.Layout {
         for type in repeat each types {
             func append<T: SQL.Query.Representable>(_: T.Type) {
                 let alignment = MemoryLayout<T>.alignment
-                offset = (offset + alignment - 1) / alignment * alignment
+                offset = (offset &+ alignment &- 1) & (0 &- alignment)
                 elements.append(SQL.Layout(offset: offset, columns: T._valuesColumns, fieldOffsets: T._valuesFieldOffsets))
-                offset += MemoryLayout<T>.size
+                offset &+= MemoryLayout<T>.size
             }
             append(type)
         }
@@ -45,20 +46,20 @@ extension SQL.Query.Representable {
 extension [SQL.Layout] {
     func columnIndex<Value>(of keyPath: PartialKeyPath<Value>) -> Ordinal? {
         guard let target = MemoryLayout<Value>.offset(of: keyPath) else { return nil }
-        var position = 0
+        var position = Cardinal.zero
         for element in self {
             if element.columns.count == 1 {
-                if element.offset == target { return Ordinal(UInt(bitPattern: position)) }
+                if element.offset == target { return Ordinal(position) }
             } else if target >= element.offset,
-                let field = element.fieldOffsets.firstIndex(of: target - element.offset),
+                let field = element.fieldOffsets.firstIndex(of: target &- element.offset),
                 field < element.columns.count
             {
                 #if hasFeature(Embedded)
-                    guard element.fieldOffsets.lastIndex(of: target - element.offset) == field else { return nil }
+                    guard element.fieldOffsets.lastIndex(of: target &- element.offset) == field else { return nil }
                 #endif
-                return Ordinal(UInt(bitPattern: position + field))
+                return Ordinal(position.add.saturating(Cardinal(UInt(bitPattern: field))))
             }
-            position += element.columns.count
+            position = position.add.saturating(Cardinal(UInt(bitPattern: element.columns.count)))
         }
         return nil
     }

@@ -142,3 +142,47 @@ extension `SQL.Where Tests` {
         #expect(Kept.fields.note.rows(holding: String?.none, in: Kept.columns.note).query == Kept.all.query)
     }
 }
+
+@Table("leaves")
+private struct Leaf {
+    let id: Int
+    var hidden = false
+}
+
+extension Leaf {
+    fileprivate static let all = Self.where { !$0.hidden }
+}
+
+extension `SQL.Where Tests` {
+    @Test func `a filter by a key path is added to those a statement has`() throws {
+        #expect(try sql(Reminder.where { $0.id > 1 }.where(\.isCompleted)).hasSuffix("WHERE ((\"reminder\".\"id\") > ($1)) AND (\"reminder\".\"isCompleted\")"))
+    }
+
+    @Test func `a filter without a condition leaves the other as it is`() {
+        let one = Reminder.where { $0.id.eq(1) }
+        let every = SQL.Where<Reminder>()
+        #expect((every && one).query == one.query)
+        #expect((one && every).query == one.query)
+        #expect((every || one).query == one.query)
+        #expect((one || every).query == one.query)
+    }
+
+    @Test func `no rows and a filter are no rows, no rows or a filter are those of the filter`() {
+        let one = Reminder.where { $0.id.eq(1) }
+        let none = Reminder.none.where { $0.id.eq(2) }
+        #expect((none && one).delete().query.isEmpty)
+        #expect((one && none).delete().query.isEmpty)
+        #expect((none || one).query == one.query)
+        #expect((one || none).query == one.query)
+    }
+
+    @Test func `a write keeps to the rows of its table's own filter, unless it is unscoped`() throws {
+        let one = SQL.Where<Leaf>().where { $0.id.eq(1) }
+        let every = Leaf.unscoped.where { $0.id.eq(1) }
+        let scoped = "WHERE (NOT (\"leaves\".\"hidden\")) AND ((\"leaves\".\"id\") = ($1))"
+        #expect(try sql(one.delete()) == "DELETE FROM \"leaves\"\n\(scoped)")
+        #expect(try sql(every.delete()) == "DELETE FROM \"leaves\"\nWHERE ((\"leaves\".\"id\") = ($1))")
+        #expect(try sql(one.update { $0.hidden = true }).hasSuffix("WHERE (NOT (\"leaves\".\"hidden\")) AND ((\"leaves\".\"id\") = ($2))"))
+        #expect(try sql(every.update { $0.hidden = true }).hasSuffix("= $1\nWHERE ((\"leaves\".\"id\") = ($2))"))
+    }
+}

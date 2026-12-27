@@ -22,7 +22,7 @@ extension SQL.Held: SQL.Statement {
 extension _SelectClauses {
     fileprivate var hold: ISO.`9075`.`2`.Fragment {
         guard !distinct, group.isEmpty, having.isEmpty, window.isEmpty else {
-            return "\(ISO.`9075`.`2`.Value.invalid(ISO.`9075`.`2`.Value.Failure("a select that merges rows holds none of them")))"
+            return .failing("a select that merges rows holds none of them")
         }
         return "\(ISO.`9075`.`2`.Keyword.hold)"
     }

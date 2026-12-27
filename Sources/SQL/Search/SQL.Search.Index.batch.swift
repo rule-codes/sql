@@ -2,7 +2,7 @@ public import ISO_9075_2
 public import ISO_9075_3
 
 extension SQL.Search.Index {
-    static let batch = 500
+    static var batch: Int { 500 }
 
     public func store(
         _ documents: [SQL.Search.Document],
@@ -67,14 +67,13 @@ extension SQL.Search.Index {
         from tables: [String],
         on connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.`3`.Error) {
-        var start = 0
-        while start < keys.count {
-            let end = Swift.min(start + Self.batch, keys.count)
-            let listed = SQL.Search.listed(keys[start..<end].map { "\(raw: $0)" })
+        var rest = keys[...]
+        while !rest.isEmpty {
+            let listed = SQL.Search.listed(rest.prefix(Self.batch).map { "\(raw: $0)" })
             for table in tables {
                 _ = try connection.execute("DELETE FROM \(quote: table) WHERE \"key\" IN (\(listed))")
             }
-            start = end
+            rest = rest.dropFirst(Self.batch)
         }
     }
 
@@ -84,11 +83,10 @@ extension SQL.Search.Index {
         _ tail: ISO.`9075`.`2`.Fragment = "",
         on connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.`3`.Error) {
-        var start = 0
-        while start < rows.count {
-            let end = Swift.min(start + Self.batch, rows.count)
-            _ = try connection.execute("\(head)\(SQL.Search.listed(Array(rows[start..<end])))\(tail)")
-            start = end
+        var rest = rows[...]
+        while !rest.isEmpty {
+            _ = try connection.execute("\(head)\(SQL.Search.listed(Array(rest.prefix(Self.batch))))\(tail)")
+            rest = rest.dropFirst(Self.batch)
         }
     }
 }

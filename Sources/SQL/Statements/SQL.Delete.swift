@@ -85,12 +85,7 @@ extension SQL.Delete {
     public func returning<each QueryValue: SQL.Query.Representable>(
         _ selection: (From.Definition) -> (repeat SQL.Columns.Stored<From, each QueryValue>)
     ) -> SQL.Delete<From, (repeat each QueryValue)> {
-        let columns = selection(From.columns)
-        var fragments: [ISO.`9075`.`2`.Fragment] = []
-        for column in repeat each columns {
-            fragments.append(column.returning)
-        }
-        return returning(fragments: fragments)
+        returning(fragments: .returning(repeat each selection(From.columns)))
     }
 
     @_disfavoredOverload
@@ -98,16 +93,7 @@ extension SQL.Delete {
         _ selection: (From.Definition) -> (repeat each Value)
     ) -> SQL.Delete<From, (repeat (each Value).QueryValue)>
     where repeat (each Value).QueryValue: SQL.Query.Representable {
-        returning(
-            fragments: $_isSelecting.withValue(true) {
-                let values = selection(From.columns)
-                var fragments: [ISO.`9075`.`2`.Fragment] = []
-                for value in repeat each values {
-                    fragments.append(value.fragment)
-                }
-                return fragments
-            }
-        )
+        returning(fragments: _selecting { .fragments(repeat each selection(From.columns)) })
     }
 
     public func returning(_ selection: (From.Definition) -> From.Definition) -> SQL.Delete<From, From> {

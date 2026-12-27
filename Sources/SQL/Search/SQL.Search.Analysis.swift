@@ -28,10 +28,11 @@ extension SQL.Search.Analysis {
     }
 
     static func grams(_ term: some StringProtocol) -> Set<String> {
-        let padded = Array("  \(term) ")
         var grams: Set<String> = []
-        for start in padded.indices.dropLast(2) {
-            grams.insert(String(padded[start..<start + 3]))
+        var before: (Character, Character) = (" ", " ")
+        for character in "\(term) " {
+            grams.insert("\(before.0)\(before.1)\(character)")
+            before = (before.1, character)
         }
         return grams
     }

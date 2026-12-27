@@ -11,7 +11,7 @@ extension SQL.Search {
                 if toggles {
                     if !current.isEmpty { runs.append(merging: Run(text: current, highlighted: highlighted)) }
                     current = ""
-                    highlighted.toggle()
+                    highlighted = character == Self.open
                 } else if character != Self.open && character != Self.close {
                     current.append(character)
                 }
@@ -51,13 +51,14 @@ extension SQL.Search.Snippet {
                 var highlighted = false
                 var length = rest.count
                 for snippet in snippets where snippet.bytes.elementsEqual(first.bytes) {
-                    guard let found = snippet.run(at: offset) else { continue }
-                    highlighted = highlighted || found.highlighted
-                    length = min(length, found.rest)
+                    if let found = snippet.run(at: offset) {
+                        highlighted = highlighted || found.highlighted
+                        length = Swift.min(length, found.rest)
+                    }
                 }
                 runs.append(merging: Run(text: String(Substring(rest.prefix(length))), highlighted: highlighted))
                 rest = rest.dropFirst(length)
-                offset += length
+                offset &+= length
             }
         }
         self.init(runs: runs)
@@ -66,19 +67,22 @@ extension SQL.Search.Snippet {
     private var bytes: some Swift.Sequence<UInt8> { runs.lazy.flatMap { $0.text.utf8 } }
 
     private func run(at offset: Int) -> (highlighted: Bool, rest: Int)? {
-        var end = 0
-        for run in runs {
-            end += run.text.utf8.count
-            if offset < end { return (run.highlighted, end - offset) }
+        var rest = offset
+        let found = runs.first { run in
+            let length = run.text.utf8.count
+            guard rest >= length else { return true }
+            rest &-= length
+            return false
         }
-        return nil
+        return found.map { ($0.highlighted, $0.text.utf8.count &- rest) }
     }
 }
 
 extension [SQL.Search.Snippet.Run] {
     fileprivate mutating func append(merging run: SQL.Search.Snippet.Run) {
         guard let last, last.highlighted == run.highlighted else { return append(run) }
-        self[endIndex - 1] = SQL.Search.Snippet.Run(text: last.text + run.text, highlighted: run.highlighted)
+        _ = popLast()
+        append(SQL.Search.Snippet.Run(text: last.text + run.text, highlighted: run.highlighted))
     }
 }
 

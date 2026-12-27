@@ -17,9 +17,10 @@ extension SQL.Query.Select {
 
     public func star<each J: SQL.Table>() -> SQL.Select<(From, repeat each J), From, Joins>
     where Joins == (repeat each J) {
-        var result = SQL.Select<(From, repeat each J), From, Joins>()
-        result.clauses = select().clauses
-        return result
+        let select = select()
+        var clauses = select.clauses
+        clauses.columns = select.selectedColumns
+        return SQL.Select(clauses: clauses)
     }
 }
 

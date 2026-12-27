@@ -250,6 +250,8 @@ extension SQL.Where: SQL.Query.Select {
     }
 
     public func and(_ other: Self) -> Self {
+        guard scope != .empty else { return self }
+        guard other.scope != .empty else { return other }
         guard !predicates.isEmpty else { return other }
         guard !other.predicates.isEmpty else { return self }
         var `where` = self
@@ -264,6 +266,8 @@ extension SQL.Where: SQL.Query.Select {
     }
 
     public func or(_ other: Self) -> Self {
+        guard scope != .empty else { return other }
+        guard other.scope != .empty else { return self }
         guard !predicates.isEmpty else { return other }
         guard !other.predicates.isEmpty else { return self }
         var `where` = self

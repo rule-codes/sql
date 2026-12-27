@@ -171,12 +171,8 @@ extension SQL.Table {
         @SQL.Query.Builder<Bool>
         where updateFilter: (Definition, SQL.Aliased<Self, _ExcludedName>.Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> SQL.InsertOf<Self> {
-        var columnNames: [String] = []
-        for column in repeat each columns(Self.columns) {
-            columnNames.append(contentsOf: column._names)
-        }
-        return _insert(
-            columnNames: columnNames,
+        _insert(
+            columnNames: .names(of: repeat each columns(Self.columns)),
             values: .values(values().rows),
             existing: conflictTargets,
             where: targetFilter,
@@ -355,12 +351,8 @@ extension SQL.Table {
         @SQL.Query.Builder<Bool>
         where updateFilter: (Definition, SQL.Aliased<Self, _ExcludedName>.Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> SQL.InsertOf<Self> {
-        var columnNames: [String] = []
-        for column in repeat each columns(Self.columns) {
-            columnNames.append(contentsOf: column._names)
-        }
-        return _insert(
-            columnNames: columnNames,
+        _insert(
+            columnNames: .names(of: repeat each columns(Self.columns)),
             values: .select(selection()),
             existing: conflictTargets,
             where: targetFilter,
@@ -390,16 +382,10 @@ extension SQL.Table {
         @SQL.Query.Builder<Bool>
         where updateFilter: (Definition, SQL.Aliased<Self, _ExcludedName>.Definition) -> [ISO.`9075`.`2`.Fragment]
     ) -> SQL.InsertOf<Self> {
-        var conflictTargetColumnNames: [String] = []
-        if let conflictTargets = conflictTargets(Self.columns) {
-            for column in repeat each conflictTargets {
-                conflictTargetColumnNames.append(contentsOf: column._names)
-            }
-        }
-        return SQL.Insert(
+        SQL.Insert(
             conflictResolution: nil,
             columnNames: columnNames,
-            conflictTargetColumnNames: conflictTargetColumnNames,
+            conflictTargetColumnNames: conflictTargets(Self.columns).map { .names(of: repeat each $0) } ?? [],
             conflictTargetFilter: targetFilter(Self.columns),
             values: values,
             updates: updates.map { updates in SQL.Updates { updates(&$0, SQL.Aliased<Self, _ExcludedName>.columns) }
@@ -528,10 +514,11 @@ extension SQL.Insert: SQL.Statement {
         }
         query.append(clause: "\nRETURNING ", listing: returning)
         if hasInvalidWhere {
-            let failure = ISO.`9075`.`2`.Value.Failure(
-                "Insert statement has an update 'where' without 'DO UPDATE' assignments: \(updateFilter.joined(separator: " AND ").debugDescription)"
+            query.append(
+                .failing(
+                    "Insert statement has an update 'where' without 'DO UPDATE' assignments: \(updateFilter.joined(separator: " AND ").debugDescription)"
+                )
             )
-            query.append(ISO.`9075`.`2`.Fragment(segments: [.value(.invalid(failure))]))
         }
         return query
     }
@@ -587,12 +574,7 @@ extension SQL.Insert {
     public func returning<each QueryValue: SQL.Query.Representable>(
         _ selection: (Into.Definition) -> (repeat SQL.Columns.Stored<Into, each QueryValue>)
     ) -> SQL.Insert<Into, (repeat each QueryValue)> {
-        let columns = selection(Into.columns)
-        var fragments: [ISO.`9075`.`2`.Fragment] = []
-        for column in repeat each columns {
-            fragments.append(column.returning)
-        }
-        return returning(fragments: fragments)
+        returning(fragments: .returning(repeat each selection(Into.columns)))
     }
 
     @_disfavoredOverload
@@ -600,16 +582,7 @@ extension SQL.Insert {
         _ selection: (Into.Definition) -> (repeat each Value)
     ) -> SQL.Insert<Into, (repeat (each Value).QueryValue)>
     where repeat (each Value).QueryValue: SQL.Query.Representable {
-        returning(
-            fragments: $_isSelecting.withValue(true) {
-                let values = selection(Into.columns)
-                var fragments: [ISO.`9075`.`2`.Fragment] = []
-                for value in repeat each values {
-                    fragments.append(value.fragment)
-                }
-                return fragments
-            }
-        )
+        returning(fragments: _selecting { .fragments(repeat each selection(Into.columns)) })
     }
 
     public func returning(_ selection: (Into.Definition) -> Into.Definition) -> SQL.Insert<Into, Into> {

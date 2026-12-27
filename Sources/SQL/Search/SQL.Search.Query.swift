@@ -1,3 +1,5 @@
+import Standard_Library_Extensions
+
 extension SQL.Search {
     public struct Query: Sendable, Hashable {
         public let text: String
@@ -11,7 +13,7 @@ extension SQL.Search {
         public init?(_ text: some StringProtocol) {
             let collapsed = text.prefix(4 * Self.longest).split(whereSeparator: \.isWhitespace).joined(separator: " ")
             var kept = String(collapsed.prefix(Self.longest))
-            while kept.last == " " { kept.removeLast() }
+            if kept.last == " " { _ = kept.popLast() }
             var groups: [Group] = []
             var literals: [String] = []
             var excluded: [String] = []
@@ -32,10 +34,11 @@ extension SQL.Search {
                         joins = !groups.isEmpty
                         continue
                     }
-                    if joins, let last = groups.indices.last {
-                        groups[last] = Group(words: groups[last].words + [word])
+                    if joins, var last = groups.popLast() {
+                        last.add(word)
+                        groups.append(last)
                     } else {
-                        groups.append(Group(words: [word]))
+                        groups.append(Group(word))
                     }
                     joins = false
                 }
@@ -44,13 +47,13 @@ extension SQL.Search {
             self.text = kept
             self.groups = groups
             self.literals = literals
-            self.exclusion = excluded.isEmpty ? nil : Group(words: excluded)
+            self.exclusion = Group(any: excluded)
         }
     }
 }
 
 extension SQL.Search.Query {
-    public static let longest = 256
+    public static var longest: Int { 256 }
 
     public var capitalized: [String] {
         var words: [String] = []
@@ -61,33 +64,19 @@ extension SQL.Search.Query {
     }
 
     public var any: Group? {
-        let words = groups.flatMap(\.words)
-        return words.isEmpty ? nil : Group(words: words)
+        Group(any: groups.flatMap(\.words))
     }
 
     static func tokens(_ text: String) -> [Substring] {
-        var tokens: [Substring] = []
-        var start: String.Index?
         var quoted = false
-        var index = text.startIndex
-        while index < text.endIndex {
-            let character = text[index]
-            if character == "\"" { quoted.toggle() }
-            if character.isWhitespace && !quoted {
-                if let begun = start { tokens.append(text[begun..<index]) }
-                start = nil
-            } else if start == nil {
-                start = index
-            }
-            index = text.index(after: index)
+        return text.split { character in
+            quoted = quoted != (character == "\"")
+            return character.isWhitespace && !quoted
         }
-        if let begun = start { tokens.append(text[begun...]) }
-        return tokens
     }
 
     static func word(_ token: Substring) -> String {
-        let letter: (Character) -> Bool = { $0.isLetter || $0.isNumber }
-        guard let first = token.firstIndex(where: letter), let last = token.lastIndex(where: letter) else { return "" }
-        return String(token[first...last])
+        let outside: (Character) -> Bool = { !$0.isLetter && !$0.isNumber }
+        return String(token.drop(while: outside).trimming(suffix: outside))
     }
 }

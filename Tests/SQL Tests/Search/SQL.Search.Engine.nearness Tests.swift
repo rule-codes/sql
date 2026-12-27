@@ -36,6 +36,12 @@ import Testing
         #expect(recording.executed.last?.sql == #"CREATE TABLE "documents_stems" ("word" TEXT)"#)
     }
 
+    @Test func `an index without a name is one that the database judges`() {
+        let schema = engine.schema(of: SQL.Search.Index("")).map(\.debugDescription)
+        #expect(schema.first?.hasPrefix(#"CREATE TABLE "" ("key""#) == true)
+        #expect(schema.contains { $0.hasPrefix(#"CREATE TABLE "_words" ("word""#) })
+    }
+
     @Test(arguments: [Int64(2), 1])
     func `an answer says whether its first hit holds every word or some`(held: Int64) async throws {
         let recording = SQL.Recording()
@@ -51,6 +57,9 @@ import Testing
         let statement = try #require(recording.executed.first)
         #expect(statement.sql.contains(#"FROM "documents_words" WHERE "word" >="#))
         #expect(statement.values.contains(.text("b\u{10FFFF}")))
+        for field in SQL.Search.Field.allCases {
+            #expect(statement.sql.contains(#"SELECT 1, "key", \#(field.rawValue) FROM (SELECT "key" FROM "documents_stems" "#))
+        }
     }
 
     @Test func `words no document holds are answered with the titles nearest to them`() async throws {
@@ -65,5 +74,6 @@ import Testing
         let statement = try #require(recording.executed.last)
         #expect(statement.sql.contains(#"FROM "documents_grams""#))
         #expect(statement.sql.hasSuffix("LIMIT 3"))
+        #expect(statement.sql.contains(#"WHERE "likeness" >= 300"#))
     }
 }

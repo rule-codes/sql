@@ -28,6 +28,15 @@ private struct Wrapping: SQL.Query.Representable, SQL.Query.Bindable, SQL.Query.
     var parameter: ISO.`9075`.`2`.Value { number.parameter }
 }
 
+private struct Short: SQL.Query.Select {
+    typealias QueryValue = (Int, String)
+    typealias From = Reminder
+    typealias Joins = ()
+
+    var _selectClauses: _SelectClauses { Reminder.select(\.id)._selectClauses }
+    var query: ISO.`9075`.`2`.Fragment { select().query }
+}
+
 private func sql(_ statement: some SQL.Statement) throws -> String {
     try Numbered().render(statement.query).sql
 }
@@ -68,6 +77,7 @@ extension Reminder {
         select.tableReference = "\"elsewhere\""
         #expect(try sql(select) == "SELECT \"reminder\".\"title\"\nFROM \"elsewhere\"")
         #expect(select.tableReference != nil)
+        #expect(try sql(select.select { $0.id }) == "SELECT \"reminder\".\"title\", \"reminder\".\"id\"\nFROM \"elsewhere\"")
     }
 
     @Test func `a select maps the columns it has`() throws {
@@ -75,6 +85,20 @@ extension Reminder {
         #expect(try sql(one) == "SELECT (\"reminder\".\"id\") + ($1)\nFROM \"reminder\"")
         let two = Reminder.select { ($0.id, $0.title) }.map { ($1, $0) }
         #expect(try sql(two) == "SELECT \"reminder\".\"title\", \"reminder\".\"id\"\nFROM \"reminder\"")
+    }
+
+    @Test func `a select of whole tables maps them`() throws {
+        let joined = Reminder.join(Subtask.all) { $0.id.eq($1.reminderID) }.star()
+        let swapped = try sql(joined.map { reminder, subtask in (subtask, reminder) })
+        #expect(swapped.hasPrefix("SELECT \"subtask\"."))
+        #expect(swapped.contains(", \"reminder\".\"id\""))
+        let added = try sql(Reminder.all.star().select { $0.title })
+        #expect(added == "SELECT \"reminder\".\"id\", \"reminder\".\"title\", \"reminder\".\"isCompleted\", \"reminder\".\"title\"\nFROM \"reminder\"")
+    }
+
+    @Test func `a select that states more values than its clauses have columns is refused when it is mapped`() {
+        let pair = Short().select().map { ($1, $0) }
+        #expect(throws: ISO.`9075`.`2`.Value.Failure("a selection has no column for one of its values")) { try sql(pair) }
     }
 
     @Test func `a common table expression can be materialized or not, and holds several tables`() throws {

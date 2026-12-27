@@ -1,5 +1,6 @@
 public import ISO_9075_2
 import Ordinal
+import Standard_Library_Extensions
 
 extension SQL.Columns {
     @dynamicMemberLookup
@@ -40,9 +41,9 @@ extension SQL.Columns.Values {
     }
 
     private func column<Member>(at position: Ordinal?, as _: Member.Type) -> SQL.Expression<Member> {
-        guard let position, let index = Int(exactly: position), columns.indices.contains(index) else {
-            preconditionFailure("Could not determine the column for the given key path")
+        guard let position, let index = Int(exactly: position), let column = columns.element(at: index) else {
+            return SQL.Expression(.failing("no column belongs to the key path of a value"), as: Member.self)
         }
-        return SQL.Expression(columns[index], as: Member.self)
+        return SQL.Expression(column, as: Member.self)
     }
 }
