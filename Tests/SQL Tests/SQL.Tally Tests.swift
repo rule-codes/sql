@@ -103,7 +103,7 @@ extension `SQL.Tally Tests` {
         }
 
         let ticks: Ticks
-        var now: Instant { Instant(offset: .zero) }
+        var now: Instant { Instant(offset: .seconds(1)) }
         var minimumResolution: Duration { .zero }
 
         func sleep(until deadline: Instant, tolerance: Duration?) async throws { try await ticks.take() }
@@ -117,5 +117,23 @@ extension `SQL.Tally Tests` {
         await tally.report(every: .seconds(60), clock: Ticking(ticks: Ticks(2))) { line in said.withLock { $0.append(line) } }
         #expect(said.withLock { $0.count } == 2)
         #expect(said.withLock { $0.last }?.hasSuffix("select 1") == true)
+    }
+    @Test(arguments: [(Duration.seconds(86_400), 1), (.seconds(86_401), 2), (.seconds(200_000), 3), (.zero, 1), (Duration(attoseconds: .min), 1)])
+    func `an interval is waited for in steps of at most a day`(interval: Duration, steps: Int) async {
+        let tally = SQL.Tally()
+        tally.add(SQL.Observation(statement: "select 1", rows: 1, duration: .seconds(1)))
+        // SAFETY: a report says its lines synchronously, so no actor can own what is said.
+        let said = Mutex<[String]>([])
+        await tally.report(every: interval, clock: Ticking(ticks: Ticks(steps - 1))) { line in said.withLock { $0.append(line) } }
+        #expect(said.withLock { $0.isEmpty })
+        await tally.report(every: interval, clock: Ticking(ticks: Ticks(steps))) { line in said.withLock { $0.append(line) } }
+        #expect(said.withLock { $0.count } == 2)
+    }
+
+    @Test func `an interval past the end of the clock waits until it is cancelled`() async {
+        let tally = SQL.Tally()
+        tally.add(SQL.Observation(statement: "select 1", rows: 1, duration: .seconds(1)))
+        await tally.report(every: Duration(attoseconds: .max), clock: Ticking(ticks: Ticks(3))) { _ in Issue.record("the interval has not passed") }
+        #expect(tally.take(1).count == 1)
     }
 }

@@ -24,8 +24,18 @@ extension SQL.Tally {
 
     public func report(every interval: Duration, clock: some Clock<Duration>, say: @Sendable (String) -> Void) async {
         while !Task.isCancelled {
-            do { try await clock.sleep(for: interval) } catch { return }
+            guard await Self.passes(interval, on: clock) else { return }
             for line in lines() { say(line) }
         }
+    }
+
+    private static func passes(_ interval: Duration, on clock: some Clock<Duration>) async -> Bool {
+        var left = max(interval, .zero)
+        repeat {
+            let step = min(left, .seconds(86_400))
+            do { try await clock.sleep(for: step) } catch { return false }
+            left -= step
+        } while left > .zero
+        return true
     }
 }
