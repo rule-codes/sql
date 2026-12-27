@@ -75,7 +75,7 @@ extension SQL.Select {
     func limited(to bound: Cardinal) -> ISO.`9075`.`2`.Fragment {
         var select = self
         guard select.clauses.limit?.maxLength == nil, bound < Cardinal(UInt.max) else { return select.query }
-        select.clauses.limit = _LimitClause(maxLength: "\(raw: (bound + 1).description)", offset: select.clauses.limit?.offset)
+        select.clauses.limit = _LimitClause(maxLength: "\(raw: bound.add.saturating(.one).description)", offset: select.clauses.limit?.offset)
         return select.query
     }
 }

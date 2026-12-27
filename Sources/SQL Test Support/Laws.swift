@@ -423,7 +423,7 @@ extension Laws {
         let pinned = try await memo.value(of: Counted(), for: "counter", in: database, pinned: pin)
         try await database.write(Increment(), moving: revision)
         collector.expect("a read after a write that moved the revision is read again", try await memo.value(of: Counted(), for: "counter", in: database), -4)
-        collector.expect("a pinned pass of reads keeps the revision it read first", pin.number.map { $0 + 1 }, try await number())
+        collector.expect("a pinned pass of reads keeps the revision it read first", pin.number.map { $0.add.saturating(.one) }, try await number())
         collector.expect("a pinned pass of reads read the value of its revision", pinned, first)
 
         try await database.write { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) in

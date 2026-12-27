@@ -130,7 +130,7 @@ extension `SQL Macros Tests` {
 
                   nonisolated static var _columnWidth: Cardinal::Cardinal {
                     var columnWidth: Cardinal::Cardinal = 0
-                    columnWidth += Int._columnWidth
+                    columnWidth = columnWidth.add.saturating(Int._columnWidth)
                     return columnWidth
                   }
 
@@ -280,12 +280,12 @@ extension `SQL Macros Tests` {
 
                   public nonisolated static var _columnWidth: Cardinal::Cardinal {
                     var columnWidth: Cardinal::Cardinal = 0
-                    columnWidth += Int._columnWidth
-                    columnWidth += Int._columnWidth
-                    columnWidth += String._columnWidth
-                    columnWidth += Optional<String>._columnWidth
-                    columnWidth += Optional<Int>._columnWidth
-                    columnWidth += Swift.Bool._columnWidth
+                    columnWidth = columnWidth.add.saturating(Int._columnWidth)
+                    columnWidth = columnWidth.add.saturating(Int._columnWidth)
+                    columnWidth = columnWidth.add.saturating(String._columnWidth)
+                    columnWidth = columnWidth.add.saturating(Optional<String>._columnWidth)
+                    columnWidth = columnWidth.add.saturating(Optional<Int>._columnWidth)
+                    columnWidth = columnWidth.add.saturating(Swift.Bool._columnWidth)
                     return columnWidth
                   }
 
@@ -406,9 +406,9 @@ extension `SQL Macros Tests` {
 
                   nonisolated static var _columnWidth: Cardinal::Cardinal {
                     var columnWidth: Cardinal::Cardinal = 0
-                    columnWidth += Int._columnWidth
-                    columnWidth += Swift.String._columnWidth
-                    columnWidth += Optional<String>._columnWidth
+                    columnWidth = columnWidth.add.saturating(Int._columnWidth)
+                    columnWidth = columnWidth.add.saturating(Swift.String._columnWidth)
+                    columnWidth = columnWidth.add.saturating(Optional<String>._columnWidth)
                     return columnWidth
                   }
 
@@ -538,10 +538,10 @@ extension `SQL Macros Tests` {
 
                   package nonisolated static var _columnWidth: Cardinal::Cardinal {
                     var columnWidth: Cardinal::Cardinal = 0
-                    columnWidth += Swift.Int._columnWidth
-                    columnWidth += Swift.String._columnWidth
-                    columnWidth += Swift.Double._columnWidth
-                    columnWidth += Swift.Bool._columnWidth
+                    columnWidth = columnWidth.add.saturating(Swift.Int._columnWidth)
+                    columnWidth = columnWidth.add.saturating(Swift.String._columnWidth)
+                    columnWidth = columnWidth.add.saturating(Swift.Double._columnWidth)
+                    columnWidth = columnWidth.add.saturating(Swift.Bool._columnWidth)
                     return columnWidth
                   }
 
@@ -663,8 +663,8 @@ extension `SQL Macros Tests` {
 
                   public nonisolated static var _columnWidth: Cardinal::Cardinal {
                     var columnWidth: Cardinal::Cardinal = 0
-                    columnWidth += Int._columnWidth
-                    columnWidth += SQL::_columnWidth(\Self.title)
+                    columnWidth = columnWidth.add.saturating(Int._columnWidth)
+                    columnWidth = columnWidth.add.saturating(SQL::_columnWidth(\Self.title))
                     return columnWidth
                   }
 
@@ -764,8 +764,8 @@ extension `SQL Macros Tests` {
 
                   public nonisolated static var _columnWidth: Cardinal::Cardinal {
                     var columnWidth: Cardinal::Cardinal = 0
-                    columnWidth += Int._columnWidth
-                    columnWidth += Swift.String._columnWidth
+                    columnWidth = columnWidth.add.saturating(Int._columnWidth)
+                    columnWidth = columnWidth.add.saturating(Swift.String._columnWidth)
                     return columnWidth
                   }
 
@@ -848,7 +848,7 @@ extension `SQL Macros Tests` {
 
                   package nonisolated static var _columnWidth: Cardinal::Cardinal {
                     var columnWidth: Cardinal::Cardinal = 0
-                    columnWidth += String._columnWidth
+                    columnWidth = columnWidth.add.saturating(String._columnWidth)
                     return columnWidth
                   }
 
@@ -926,7 +926,7 @@ extension `SQL Macros Tests` {
 
                   nonisolated static var _columnWidth: Cardinal::Cardinal {
                     var columnWidth: Cardinal::Cardinal = 0
-                    columnWidth += String._columnWidth
+                    columnWidth = columnWidth.add.saturating(String._columnWidth)
                     return columnWidth
                   }
 
@@ -1027,8 +1027,8 @@ extension `SQL Macros Tests` {
 
                       nonisolated static var _columnWidth: Cardinal::Cardinal {
                         var columnWidth: Cardinal::Cardinal = 0
-                        columnWidth += Optional<Int>._columnWidth
-                        columnWidth += SQL::_columnWidth(\Self.date)
+                        columnWidth = columnWidth.add.saturating(Optional<Int>._columnWidth)
+                        columnWidth = columnWidth.add.saturating(SQL::_columnWidth(\Self.date))
                         return columnWidth
                       }
                     }
