@@ -3,16 +3,15 @@ import SwiftSyntaxBuilder
 
 extension SyntaxStringInterpolation {
     mutating func appendInterpolation<Node: SyntaxProtocol>(_ nodes: [Node], separator: String) {
-        guard let first = nodes.first else { return }
-        appendInterpolation(first)
-        for node in nodes.dropFirst() {
-            appendInterpolation(raw: separator)
+        var lead = ""
+        for node in nodes {
+            appendInterpolation(raw: lead)
             appendInterpolation(node)
+            lead = separator
         }
     }
 
     mutating func appendInterpolation<Node: SyntaxProtocol>(_ node: Node?) {
-        guard let node else { return }
-        appendInterpolation(node)
+        appendInterpolation(node.map { [$0] } ?? [], separator: "")
     }
 }

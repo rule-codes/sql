@@ -64,7 +64,7 @@ extension ExprSyntax {
             argument.label == nil,
             let wrapped = argument.expression.literalType
         else { return nil }
-        return "Swift.Optional<\(wrapped)>"
+        return .parsed("Swift.Optional<\(wrapped)>")
     }
 }
 
@@ -79,13 +79,15 @@ extension MemberwiseInitializer {
 
     var declaration: DeclSyntax {
         guard !parameters.isEmpty
-        else { return "\(TokenSyntax.keyword(access)) init() {\n}" }
-        return """
+        else { return .parsed("\(TokenSyntax.keyword(access)) init() {\n}") }
+        return .parsed(
+            """
             \(TokenSyntax.keyword(access)) init(
-            \(raw: parameters.joined(separator: ",\n"))
+            \(parameters.joined(separator: ",\n"))
             ) {
-            \(raw: assignments.joined(separator: "\n"))
+            \(assignments.joined(separator: "\n"))
             }
             """
+        )
     }
 }

@@ -9,7 +9,7 @@ extension Diagnostic {
         notes: [Note] = [],
         fixIts: [FixIt] = []
     ) -> Diagnostic {
-        Diagnostic(node: node, message: MacroExpansionErrorMessage(message), notes: notes, fixIts: fixIts)
+        Diagnostic(node: node, message: MacroExpansionErrorMessage.stating(message), notes: notes, fixIts: fixIts)
     }
 
     static func warning(

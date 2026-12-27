@@ -11,12 +11,12 @@ extension SQLMacro {
         in context: C
     ) throws(MacroExpansionErrorMessage) -> ExprSyntax {
         guard let argument = node.arguments.first?.expression else {
-            throw MacroExpansionErrorMessage("#sql requires at least one argument")
+            throw .stating("#sql requires at least one argument")
         }
         if let string = argument.as(StringLiteralExprSyntax.self) {
             diagnose(string, of: node, in: context)
         }
-        return "\(moduleName)::SQL.Expression(\(argument))"
+        return .parsed("\(moduleName)::SQL.Expression(\(argument))")
     }
 }
 
@@ -37,7 +37,7 @@ extension SQLMacro {
             switch segment {
             case .expressionSegment(let bind):
                 if let quote, quote.segment == preceding, let expression = bind.expressions.first, expression.label?.text != "raw" {
-                    context.diagnose(quoted(bind, expression, after: quote, in: string))
+                    context.report(quoted(bind, expression, after: quote, in: string))
                 }
 
             case .stringSegment(let segment):
@@ -87,12 +87,12 @@ extension SQLMacro {
         }
         if let mark = quote ?? parentheses.last {
             let closing = mark.delimiter == UInt8(ascii: "(") ? UInt8(ascii: ")") : mark.delimiter
-            context.diagnose(
+            context.report(
                 unmatched(mark, "Cannot find \(name(closing)) to match opening \(name(mark.delimiter))", in: string, of: node)
             )
         }
         if let mark = unexpectedClose {
-            context.diagnose(unmatched(mark, "Cannot find '(' to match closing ')'", in: string, of: node))
+            context.report(unmatched(mark, "Cannot find '(' to match closing ')'", in: string, of: node))
         }
     }
 
@@ -129,7 +129,7 @@ extension SQLMacro {
         in string: StringLiteralExprSyntax,
         of node: some FreestandingMacroExpansionSyntax
     ) -> Diagnostic {
-        let explicit: ExprSyntax = "\(moduleName).Expression(\(node.arguments))"
+        let explicit = ExprSyntax.parsed("\(moduleName).Expression(\(node.arguments))")
         return .warning(
             "\(finding) in SQL string, producing incomplete fragment; did you mean to make this explicit?",
             at: Syntax(string),

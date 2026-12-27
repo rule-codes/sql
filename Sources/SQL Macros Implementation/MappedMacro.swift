@@ -18,7 +18,7 @@ extension MappedMacro: ExtensionMacro {
             member.declName.baseName.text == "self",
             let value = member.base?.trimmedDescription
         else {
-            throw MacroExpansionErrorMessage("'@Mapped' takes the value's type, as in '@Mapped(Value.self)', and stands on a struct")
+            throw MacroExpansionErrorMessage.stating("'@Mapped' takes the value's type, as in '@Mapped(Value.self)', and stands on a struct")
         }
         let access = declaration.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
         let stored = declaration.memberBlock.members
@@ -37,20 +37,22 @@ extension MappedMacro: ExtensionMacro {
         let uses = stored.map { "fields.\($0.name)" }.joined(separator: "\n      ")
         return [
             try ExtensionDeclSyntax(
-                """
-                extension \(type.trimmed)\(raw: protocols.isEmpty ? "" : ": SQL::SQL.Mapped") {
-                  \(raw: access)struct Fields {
-                    \(raw: fields)
-                  }
-                  \(raw: access)static var fields: \(raw: record).Fields { \(raw: record).Fields() }
-                  \(raw: access)static var body: SQL::SQL.Mapping<Self, \(raw: value)> {
-                    let fields = Self.fields
-                    return SQL::SQL.Mapping(Self.init(\(raw: labels)), value: \(raw: value).init(\(raw: labels))) {
-                      \(raw: uses)
+                .parsed(
+                    """
+                    extension \(type.trimmed)\(protocols.isEmpty ? "" : ": SQL::SQL.Mapped") {
+                      \(access)struct Fields {
+                        \(fields)
+                      }
+                      \(access)static var fields: \(record).Fields { \(record).Fields() }
+                      \(access)static var body: SQL::SQL.Mapping<Self, \(value)> {
+                        let fields = Self.fields
+                        return SQL::SQL.Mapping(Self.init(\(labels)), value: \(value).init(\(labels))) {
+                          \(uses)
+                        }
+                      }
                     }
-                  }
-                }
-                """
+                    """
+                )
             )
         ]
     }

@@ -22,7 +22,7 @@ extension PrimaryKeyDefaultMacro: AccessorMacro {
                 KeyPathPropertyComponentSyntax.self
             )
         else {
-            context.diagnose(
+            context.report(
                 .error(
                     "'@_PrimaryKeyDefault' must be applied to a column property initialized with a 'keyPath' argument",
                     at: Syntax(node)
@@ -30,6 +30,6 @@ extension PrimaryKeyDefaultMacro: AccessorMacro {
             )
             return []
         }
-        return ["get { \(component.declName.baseName.trimmed) }"]
+        return [.parsed("get { \(component.declName.baseName.trimmed) }")]
     }
 }

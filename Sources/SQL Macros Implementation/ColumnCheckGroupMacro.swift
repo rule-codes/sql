@@ -44,7 +44,7 @@ extension ColumnCheckGroupMacro: PeerMacro {
                     newAttribute.rightParen = nil
                     newAttribute.trailingTrivia = attribute.trailingTrivia
                 }
-                context.diagnose(
+                context.report(
                     .error(
                         message,
                         at: Syntax(argument),

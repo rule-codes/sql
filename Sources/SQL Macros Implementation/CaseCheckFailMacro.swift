@@ -26,7 +26,7 @@ extension CaseCheckFailMacro: PeerMacro {
                 )
             )
         }
-        context.diagnose(
+        context.report(
             .error(
                 "Associated value must not be optional",
                 at: Syntax(declaration),

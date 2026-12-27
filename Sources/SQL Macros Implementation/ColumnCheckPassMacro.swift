@@ -63,13 +63,13 @@ func diagnoseUnrepresentableColumn(
         message = "\(subject) is not representable as a column; conform it to 'SQL.Query.Bindable' to store it as its raw value"
         if let type {
             let representation = applying(
-                "@Column(as: \(raw: type).RawRepresentation.self)",
+                .parsed("@Column(as: \(type).RawRepresentation.self)"),
                 "Apply '@Column(as: \(type).RawRepresentation.self)' to store as its raw value"
             )
             fixIts = [representation] + fixIts
         }
     }
-    context.diagnose(.error(message, at: Syntax(declaration), fixIts: fixIts))
+    context.report(.error(message, at: Syntax(declaration), fixIts: fixIts))
 }
 
 extension DeclSyntaxProtocol {

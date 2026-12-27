@@ -74,4 +74,20 @@ private func expansion(of source: String) -> String {
         let expanded = expansion(of: "@Table struct Box { let id: Int; var make: () -> Self = Self.made }")
         #expect(expanded.contains("() -> Box = Box.made"))
     }
+
+    @Test func `an attribute behind a condition, or of another module, is not taken for the macro`() {
+        for attribute in ["#if DEBUG\n@Ephemeral\n#endif\n", "@Other.Ephemeral "] {
+            let expanded = expansion(of: "@Table struct Box { let id: Int; \(attribute)var seen = false }")
+            #expect(expanded.contains(#""seen""#))
+        }
+    }
+
+    @Test func `a decoder of a table's own is told from another initializer by its label`() {
+        for (label, count) in [("from", 0), ("with", 1)] {
+            let expanded = expansion(
+                of: #"@Table enum Kind { @Column("b") case a(Int); init(\#(label) other: Int) {} }"#
+            )
+            #expect(expanded.split(separator: "\n").count { $0.contains("init(from decoder") } == count)
+        }
+    }
 }
