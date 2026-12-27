@@ -208,5 +208,33 @@
     "claim": "safe",
     "reason": "MemoryLayout.offset(of:) gives nil for a path that is no stored field; it does not stop. The path is typed PartialKeyPath<Value> and the layout asked is that of Value, and the guard answers nil with nil.",
     "writer": 9937
+  },
+  {
+    "place": "Sources/SQL/_Null.swift escaped index",
+    "digest": "52e0532b2b6a1174-e4afa489cfd02a81",
+    "claim": "safe",
+    "reason": "`index` is one of the indices of this same `literal.utf8`, which nothing changes.",
+    "writer": 10784
+  },
+  {
+    "place": "Sources/SQL/_Null.swift escaped index",
+    "digest": "2a1ded30d8c79fed-e4afa489cfd02a81",
+    "claim": "safe",
+    "reason": "`start` is the start of the text or an index that an earlier turn of this loop gave, and `index` is one that this turn gave; both lie at an ASCII byte or at the start, so both are indices of the same text.",
+    "writer": 10784
+  },
+  {
+    "place": "Sources/SQL/_Null.swift escaped range",
+    "digest": "24883da3abadab88-e4afa489cfd02a81",
+    "claim": "safe",
+    "reason": "`start` is the start of the text or an index that an earlier turn of this loop gave, and the indices come in rising order, so `start` is at or before `index`.",
+    "writer": 10784
+  },
+  {
+    "place": "Sources/SQL/_Null.swift escaped index",
+    "digest": "1aaa5086c873eca4-e4afa489cfd02a81",
+    "claim": "safe",
+    "reason": "`start` is the start of the text or an index that an earlier turn of this loop gave, and so it is an index of `literal`, or its end when it is empty.",
+    "writer": 10784
   }
 ]
