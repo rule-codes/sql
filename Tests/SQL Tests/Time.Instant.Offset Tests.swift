@@ -44,6 +44,13 @@ extension `Time.Instant.Offset Tests` {
             #expect(try Time.Instant.Offset<Time.Epoch.Unix, Time.Second>(decoder: &decoder).output == Time.Instant(secondsSinceUnixEpoch: 1_792_108_800))
         }
 
+        @Test func `A stored integer past the instants there are is corrupted`() {
+            var decoder = Whole(seconds: .min)
+            #expect(throws: SQL.Query.Decoding.Error.dataCorrupted("\(Int64.min) as a count since an epoch")) {
+                try Time.Instant.Offset<Time.Epoch.NTP, Time.Second>(decoder: &decoder)
+            }
+        }
+
         @Test func `A missing value is missing, and text is no integer`() {
             var missing = Whole(seconds: nil)
             #expect(throws: SQL.Query.Decoding.Error.self) { try Time.Instant.Offset<Time.Epoch.Unix, Time.Second>(decoder: &missing) }

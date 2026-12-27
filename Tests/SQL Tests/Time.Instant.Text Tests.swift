@@ -29,6 +29,13 @@ extension `Time.Instant.Text Tests` {
             #expect(Time.Instant.Text(output: Self.instant).parameter == .text(literal))
         }
 
+        @Test func `an instant that has no text of a timestamp binds as invalid`() {
+            guard case .invalid = Time.Instant.Text(output: Time.Instant(secondsSinceUnixEpoch: .max)).parameter else {
+                Issue.record("an instant past the calendar is bound")
+                return
+            }
+        }
+
         @Test func `stored text decodes to the instant it was written from`() throws {
             var decoder = Timestamp(text: "2026-10-16 00:00:00.123")
             #expect(try Time.Instant.Text(decoder: &decoder).output == Self.instant)

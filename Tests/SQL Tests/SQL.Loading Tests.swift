@@ -125,3 +125,33 @@ extension `SQL.Loading Tests`.Site {
         let finding: Int
     }
 }
+
+extension `SQL.Loading Tests` {
+    @Test func `as many children as the bound are loaded`() async throws {
+        let recording = Self.scripted()
+        let checks = try await recording.read { connection throws(ISO.`9075`.`3`.Error) in
+            try Check.Record.all.fetch.all(connection, as: Self.check(maximum: 3))
+        }
+        #expect(checks.map(\.findings.count) == [1, 2])
+    }
+}
+
+extension `SQL.Loading Tests` {
+    struct Short: SQL.Loading {
+        func values(
+            of records: [Site.Record],
+            from query: SQL.SelectOf<Site.Record>,
+            _ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
+        ) throws(ISO.`9075`.`3`.Error) -> [Int] { Array(records.map(\.id).dropLast()) }
+    }
+
+    @Test func `a part that answers fewer values than there are rows is an error`() async throws {
+        let recording = SQL.Recording()
+        recording.script([1, 2].map { SQL.Row(["id": .int($0), "finding": .int(1)]) })
+        await #expect(throws: ISO.`9075`.`3`.Error.decoding("1 values for 2 rows of sites")) {
+            try await recording.read { connection throws(ISO.`9075`.`3`.Error) in
+                try Site.Record.all.fetch.all(connection, as: SQL.Loaded({ $0 }, Short())).count
+            }
+        }
+    }
+}

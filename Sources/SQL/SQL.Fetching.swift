@@ -309,7 +309,7 @@ extension SQL.Fetching {
     {
         try Failure.database { () throws(ISO.`9075`.`3`.Error) in
             let ordered = [_PageTerm] { order(From.columns) }
-            let terms = ordered + [_PageTerm](key: From.self, ordered.last?.direction ?? .ascending)
+            let terms = ordered + [_PageTerm](key: From.self, ordered.direction)
             let condition = terms.condition(after: last, as: (First, repeat each Value, From.PrimaryKey).self)
             let query = try base.select(selection).paged(by: terms, from: condition).selecting(terms).limited(to: limit)
             let rows = try connection.fetchAll(query) { decoder throws(SQL.Query.Decoding.Error) in
@@ -333,7 +333,7 @@ extension SQL.Fetching {
         let page = try page(connection, by: order, after: last, limit: limit)
         return try Failure.database { () throws(ISO.`9075`.`3`.Error) in
             let ordered = [_PageTerm] { order(From.columns) }
-            let terms = ordered + [_PageTerm](key: From.self, ordered.last?.direction ?? .ascending)
+            let terms = ordered + [_PageTerm](key: From.self, ordered.direction)
             let condition = terms.condition(after: last, as: (First, repeat each Value, From.PrimaryKey).self)
             let shown = try base.select().paged(by: terms, from: condition).limit(Swift.Int(clamping: limit))
             return SQL.Paged(rows: try loading.values(of: page.rows, from: shown, connection), next: page.next)

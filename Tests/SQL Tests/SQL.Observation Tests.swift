@@ -1,5 +1,7 @@
 import Cardinal
+import ISO_9075_3
 import SQL
+import SQL_Test_Support
 import Synchronization
 import Testing
 
@@ -81,5 +83,42 @@ private struct Broken: Swift.Error, CustomStringConvertible {
         #expect(bound.line(over, database: "a database").hasPrefix("a database: a statement over its bound of 1 rows"))
         let failed = SQL.Observation(statement: "select 3", rows: 0, duration: .zero, failure: "gone")
         #expect(bound.line(failed, database: "a database").hasPrefix("a database: a statement failed with 0 rows"))
+    }
+}
+
+private struct Watched: SQL.Observation.Database {
+    let recording = SQL.Recording()
+    let observers = SQL.Observation.Observers()
+
+    func observe(statements observer: @escaping @Sendable (SQL.Observation) -> Void) -> SQL.Observation.Subscription {
+        observers.observe(observer)
+    }
+
+    nonisolated(nonsending) func read<Value, Thrown: Swift.Error>(
+        _ body: sending (borrowing SQL.Recording.Connection) throws(Thrown) -> sending Value
+    ) async throws(ISO.`9075`.`3`.Failure<Thrown>) -> sending Value { try await recording.read(body) }
+
+    nonisolated(nonsending) func write<Value, Thrown: Swift.Error>(
+        _ body: sending (borrowing SQL.Recording.Connection) throws(Thrown) -> sending Value
+    ) async throws(ISO.`9075`.`3`.Failure<Thrown>) -> sending Value { try await recording.write(body) }
+
+    nonisolated(nonsending) func withRollback<Value, Thrown: Swift.Error>(
+        _ body: sending (borrowing SQL.Recording.Connection) throws(Thrown) -> sending Value
+    ) async throws(ISO.`9075`.`3`.Failure<Thrown>) -> sending Value { try await recording.withRollback(body) }
+}
+
+extension `SQL.Observation Tests` {
+    @Test func `a log holds the statements that failed or passed the bound, and no other`() {
+        let database = Watched()
+        // SAFETY: a log is written synchronously, so no actor can own what it holds.
+        let lines = Mutex<[String]>([])
+        let subscription = database.log(over: SQL.Observation.Bound(rows: 1, duration: .seconds(1)), database: "main") { line in
+            lines.withLock { $0.append(line) }
+        }
+        database.observers.emit(SQL.Observation(statement: "select 1", rows: 1, duration: .zero))
+        database.observers.emit(SQL.Observation(statement: "select 2", rows: 2, duration: .zero))
+        database.observers.emit(SQL.Observation(statement: "select 3", rows: 0, duration: .zero, failure: "gone"))
+        subscription.cancel()
+        #expect(lines.withLock { $0.map { String($0.prefix(26)) } } == ["main: a statement over its", "main: a statement failed w"])
     }
 }

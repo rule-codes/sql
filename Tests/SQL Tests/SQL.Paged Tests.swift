@@ -168,3 +168,47 @@ extension `SQL.Paged Tests` {
         )
     }
 }
+
+extension `SQL.Paged Tests` {
+    @Test func `a page of a statement with two joins orders by each of its tables`() async throws {
+        let recording = SQL.Recording()
+        recording.script([1, 2].map { SQL.Row(["id": .int($0), "id 2": .int($0), "list": .text("a"), "list 2": .text("b")]) })
+        try await recording.read { connection throws(ISO.`9075`.`3`.Error) in
+            let page = try Task.join(Mark.all) { $0.id.eq($1.task) }
+                .join(Mark.all) { $0.id.eq($2.task) }
+                .select { task, _, _ in task.id }
+                .fetch.page(connection, unique: { ($0.id.asc(), $1.list.asc(), $2.list.asc()) }, after: nil, limit: 1)
+            #expect(page.rows == [1])
+            #expect(page.next.map { $0 == (1, "a", "b") } == true)
+        }
+    }
+
+    @Test func `a page of groups after a group starts there by a condition on the groups`() async throws {
+        let recording = SQL.Recording()
+        recording.script([])
+        try await recording.read { connection throws(ISO.`9075`.`3`.Error) in
+            _ = try Task.group(by: \.due).select { $0.due }.fetch.page(connection, unique: { $0.due.asc() }, after: 5, limit: 2).rows
+        }
+        #expect(
+            recording.executed.map(\.sql) == [
+                """
+                SELECT "tasks"."due", "tasks"."due"
+                FROM "tasks"
+                GROUP BY "tasks"."due"
+                HAVING (("tasks"."due") > ($1))
+                ORDER BY "tasks"."due" ASC
+                LIMIT 3
+                """
+            ]
+        )
+    }
+
+    @Test func `a page ordered downwards goes down by its key too`() async throws {
+        let recording = SQL.Recording()
+        recording.script([])
+        try await recording.read { connection throws(ISO.`9075`.`3`.Error) in
+            _ = try Task.all.fetch.page(connection, by: { $0.due.desc() }, after: nil, limit: 2).rows
+        }
+        #expect(recording.executed.map(\.sql).joined().hasSuffix("ORDER BY \"tasks\".\"due\" DESC, \"tasks\".\"id\" DESC\nLIMIT 3"))
+    }
+}

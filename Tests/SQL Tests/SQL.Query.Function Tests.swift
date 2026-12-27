@@ -27,6 +27,12 @@ private func sql(_ statement: some SQL.Statement) throws -> String {
         }
     }
 
+    @Test func `a trim takes spaces from its side, or the characters given`() throws {
+        let trimmed = try Numbered().render(Word.select { ($0.text.ltrim("x"), $0.text.rtrim(), $0.text.trim()) }.query)
+        #expect(trimmed.sql == "SELECT ltrim(\"word\".\"text\", $1), rtrim(\"word\".\"text\"), trim(\"word\".\"text\")\nFROM \"word\"")
+        #expect(trimmed.values == [.text("x")])
+    }
+
     @Test func `absolute value, nullif and coalescing call their SQL names`() throws {
         let rendered = try sql(
             Word.select {

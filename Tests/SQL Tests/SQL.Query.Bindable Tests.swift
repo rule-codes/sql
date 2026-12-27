@@ -43,10 +43,17 @@ private func read<T: SQL.Query.Decodable>(_ type: T.Type, _ value: ISO.`9075`.`2
         #expect(try read(UInt16.self, .int(16)) == 16)
         #expect(try read(UInt32.self, .int(32)) == 32)
         #expect(try read(UInt64.self, .int(64)) == 64)
+        #expect(try read(Int.self, .int(.min)) == .min)
+        #expect(try read(Int8.self, .int(-128)) == -128)
+        #expect(try read(Int8.self, .int(127)) == 127)
+        #expect(try read(UInt8.self, .int(0)) == 0)
+        #expect(try read(UInt8.self, .int(255)) == 255)
     }
 
     @Test func `an integer outside the width it is read as is an overflow`() {
         #expect(throws: SQL.Query.Decoding.Error.self) { try read(Int8.self, .int(128)) }
+        #expect(throws: SQL.Query.Decoding.Error.overflow("-129 as Int8")) { try read(Int8.self, .int(-129)) }
+        #expect(throws: SQL.Query.Decoding.Error.overflow("-1 as UInt64")) { try read(UInt.self, .int(-1)) }
         #expect(throws: SQL.Query.Decoding.Error.self) { try read(Int16.self, .int(40000)) }
         #expect(throws: SQL.Query.Decoding.Error.self) { try read(Int32.self, .int(1 << 40)) }
         #expect(throws: SQL.Query.Decoding.Error.self) { try read(UInt8.self, .int(256)) }

@@ -98,3 +98,16 @@ private struct Tone: SQL.Query.Expression {
         #expect(try JSONDecoder().decode(Named.self, from: data) == Named(output: 7))
     }
 }
+
+extension `SQL.Aliased Tests` {
+    @Test func `an aliased value that its coder refuses is refused with the value's own error`() {
+        typealias Named = SQL.Aliased<Double, Other>
+        #expect(throws: DecodingError.self) { try JSONDecoder().decode(Named.self, from: Data(#""text""#.utf8)) }
+        #expect(throws: EncodingError.self) { try JSONEncoder().encode(Named(output: .infinity)) }
+    }
+
+    @Test func `an update of a table under a second name states both names`() throws {
+        let rendered = try sql(SQL.Aliased<Reminder, Other>.update { $0.title = "a" })
+        #expect(rendered == "UPDATE \"reminder\" AS \"other\"\nSET \"title\" = $1")
+    }
+}

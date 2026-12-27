@@ -79,3 +79,47 @@ extension Memo {
         #expect(error.stored == "3")
     }
 }
+
+private enum Refused: SQL.Failure, Equatable {
+    case database(ISO.`9075`.`3`.Error)
+
+    init(_ error: ISO.`9075`.`3`.Error) { self = .database(error) }
+}
+
+private struct Length: Equatable {
+    struct Negative: Swift.Error {}
+
+    let metres: Int
+
+    static var stored: Optic<Int, Int, Self, Self>.Isomorphism.Partial<Negative, Never> {
+        .init(
+            forward: { stored throws(Negative) in
+                guard stored >= 0 else { throw Negative() }
+                return Length(metres: stored)
+            },
+            backward: { $0.metres }
+        )
+    }
+}
+
+@Table("lengths")
+private struct Measured {
+    let metres: Int
+}
+
+extension `SQL.Mapping Tests` {
+    @Test func `the values of rows are thrown on as the failure asked for`() throws {
+        let lost = Memo.Record(name: "one", state: "lost", since: note.since, body: "", value: "")
+        #expect(try [Memo.Record(note)].values(as: Refused.self).map(\.body) == ["the body"])
+        #expect(throws: Refused.database(.decoding("notes.current state cannot be read: lost"))) { try [lost].values(as: Refused.self) }
+    }
+
+    @Test func `a stored value that its conversion refuses is unreadable`() throws {
+        let whole: (Length) -> Length = \.self
+        let mapping = SQL.Mapping<Measured, Length>(Measured.init(metres:), value: whole) {
+            SQL.Mapping<Measured, Length>.Field(\.metres, \.self, Length.stored)
+        }
+        #expect(try mapping.partial.forward(Measured(metres: 3)) == Length(metres: 3))
+        #expect(throws: SQL.Unreadable(table: "lengths", column: "metres", stored: "-3")) { try mapping.partial.forward(Measured(metres: -3)) }
+    }
+}

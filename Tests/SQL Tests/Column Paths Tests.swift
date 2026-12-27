@@ -174,3 +174,19 @@ private func sql(_ expression: some SQL.Query.Expression) throws -> String {
         #expect(try sql(Camera.columns.label) == #""camera"."label""#)
     }
 }
+
+private struct Nothing: SQL.Query.Expression {
+    typealias QueryValue = Int
+    var fragment: ISO.`9075`.`2`.Fragment { "nothing" }
+    var _allFragments: [ISO.`9075`.`2`.Fragment] { [] }
+}
+
+extension `Column Paths Tests` {
+    @Test func `a generated column is selected by its name`() throws {
+        #expect(try Numbered().render(Camera.select { $0.label }.query).sql == "SELECT \"camera\".\"label\"\nFROM \"camera\"")
+    }
+
+    @Test func `an optional of an expression without columns writes nothing`() throws {
+        #expect(try sql(Optional(Nothing())).isEmpty)
+    }
+}

@@ -187,3 +187,43 @@ extension `Fetching Tests`.Unit {
         #expect(seen == [1, 2, 1, 2, 2])
     }
 }
+
+extension `Fetching Tests`.`Edge Case` {
+    @Test func `a row that cannot be read is a decoding error, in every form that reads rows`() {
+        typealias Sample = `Fetching Tests`.Sample
+        struct Text: ISO.`9075`.`3`.Connection {
+            let dialect = `Fetching Tests`.Numbered()
+
+            func execute(_ statement: ISO.`9075`.`2`.Rendering) throws(ISO.`9075`.`3`.Error) -> Cardinal { 0 }
+
+            func fetchAll<Value>(
+                _ statement: ISO.`9075`.`2`.Rendering,
+                decode: (SQL.Row) throws(ISO.`9075`.`3`.Error) -> Value
+            ) throws(ISO.`9075`.`3`.Error) -> [Value] {
+                [try decode(SQL.Row(["id": .text("one")]))]
+            }
+        }
+        let connection = Text()
+        let expected = ISO.`9075`.`3`.Error.decoding("\(SQL.Query.Decoding.Error.typeMismatch(expected: "Int64 in column 0, found \(ISO.`9075`.`2`.Value.text("one"))"))")
+        #expect(throws: expected) { try Sample.select { $0.id }.fetch.all(connection) }
+        #expect(throws: expected) { try Sample.select { $0.id }.fetch.one(connection) }
+        #expect(throws: expected) { try Sample.select { $0.id }.fetch.all(connection, maximum: 2) }
+        do throws(ISO.`9075`.`3`.Failure<Never>) {
+            try Sample.select { $0.id }.fetch.each(connection) { _ in .proceed }
+            Issue.record("a row that cannot be read is passed on")
+        } catch {
+            #expect(error == .database(expected))
+        }
+    }
+
+    @Test func `a statement fetches as the failure asked for`() throws {
+        enum Refused: SQL.Failure, Equatable {
+            case database(ISO.`9075`.`3`.Error)
+
+            init(_ error: ISO.`9075`.`3`.Error) { self = .database(error) }
+        }
+        let connection = `Fetching Tests`.Tallied(tally: .init())
+        #expect(try `Fetching Tests`.Sample.select { $0.id }.fetching(as: Refused.self).all(connection) == [1, 2, 3, 4])
+        #expect(throws: Refused.self) { try `Fetching Tests`.Sample.select { $0.id }.fetching(as: Refused.self).all(connection, maximum: 3) }
+    }
+}

@@ -1,5 +1,6 @@
 import Cardinal
 import SQL
+import Synchronization
 import Testing
 
 @Suite struct `SQL.Tally Tests` {
@@ -76,5 +77,44 @@ import Testing
         let lines = tally.lines()
         #expect(lines[0] == "statements: \(longest) in all, of 2 texts")
         #expect(lines[1] == "statements: \(longest) over 2 times, at most \(longest): \(SQL.Tally.waiting)")
+    }
+}
+
+extension `SQL.Tally Tests` {
+    actor Ticks {
+        var left: Int
+
+        init(_ left: Int) { self.left = left }
+
+        func take() throws {
+            guard left > 0 else { throw CancellationError() }
+            left -= 1
+        }
+    }
+
+    struct Ticking: Clock {
+        struct Instant: InstantProtocol {
+            let offset: Duration
+
+            func advanced(by duration: Duration) -> Self { Self(offset: offset + duration) }
+            func duration(to other: Self) -> Duration { other.offset - offset }
+            static func < (lhs: Self, rhs: Self) -> Bool { lhs.offset < rhs.offset }
+        }
+
+        let ticks: Ticks
+        var now: Instant { Instant(offset: .zero) }
+        var minimumResolution: Duration { .zero }
+
+        func sleep(until deadline: Instant, tolerance: Duration?) async throws { try await ticks.take() }
+    }
+
+    @Test func `a report says the lines after each interval, until its clock is cancelled`() async {
+        let tally = SQL.Tally()
+        tally.add(SQL.Observation(statement: "select 1", rows: 1, duration: .seconds(1)))
+        // SAFETY: a report says its lines synchronously, so no actor can own what is said.
+        let said = Mutex<[String]>([])
+        await tally.report(every: .seconds(60), clock: Ticking(ticks: Ticks(2))) { line in said.withLock { $0.append(line) } }
+        #expect(said.withLock { $0.count } == 2)
+        #expect(said.withLock { $0.last }?.hasSuffix("select 1") == true)
     }
 }

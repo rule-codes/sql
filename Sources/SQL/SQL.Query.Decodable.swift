@@ -9,6 +9,14 @@ extension SQL.Query {
     }
 }
 
+extension FixedWidthInteger {
+    @inlinable
+    init(fitting stored: some FixedWidthInteger) throws(SQL.Query.Decoding.Error) {
+        guard let value = Self(exactly: stored) else { throw .overflow("\(stored) as \(Self.self)") }
+        self = value
+    }
+}
+
 extension [Byte]: SQL.Query.Decodable {
     @inlinable
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
@@ -80,72 +88,56 @@ extension Float: SQL.Query.Decodable {
 extension Int: SQL.Query.Decodable {
     @inlinable
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
-        let n = try Int64(decoder: &decoder)
-        guard (Int64(Int.min)...Int64(Int.max)).contains(n) else { throw .overflow("\(n) as \(Self.self)") }
-        self.init(n)
+        try self.init(fitting: Int64(decoder: &decoder))
     }
 }
 
 extension Int8: SQL.Query.Decodable {
     @inlinable
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
-        let n = try Int64(decoder: &decoder)
-        guard (Int64(Int8.min)...Int64(Int8.max)).contains(n) else { throw .overflow("\(n) as \(Self.self)") }
-        self.init(n)
+        try self.init(fitting: Int64(decoder: &decoder))
     }
 }
 
 extension Int16: SQL.Query.Decodable {
     @inlinable
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
-        let n = try Int64(decoder: &decoder)
-        guard (Int64(Int16.min)...Int64(Int16.max)).contains(n) else { throw .overflow("\(n) as \(Self.self)") }
-        self.init(n)
+        try self.init(fitting: Int64(decoder: &decoder))
     }
 }
 
 extension Int32: SQL.Query.Decodable {
     @inlinable
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
-        let n = try Int64(decoder: &decoder)
-        guard (Int64(Int32.min)...Int64(Int32.max)).contains(n) else { throw .overflow("\(n) as \(Self.self)") }
-        self.init(n)
+        try self.init(fitting: Int64(decoder: &decoder))
     }
 }
 
 extension UInt: SQL.Query.Decodable {
     @inlinable
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
-        let n = try UInt64(decoder: &decoder)
-        guard let value = Self(exactly: n) else { throw .overflow("\(n) as \(Self.self)") }
-        self = value
+        try self.init(fitting: UInt64(decoder: &decoder))
     }
 }
 
 extension UInt8: SQL.Query.Decodable {
     @inlinable
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
-        let n = try UInt64(decoder: &decoder)
-        guard (UInt64(UInt8.min)...UInt64(UInt8.max)).contains(n) else { throw .overflow("\(n) as \(Self.self)") }
-        self.init(n)
+        try self.init(fitting: UInt64(decoder: &decoder))
     }
 }
 
 extension UInt16: SQL.Query.Decodable {
     @inlinable
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
-        let n = try UInt64(decoder: &decoder)
-        guard (UInt64(UInt16.min)...UInt64(UInt16.max)).contains(n) else { throw .overflow("\(n) as \(Self.self)") }
-        self.init(n)
+        try self.init(fitting: UInt64(decoder: &decoder))
     }
 }
 
 extension UInt32: SQL.Query.Decodable {
     @inlinable
     public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
-        let n = try UInt64(decoder: &decoder)
-        guard (UInt64(UInt32.min)...UInt64(UInt32.max)).contains(n) else { throw .overflow("\(n) as \(Self.self)") }
-        self.init(n)
+        try self.init(fitting: UInt64(decoder: &decoder))
     }
 }
 

@@ -55,6 +55,10 @@ extension [_PageTerm] {
         }
     }
 
+    var direction: Order.Direction {
+        reduce(.ascending) { $1.direction }
+    }
+
     func condition<each Value: SQL.Query.Representable & SQL.Query.Expression>(
         after last: (repeat (each Value).QueryOutput)?,
         as _: (repeat each Value).Type

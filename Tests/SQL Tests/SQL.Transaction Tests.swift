@@ -13,7 +13,28 @@ extension `SQL.Transaction Tests` {
         init(_ error: ISO.`9075`.`3`.Error) { self = .database(error) }
     }
 
+    struct Refusing: SQL.Transaction {
+        func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(Refusal) -> Int { throw .rule }
+    }
+
+    struct Answering: SQL.Transaction {
+        func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(Refusal) -> Int { 7 }
+    }
+
     @Suite(.timeLimit(.minutes(1))) struct Test {
+        @Test func `A transaction gives its value, its own failure, or the database's error as that failure`() async throws {
+            let database = SQL.Recording()
+            #expect(try await database.read(Answering()) == 7)
+            #expect(try await database.write(Answering()) == 7)
+            await #expect(throws: Refusal.rule) { try await database.read(Refusing()) }
+            await #expect(throws: Refusal.rule) { try await database.write(Refusing()) }
+            database.fail(.decoding("refused"))
+            await #expect(throws: Refusal.database(.decoding("refused"))) { try await database.read(Answering()) }
+            database.fail(.decoding("refused"))
+            await #expect(throws: Refusal.database(.decoding("refused"))) { try await database.write(Answering()) }
+            #expect(database.scopes == [.read, .write, .read, .write, .read, .write])
+        }
+
         @Test func `A lifted read runs in a read scope and returns the body's value`() async throws {
             let database = SQL.Recording()
             let value = try await database.read(lifting: Refusal.self) { (_: borrowing SQL.Recording.Connection) throws(Refusal) in 7 }

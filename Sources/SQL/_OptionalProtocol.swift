@@ -45,7 +45,7 @@ extension Optional: SQL.Query.Expression where Wrapped: SQL.Query.Expression {
     }
 
     public var _allFragments: [ISO.`9075`.`2`.Fragment] {
-        self?._allFragments ?? Array(repeating: "NULL", count: Int(clamping: Self._columnWidth))
+        self?._allFragments ?? Array(repeating: "NULL", count: Int(clamping: Self._columnWidth.rawValue))
     }
 }
 

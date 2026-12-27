@@ -35,8 +35,7 @@ extension SQL.Query.Decoder where Self: ~Escapable {
     @inlinable
     public mutating func decode(_ columnType: UInt64.Type) throws(SQL.Query.Decoding.Error) -> UInt64? {
         try decode(Int64.self).map { value throws(SQL.Query.Decoding.Error) in
-            guard let unsigned = UInt64(exactly: value) else { throw .overflow("\(value) as UInt64") }
-            return unsigned
+            try UInt64(fitting: value)
         }
     }
 
