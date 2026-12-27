@@ -23,6 +23,23 @@ private func messages(
     return context.diagnostics.map(\.message)
 }
 
+private func fixes(of source: String) -> [String] {
+    let file = Parser.parse(source: source)
+    let context = BasicMacroExpansionContext(
+        sourceFiles: [file: .init(moduleName: "TestModule", fullFilePath: "test.swift")]
+    )
+    _ = file.expand(
+        macros: ["Table": TableMacro.self],
+        contextGenerator: { syntax in
+            BasicMacroExpansionContext(sharingWith: context, lexicalContext: syntax.allMacroLexicalContexts())
+        }
+    )
+    return context.diagnostics.flatMap(\.fixIts).flatMap(\.changes).compactMap { change in
+        guard case .replace(_, let new) = change else { return nil }
+        return new.trimmedDescription
+    }
+}
+
 private func expansion(of source: String) -> String {
     let file = Parser.parse(source: source)
     let context = BasicMacroExpansionContext(
@@ -98,6 +115,24 @@ extension `SQL Macros Tests` {
         @Test func `a second primary key is refused`() {
             let found = messages(of: "@Table struct Box { @Column(primaryKey: true) let a: Int; @Column(primaryKey: true) let b: Int }")
             #expect(found.contains { $0.hasPrefix("'@Table' only supports a single primary key field") })
+        }
+
+        @Test func `the fix for a second primary key takes the argument away, and empty parentheses with it`() {
+            #expect(fixes(of: "@Table struct Box { @Column(primaryKey: true) let a: Int; @Column(primaryKey: true) let b: Int }") == ["@Column"])
+            #expect(
+                fixes(of: #"@Table struct Box { @Column(primaryKey: true) let a: Int; @Column("c", primaryKey: true) let b: Int }"#) == [#"@Column("c")"#]
+            )
+        }
+
+        @Test func `the fix for lazyInitializable on an optional column takes the argument away`() {
+            #expect(fixes(of: "@Table struct Box { let id: Int; @Column(lazyInitializable: true) var a: Int? }") == ["@Column"])
+            #expect(fixes(of: #"@Table struct Box { let id: Int; @Column("b", lazyInitializable: true) var a: Int? }"#) == [#"@Column("b")"#])
+        }
+
+        @Test func `a draft of something that is no type literal is refused`() {
+            for source in ["@_Draft(5) struct Box { let id: Int }", "@_Draft(note) struct Box { let id: Int }"] {
+                #expect(messages(of: source, macros: ["_Draft": TableMacro.self]).contains("Argument must be a type literal"))
+            }
         }
 
         @Test func `a generated column declared with var is refused`() {

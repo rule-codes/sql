@@ -33,17 +33,6 @@ extension ColumnCheckGroupMacro: PeerMacro {
                 default:
                     continue
                 }
-                var newAttribute = attribute
-                var kept = Array(arguments).filter { $0 != argument }
-                if var last = kept.popLast() {
-                    last.trailingComma = nil
-                    newAttribute.arguments = .argumentList(LabeledExprListSyntax(kept + [last]))
-                } else {
-                    newAttribute.leftParen = nil
-                    newAttribute.arguments = nil
-                    newAttribute.rightParen = nil
-                    newAttribute.trailingTrivia = attribute.trailingTrivia
-                }
                 context.report(
                     .error(
                         message,
@@ -51,7 +40,7 @@ extension ColumnCheckGroupMacro: PeerMacro {
                         fixIts: [
                             .replacing(
                                 Syntax(attribute),
-                                with: Syntax(newAttribute),
+                                with: Syntax(attribute.removing(argument, from: arguments)),
                                 "Remove '\(argument.trimmed.with(\.trailingComma, nil))'"
                             )
                         ]

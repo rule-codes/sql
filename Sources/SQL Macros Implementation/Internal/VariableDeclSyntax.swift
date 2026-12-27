@@ -1,4 +1,5 @@
 import SwiftSyntax
+import SwiftSyntaxBuilder
 
 extension VariableDeclSyntax {
     func hasMacroApplication(_ name: String) -> Bool {
@@ -41,5 +42,50 @@ extension VariableDeclSyntax {
             }
         )
         return variable
+    }
+}
+
+extension VariableDeclSyntax {
+    private func columns(_ change: (AttributeSyntax) -> AttributeSyntax) -> Self {
+        with(
+            \.attributes,
+            AttributeListSyntax(
+                attributes.map { element in
+                    guard case .attribute(let attribute) = element, attribute.attributeName.as(IdentifierTypeSyntax.self)?.name.text == "Column"
+                    else { return element }
+                    return .attribute(change(attribute.trimmed))
+                }
+            )
+        )
+    }
+
+    func unkeyed() -> Self {
+        columns { attribute in
+            var arguments: [LabeledExprSyntax] = []
+            if case .argumentList(let list) = attribute.arguments {
+                arguments = list.map { $0.label?.text == "primaryKey" ? $0.with(\.expression, ExprSyntax(BooleanLiteralExprSyntax(false))) : $0.optional() }
+            }
+            if !arguments.contains(where: { $0.label?.text == "primaryKey" }) {
+                if let last = arguments.popLast() {
+                    arguments.append(last.with(\.trailingComma, .commaToken(trailingTrivia: .space)))
+                }
+                arguments.append(LabeledExprSyntax(label: "primaryKey", expression: BooleanLiteralExprSyntax(false)))
+            }
+            return
+                attribute
+                .with(\.leftParen, .leftParenToken())
+                .with(\.arguments, .argumentList(LabeledExprListSyntax(arguments)))
+                .with(\.rightParen, .rightParenToken())
+        }
+    }
+
+    func lazy() -> Self {
+        columns { attribute in
+            var attribute = attribute
+            if case .argumentList(let arguments) = attribute.arguments {
+                attribute.arguments = .argumentList(LabeledExprListSyntax(arguments.map { $0.optional() }))
+            }
+            return attribute.with(\.trailingTrivia, .space)
+        }
     }
 }

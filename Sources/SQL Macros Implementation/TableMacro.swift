@@ -24,30 +24,20 @@ extension TableMacro: ExtensionMacro {
         if node.attributeName.identifier == "Selection",
             let tableNode = declaration.macroApplication(for: "Table")
         {
-            context.diagnose(
-                Diagnostic(
-                    node: node,
-                    message: MacroExpansionWarningMessage(
-                        """
-                        '@Table' and '@Selection' should not be applied together
+            context.report(
+                .warning(
+                    """
+                    '@Table' and '@Selection' should not be applied together
 
-                        Apply '@Table' to types representing stored tables, virtual tables, and database views.
+                    Apply '@Table' to types representing stored tables, virtual tables, and database views.
 
-                        Apply '@Selection' to types representing multiple columns that can be selected from a \
-                        table or query, and types that represent common table expressions.
-                        """
-                    ),
+                    Apply '@Selection' to types representing multiple columns that can be selected from a \
+                    table or query, and types that represent common table expressions.
+                    """,
+                    at: Syntax(node),
                     fixIts: [
-                        .replace(
-                            message: MacroExpansionFixItMessage("Remove '@Selection'"),
-                            oldNode: node,
-                            newNode: TokenSyntax("")
-                        ),
-                        .replace(
-                            message: MacroExpansionFixItMessage("Remove '@Table'"),
-                            oldNode: tableNode,
-                            newNode: TokenSyntax("")
-                        ),
+                        .replacing(Syntax(node), with: Syntax(TokenSyntax("")), "Remove '@Selection'"),
+                        .replacing(Syntax(tableNode), with: Syntax(TokenSyntax("")), "Remove '@Table'"),
                     ]
                 )
             )
@@ -57,76 +47,47 @@ extension TableMacro: ExtensionMacro {
             declaration.isTableMacroSupported,
             declaration.declarationName != nil
         else {
-            context.diagnose(
-                Diagnostic(
-                    node: declaration.introducer,
-                    message: MacroExpansionErrorMessage(
-                        "'@\(attributeName)' can only be applied to struct and enum types"
-                    )
-                )
+            context.report(
+                .error("'@\(attributeName)' can only be applied to struct and enum types", at: Syntax(declaration.introducer))
             )
             return []
         }
 
         var all: [TokenSyntax] = []
-        var columnsProperties: [DeclSyntax] = []
         var diagnostics: [Diagnostic] = []
 
-        var draftTableType: TypeSyntax?
-        var primaryKey:
-            (
-                identifier: TokenSyntax,
-                label: TokenSyntax?,
-                queryOutputType: TypeSyntax?,
-                queryValueType: TypeSyntax?
-            )?
+        let isDraft = node.attributeName.identifier == "_Draft"
+        var primaryKey: (identifier: TokenSyntax, label: TokenSyntax?)?
         let selfRewriter = SelfRewriter(
             selfEquivalent: type.as(IdentifierTypeSyntax.self)?.name ?? "QueryValue"
         )
         let hasExplicitPrimaryKey = declaration.hasExplicitPrimaryKey
         if case .argumentList(let arguments) = node.arguments {
-            for argumentIndex in arguments.indices {
-                let argument = arguments[argumentIndex]
+            for argument in arguments {
                 switch argument.label {
                 case nil:
-                    if node.attributeName.identifier == "_Draft" {
-                        if let base = argument.expression.cast(MemberAccessExprSyntax.self).base {
-                            draftTableType = TypeSyntax("\(base.trimmed)")
+                    if isDraft {
+                        if argument.expression.as(MemberAccessExprSyntax.self)?.base == nil {
+                            diagnostics.append(.error("Argument must be a type literal", at: Syntax(argument.expression)))
                         }
                     } else if !argument.expression.isNonEmptyStringLiteral {
-                        diagnostics.append(
-                            Diagnostic(
-                                node: argument.expression,
-                                message: MacroExpansionErrorMessage(
-                                    "Argument must be a non-empty string literal"
-                                )
-                            )
-                        )
+                        diagnostics.append(.unnamed(argument.expression))
                     }
 
                 case .some(let label) where label.text == "schema":
                     if !argument.expression.isNonEmptyStringLiteral {
-                        diagnostics.append(
-                            Diagnostic(
-                                node: argument.expression,
-                                message: MacroExpansionErrorMessage(
-                                    "Argument must be a non-empty string literal"
-                                )
-                            )
-                        )
+                        diagnostics.append(.unnamed(argument.expression))
                     }
 
-                case let argument?:
-                    diagnostics.append(
-                        Diagnostic(node: argument, message: MacroExpansionErrorMessage("Unexpected argument: \(argument)"))
-                    )
+                case let label?:
+                    diagnostics.append(.unexpected(label))
                 }
             }
         }
 
         let access = Self.access(of: declaration, in: context)
 
-        var initDecoder: DeclSyntax?
+        var initDecoder: String?
         if declaration.is(StructDeclSyntax.self) {
             var decodings: [String] = []
             var decodingUnwrappings: [String] = []
@@ -144,14 +105,7 @@ extension TableMacro: ExtensionMacro {
                         .trimmed
                 else {
                     diagnostics.append(
-                        Diagnostic(
-                            node: property,
-                            message: MacroExpansionErrorMessage(
-                                """
-                                Table property must contain a single value representing one or more columns
-                                """
-                            )
-                        )
+                        .error("Table property must contain a single value representing one or more columns", at: Syntax(property))
                     )
                     continue
                 }
@@ -160,19 +114,14 @@ extension TableMacro: ExtensionMacro {
                     continue
                 }
 
-                var columnName = ExprSyntax(
-                    StringLiteralExprSyntax(content: identifier.text.trimmingBackticks())
-                )
                 var columnQueryValueType =
                     (binding.typeAnnotation?.type.trimmed
                     ?? binding.initializer?.value.literalType)
                     .map { $0.rewritten(selfRewriter) }
-                var columnQueryOutputType = columnQueryValueType
                 var isPrimaryKey =
                     !hasExplicitPrimaryKey && primaryKey == nil && identifier.text == "id"
                 var isEphemeral = false
                 var isExplicitColumn = false
-                var isGenerated = false
 
                 for attribute in property.attributes {
                     guard
@@ -188,22 +137,12 @@ extension TableMacro: ExtensionMacro {
                         case .argumentList(let arguments) = attribute.arguments
                     else { continue }
 
-                    for argumentIndex in arguments.indices {
-                        let argument = arguments[argumentIndex]
-
+                    for argument in arguments {
                         switch argument.label {
                         case nil:
                             if !argument.expression.isNonEmptyStringLiteral {
-                                diagnostics.append(
-                                    Diagnostic(
-                                        node: argument.expression,
-                                        message: MacroExpansionErrorMessage(
-                                            "Argument must be a non-empty string literal"
-                                        )
-                                    )
-                                )
+                                diagnostics.append(.unnamed(argument.expression))
                             }
-                            columnName = argument.expression
 
                         case .some(let label) where label.text == "as":
                             guard
@@ -213,20 +152,11 @@ extension TableMacro: ExtensionMacro {
                                 memberAccess.declName.baseName.tokenKind == .keyword(.self),
                                 let base = memberAccess.base
                             else {
-                                diagnostics.append(
-                                    Diagnostic(
-                                        node: argument.expression,
-                                        message: MacroExpansionErrorMessage(
-                                            "Argument 'as' must be a type literal"
-                                        )
-                                    )
-                                )
+                                diagnostics.append(.error("Argument 'as' must be a type literal", at: Syntax(argument.expression)))
                                 continue
                             }
 
-                            columnQueryValueType =
-                                "\(raw: base.rewritten(selfRewriter).trimmedDescription)"
-                            columnQueryOutputType = "\(columnQueryValueType).QueryOutput"
+                            columnQueryValueType = TypeSyntax.parsed(base.rewritten(selfRewriter).trimmedDescription)
 
                         case .some(let label) where label.text == "primaryKey":
                             guard
@@ -238,46 +168,20 @@ extension TableMacro: ExtensionMacro {
                                 break
                             }
                             if let primaryKey, let originalLabel = primaryKey.label {
-                                var newArguments = arguments
-                                newArguments.remove(at: argumentIndex)
                                 diagnostics.append(
-                                    Diagnostic(
-                                        node: label,
-                                        message: MacroExpansionErrorMessage(
-                                            """
-                                            '@Table' only supports a single primary key field; use '@Selection' to \
-                                            define a type representing a composite primary key
-                                            """
-                                        ),
-                                        notes: [
-                                            Note(
-                                                node: Syntax(originalLabel),
-                                                position: originalLabel.position,
-                                                message: MacroExpansionNoteMessage(
-                                                    "Primary key already applied to '\(primaryKey.identifier)'"
-                                                )
-                                            )
-                                        ],
-                                        fixIt: .replace(
-                                            message: MacroExpansionFixItMessage(
-                                                "Remove 'primaryKey: true'"
-                                            ),
-                                            oldNode: attribute,
-                                            newNode: attribute.with(
-                                                \.arguments,
-                                                .argumentList(newArguments)
-                                            )
-                                        )
+                                    .error(
+                                        """
+                                        '@Table' only supports a single primary key field; use '@Selection' to \
+                                        define a type representing a composite primary key
+                                        """,
+                                        at: Syntax(label),
+                                        notes: [.note("Primary key already applied to '\(primaryKey.identifier)'", at: Syntax(originalLabel), position: originalLabel.position)],
+                                        fixIts: [.replacing(Syntax(attribute), with: Syntax(attribute.removing(argument, from: arguments)), "Remove 'primaryKey: true'")]
                                     )
                                 )
                             }
                             isPrimaryKey = true
-                            primaryKey = (
-                                identifier: identifier,
-                                label: label,
-                                queryOutputType: columnQueryOutputType,
-                                queryValueType: columnQueryValueType
-                            )
+                            primaryKey = (identifier: identifier, label: label)
 
                         case .some(let label) where label.text == "generated":
                             guard
@@ -292,69 +196,34 @@ extension TableMacro: ExtensionMacro {
                             guard property.bindingSpecifier.tokenKind == .keyword(.let)
                             else {
                                 diagnostics.append(
-                                    Diagnostic(
-                                        node: property.bindingSpecifier,
-                                        message: MacroExpansionErrorMessage(
-                                            "Generated column property must be declared with a 'let'"
-                                        ),
-                                        fixIt: .replace(
-                                            message: MacroExpansionFixItMessage(
+                                    .error(
+                                        "Generated column property must be declared with a 'let'",
+                                        at: Syntax(property.bindingSpecifier),
+                                        fixIts: [
+                                            .replacing(
+                                                Syntax(property.bindingSpecifier),
+                                                with: Syntax(property.bindingSpecifier.with(\.tokenKind, .keyword(.let))),
                                                 "Replace 'var' with 'let'"
-                                            ),
-                                            oldNode: Syntax(property.bindingSpecifier),
-                                            newNode: Syntax(
-                                                property.bindingSpecifier.with(
-                                                    \.tokenKind,
-                                                    .keyword(.let)
-                                                )
                                             )
-                                        )
+                                        ]
                                     )
                                 )
                                 continue
                             }
-                            isGenerated = true
 
                         case .some(let label) where label.text == "lazyInitializable":
-                            guard
-                                draftTableType == nil,
-                                binding.typeAnnotation?.type.isOptionalType == true
+                            guard !isDraft, binding.typeAnnotation?.type.isOptionalType == true
                             else { break }
-                            var newAttribute = attribute
-                            var newArguments = arguments
-                            newArguments.remove(at: argumentIndex)
-                            if newArguments.isEmpty {
-                                newAttribute.leftParen = nil
-                                newAttribute.arguments = nil
-                                newAttribute.rightParen = nil
-                            } else {
-                                newArguments[newArguments.index(before: newArguments.endIndex)]
-                                    .trailingComma = nil
-                                newAttribute.arguments = .argumentList(newArguments)
-                            }
-                            context.diagnose(
-                                Diagnostic(
-                                    node: argument,
-                                    message: MacroExpansionWarningMessage(
-                                        """
-                                        Argument 'lazyInitializable' has no effect on optional column \
-                                        '\(identifier.text)'
-                                        """
-                                    ),
-                                    fixIt: .replace(
-                                        message: MacroExpansionFixItMessage(
-                                            "Remove 'lazyInitializable'"
-                                        ),
-                                        oldNode: Syntax(attribute),
-                                        newNode: Syntax(newAttribute)
-                                    )
+                            context.report(
+                                .warning(
+                                    "Argument 'lazyInitializable' has no effect on optional column '\(identifier.text)'",
+                                    at: Syntax(argument),
+                                    fixIts: [.replacing(Syntax(attribute), with: Syntax(attribute.removing(argument, from: arguments)), "Remove 'lazyInitializable'")]
                                 )
                             )
 
-                        case let argument?:
-                            diagnostics.append(
-                                Diagnostic(node: argument, message: MacroExpansionErrorMessage("Unexpected argument: \(argument)"))
-                            )
+                        case let label?:
+                            diagnostics.append(.unexpected(label))
                         }
                     }
                 }
@@ -362,35 +231,9 @@ extension TableMacro: ExtensionMacro {
                 else { continue }
 
                 if isPrimaryKey, primaryKey?.identifier.text != identifier.text {
-                    primaryKey = (
-                        identifier: identifier,
-                        label: nil,
-                        queryOutputType: columnQueryOutputType,
-                        queryValueType: columnQueryValueType
-                    )
+                    primaryKey = (identifier: identifier, label: nil)
                 }
 
-                let tableColumnType = isGenerated ? "SQL.Columns.Generated" : "_TableColumn"
-                let tableColumnInitializer = isGenerated ? "" : ".for"
-                func appendColumnProperty(primaryKey: Bool = false) {
-                    columnsProperties.append(
-                        """
-                        @\(macrosModuleName)::\(raw: primaryKey ? "_PrimaryKeyDefault" : "_ColumnDefinition") \
-                        \(raw: access)var \(primaryKey ? "primaryKey" : identifier) = \
-                        \(moduleName)::\(raw: tableColumnType)<\
-                        QueryValue, \
-                        \(raw: columnQueryValueType?.trimmedDescription ?? "_")\
-                        >\(raw: tableColumnInitializer)(\
-                        \(columnName), \
-                        keyPath: \\QueryValue.\(identifier)\
-                        )
-                        """
-                    )
-                }
-                appendColumnProperty()
-                if isPrimaryKey {
-                    appendColumnProperty(primaryKey: true)
-                }
                 all.append(identifier)
                 let decodeArgument = "Self.columns.\(identifier)"
                 if columnQueryValueType.map(\.isOptionalType) ?? false {
@@ -400,19 +243,11 @@ extension TableMacro: ExtensionMacro {
                         """
                     )
                 } else {
-                    if binding.initializer != nil {
-                        decodings.append(
-                            """
-                            let \(identifier) = try decoder.decode(\(decodeArgument))
-                            """
-                        )
-                    } else {
-                        decodings.append(
-                            """
-                            let \(identifier) = try decoder.decode(\(decodeArgument))
-                            """
-                        )
-                    }
+                    decodings.append(
+                        """
+                        let \(identifier) = try decoder.decode(\(decodeArgument))
+                        """
+                    )
                     decodingUnwrappings.append(
                         """
                         guard let \(identifier) else {
@@ -428,10 +263,9 @@ extension TableMacro: ExtensionMacro {
                 }
             }
             initDecoder = """
-
-                \(raw: access)\(nonisolated)\
+                \(access)\(nonisolated)\
                 init(decoder: inout some \(moduleName)::SQL.Query.Decoder & ~Swift.Escapable) throws(\(moduleName)::SQL.Query.Decoding.Error) {
-                \(raw: (decodings + decodingUnwrappings + decodingAssignments).joined(separator: "\n"))
+                \((decodings + decodingUnwrappings + decodingAssignments).joined(separator: "\n"))
                 }
                 """
         } else if declaration.is(EnumDeclSyntax.self) {
@@ -447,15 +281,7 @@ extension TableMacro: ExtensionMacro {
                     let parameter = parameters.first
                 else {
                     diagnostics.append(
-                        Diagnostic(
-                            node: caseDecl,
-                            message: MacroExpansionErrorMessage(
-                                """
-                                Table case must contain a single associated value representing one or more \
-                                columns
-                                """
-                            )
-                        )
+                        .error("Table case must contain a single associated value representing one or more columns", at: Syntax(caseDecl))
                     )
                     continue
                 }
@@ -465,10 +291,6 @@ extension TableMacro: ExtensionMacro {
                     diagnostics.append(reserved)
                     continue
                 }
-                var columnName = ExprSyntax(
-                    StringLiteralExprSyntax(content: identifier.text.trimmingBackticks())
-                )
-                var columnQueryValueType = parameter.type.trimmed.rewritten(selfRewriter)
                 var isExplicitColumn = false
 
                 for attribute in caseDecl.attributes {
@@ -481,16 +303,10 @@ extension TableMacro: ExtensionMacro {
                         attributeName != "Ephemeral"
                     else {
                         diagnostics.append(
-                            Diagnostic(
-                                node: attribute,
-                                message: MacroExpansionErrorMessage(
-                                    "Table case cannot be ephemeral"
-                                ),
-                                fixIt: .replace(
-                                    message: MacroExpansionFixItMessage("Remove '@Ephemeral'"),
-                                    oldNode: attribute,
-                                    newNode: TokenSyntax("")
-                                )
+                            .error(
+                                "Table case cannot be ephemeral",
+                                at: Syntax(attribute),
+                                fixIts: [.replacing(Syntax(attribute), with: Syntax(TokenSyntax("")), "Remove '@Ephemeral'")]
                             )
                         )
                         continue
@@ -502,22 +318,12 @@ extension TableMacro: ExtensionMacro {
                         case .argumentList(let arguments) = attribute.arguments
                     else { continue }
 
-                    for argumentIndex in arguments.indices {
-                        let argument = arguments[argumentIndex]
-
+                    for argument in arguments {
                         switch argument.label {
                         case nil:
                             if !argument.expression.isNonEmptyStringLiteral {
-                                diagnostics.append(
-                                    Diagnostic(
-                                        node: argument.expression,
-                                        message: MacroExpansionErrorMessage(
-                                            "Argument must be a non-empty string literal"
-                                        )
-                                    )
-                                )
+                                diagnostics.append(.unnamed(argument.expression))
                             }
-                            columnName = argument.expression
 
                         case .some(let label) where label.text == "as":
                             guard
@@ -525,79 +331,27 @@ extension TableMacro: ExtensionMacro {
                                     MemberAccessExprSyntax.self
                                 ),
                                 memberAccess.declName.baseName.tokenKind == .keyword(.self),
-                                let base = memberAccess.base
+                                memberAccess.base != nil
                             else {
-                                diagnostics.append(
-                                    Diagnostic(
-                                        node: argument.expression,
-                                        message: MacroExpansionErrorMessage(
-                                            "Argument 'as' must be a type literal"
-                                        )
-                                    )
-                                )
+                                diagnostics.append(.error("Argument 'as' must be a type literal", at: Syntax(argument.expression)))
                                 continue
                             }
 
-                            columnQueryValueType =
-                                "\(raw: base.rewritten(selfRewriter).trimmedDescription)"
-
                         case .some(let label) where label.text == "primaryKey":
-                            diagnostics.append(
-                                Diagnostic(
-                                    node: argument.expression,
-                                    message: MacroExpansionErrorMessage(
-                                        "Argument 'primaryKey' is not supported on enum table columns"
-                                    )
-                                )
-                            )
-                            continue
+                            diagnostics.append(.unsupported("primaryKey", argument.expression))
 
                         case .some(let label) where label.text == "generated":
-                            diagnostics.append(
-                                Diagnostic(
-                                    node: argument.expression,
-                                    message: MacroExpansionErrorMessage(
-                                        "Argument 'generated' is not supported on enum table columns"
-                                    )
-                                )
-                            )
-                            continue
+                            diagnostics.append(.unsupported("generated", argument.expression))
 
                         case .some(let label) where label.text == "lazyInitializable":
-                            diagnostics.append(
-                                Diagnostic(
-                                    node: argument.expression,
-                                    message: MacroExpansionErrorMessage(
-                                        "Argument 'lazyInitializable' is not supported on enum table columns"
-                                    )
-                                )
-                            )
-                            continue
+                            diagnostics.append(.unsupported("lazyInitializable", argument.expression))
 
-                        case let argument?:
-                            diagnostics.append(
-                                Diagnostic(node: argument, message: MacroExpansionErrorMessage("Unexpected argument: \(argument)"))
-                            )
+                        case let label?:
+                            diagnostics.append(.unexpected(label))
                         }
                     }
                 }
 
-                func appendColumnProperty(primaryKey: Bool = false) {
-                    columnsProperties.append(
-                        """
-                        @\(macrosModuleName)::_ColumnDefinition \
-                        \(raw: access)var \(primaryKey ? "primaryKey" : identifier) = \
-                        \(moduleName)::_CaseColumn<\
-                        QueryValue, \
-                        \(raw: columnQueryValueType.trimmedDescription)\
-                        >.for(\
-                        \(columnName), \
-                        keyPath: \\QueryValue._$\(raw: identifier.text.trimmingBackticks())\
-                        )
-                        """
-                    )
-                }
-                appendColumnProperty()
                 all.append(identifier)
                 decodings.append(
                     """
@@ -619,29 +373,24 @@ extension TableMacro: ExtensionMacro {
                 )
             }
             initDecoder = """
-
-                \(raw: access)\(nonisolated)init(decoder: inout some \(moduleName)::SQL.Query.Decoder & ~Swift.Escapable) throws(\(moduleName)::SQL.Query.Decoding.Error) {
-                \(raw: decodings.joined(separator: "\n"))
-                \(raw: decodingAssignments.joined(separator: " else ")) else {
+                \(access)\(nonisolated)init(decoder: inout some \(moduleName)::SQL.Query.Decoder & ~Swift.Escapable) throws(\(moduleName)::SQL.Query.Decoding.Error) {
+                \(decodings.joined(separator: "\n"))
+                \(decodingAssignments.joined(separator: " else ")) else {
                 throw \(moduleName)::SQL.Query.Decoding.Error.missingRequiredColumn
                 }
                 }
                 """
         }
 
-        var initFromOther: DeclSyntax?
-        if draftTableType != nil {
-            initFromOther = """
+        let initFromOther = """
+            \(access)\(nonisolated)init(_ other: SourceTable) {
+            \(all.map { "self.\($0) = other.\($0)" }.joined(separator: "\n"))
+            }
+            """
 
-                \(raw: access)\(nonisolated)init(_ other: SourceTable) {
-                \(all.map { "self.\($0) = other.\($0)" as ExprSyntax }, separator: "\n")
-                }
-                """
-        }
-
-        var conformances: [TypeSyntax] = []
-        var protocolNames: [TokenSyntax] =
-            draftTableType != nil
+        var conformances: [String] = []
+        var protocolNames: [String] =
+            isDraft
             ? []
             : primaryKey != nil
                 ? ["SQL.Table", "SQL.Keyed.Table"]
@@ -652,7 +401,7 @@ extension TableMacro: ExtensionMacro {
         if let inheritanceClause = declaration.inheritanceClause {
             let inherited = Set(inheritanceClause.inheritedTypes.map(\.type.trimmedDescription))
             for type in protocolNames {
-                if !(inherited.contains(type.text) || inherited.contains("\(moduleName)::\(type)")) {
+                if !(inherited.contains(type) || inherited.contains("\(moduleName)::\(type)")) {
                     conformances.append("\(moduleName)::\(type)")
                 }
             }
@@ -660,53 +409,34 @@ extension TableMacro: ExtensionMacro {
             conformances = protocolNames.map { "\(moduleName)::\($0)" }
         }
 
-        if columnsProperties.isEmpty {
-            diagnostics.append(
-                Diagnostic(
-                    node: node,
-                    message: MacroExpansionErrorMessage(
-                        declaration.is(EnumDeclSyntax.self)
-                            ? """
-                            '@\(attributeName)' requires at least one case to be defined on '\(type)'
-                            """
-                            : """
-                            '@\(attributeName)' requires at least one stored column property to be defined \
-                            on '\(type)'
-                            """
-                    )
-                )
-            )
+        if all.isEmpty {
+            let missing = declaration.is(EnumDeclSyntax.self) ? "case" : "stored column property"
+            diagnostics.append(.error("'@\(attributeName)' requires at least one \(missing) to be defined on '\(type)'", at: Syntax(node)))
         }
 
         guard diagnostics.isEmpty else {
-            diagnostics.forEach(context.diagnose)
+            for diagnostic in diagnostics { context.report(diagnostic) }
             return []
         }
 
-        if draftTableType == nil {
+        if !isDraft {
             conformances.append("\(moduleName)::SQL.Query.Partial")
             conformances.append("\(moduleName)::_SelectSource")
         }
 
-        var extensionMembers: [DeclSyntax] = []
-        if let initDecoder {
-            extensionMembers.append(initDecoder)
-        }
-        if let initFromOther {
-            extensionMembers.append(initFromOther)
-        }
+        let extensionMembers = [initDecoder, isDraft ? initFromOther : nil].compactMap { $0 }
 
         return [
-            DeclSyntax(
+            DeclSyntax.parsed(
                 """
-                \(Algebra.Shape.Syntax.Availability.attributes(of: declaration.attributes))\(nonisolated)extension \(type)\
-                \(conformances.isEmpty ? "" : ": \(conformances, separator: ", ")") {
-                \(raw: extensionMembers.map(\.trimmedDescription).joined(separator: "\n"))
+                \(Algebra.Shape.Syntax.Availability.attributes(of: declaration.attributes)?.description ?? "")\(nonisolated)extension \(type)\
+                \(conformances.isEmpty ? "" : ": \(conformances.joined(separator: ", "))") {
+                \(extensionMembers.joined(separator: "\n"))
                 }
                 """
             )
-            .cast(ExtensionDeclSyntax.self)
-        ] as [ExtensionDeclSyntax]
+        ]
+        .compactMap { $0.as(ExtensionDeclSyntax.self) }
     }
 }
 
@@ -733,12 +463,12 @@ extension TableMacro: MemberMacro {
         var allColumnNames: [TokenSyntax] = []
         var codingKeys: [(identifier: TokenSyntax, column: ExprSyntax?)] = []
         var codableEnumCases: [(identifier: TokenSyntax, label: TokenSyntax?, payloadType: TypeSyntax)] = []
-        var enumColumnChecks: [DeclSyntax] = []
+        var enumColumnChecks: [String] = []
         var caseAccessors: [DeclSyntax] = []
         var writable: [TokenSyntax] = []
         var selectedColumns: [(name: TokenSyntax, type: TypeSyntax?)] = []
-        var columnsProperties: [DeclSyntax] = []
-        var columnWidths: [ExprSyntax] = []
+        var columnsProperties: [String] = []
+        var columnWidths: [String] = []
         var expansionFailed = false
 
         var draftProperties: [DeclSyntax] = []
@@ -746,12 +476,10 @@ extension TableMacro: MemberMacro {
         var primaryKey:
             (
                 identifier: TokenSyntax,
-                label: TokenSyntax?,
-                queryOutputType: TypeSyntax?,
                 queryValueType: TypeSyntax?
             )?
         let selfRewriter = SelfRewriter(selfEquivalent: type.name)
-        var selectionInitializers: [DeclSyntax] = []
+        var selectionInitializers: [String] = []
         var columnTypesDecl: DeclSyntax?
         var columnWitnessDecl: DeclSyntax?
         var schemaName: ExprSyntax?
@@ -796,7 +524,6 @@ extension TableMacro: MemberMacro {
                     (binding.typeAnnotation?.type.trimmed
                     ?? binding.initializer?.value.literalType)
                     .map { $0.rewritten(selfRewriter) }
-                var columnQueryOutputType = columnQueryValueType
                 var isPrimaryKey =
                     !hasExplicitPrimaryKey
                     && primaryKey == nil
@@ -821,9 +548,7 @@ extension TableMacro: MemberMacro {
                         case .argumentList(let arguments) = attribute.arguments
                     else { continue }
 
-                    for argumentIndex in arguments.indices {
-                        let argument = arguments[argumentIndex]
-
+                    for argument in arguments {
                         switch argument.label {
                         case nil:
                             if !argument.expression.isNonEmptyStringLiteral {
@@ -843,9 +568,7 @@ extension TableMacro: MemberMacro {
                                 continue
                             }
 
-                            columnQueryValueType =
-                                "\(raw: base.rewritten(selfRewriter).trimmedDescription)"
-                            columnQueryOutputType = "\(columnQueryValueType).QueryOutput"
+                            columnQueryValueType = TypeSyntax.parsed(base.rewritten(selfRewriter).trimmedDescription)
 
                         case .some(let label) where label.text == "primaryKey":
                             guard
@@ -858,14 +581,10 @@ extension TableMacro: MemberMacro {
                             }
                             isPrimaryKey = true
                             if primaryKey != nil {
-                                var newArguments = arguments
-                                newArguments.remove(at: argumentIndex)
                                 expansionFailed = true
                             }
                             primaryKey = (
                                 identifier: identifier,
-                                label: label,
-                                queryOutputType: columnQueryOutputType,
                                 queryValueType: columnQueryValueType
                             )
 
@@ -885,9 +604,9 @@ extension TableMacro: MemberMacro {
                                 .tokenKind
                                 == .keyword(.true)
 
-                        case let argument?:
-                            context.diagnose(
-                                Diagnostic(node: argument, message: MacroExpansionErrorMessage("Unexpected argument: \(argument)"))
+                        case let label?:
+                            context.report(
+                                .unexpected(label)
                             )
                         }
                     }
@@ -906,17 +625,13 @@ extension TableMacro: MemberMacro {
                 if isPrimaryKey {
                     primaryKey = (
                         identifier: identifier,
-                        label: nil,
-                        queryOutputType: columnQueryOutputType,
                         queryValueType: columnQueryValueType
                     )
                 }
 
                 selectedColumns.append((identifier, columnQueryValueType))
                 columnWidths.append(
-                    columnQueryValueType.map {
-                        "\($0.asDesugaredOptionalType())._columnWidth" as ExprSyntax
-                    }
+                    columnQueryValueType.map { "\($0.asDesugaredOptionalType())._columnWidth" }
                         ?? "\(moduleName)::_columnWidth(\\Self.\(identifier))"
                 )
 
@@ -929,12 +644,12 @@ extension TableMacro: MemberMacro {
                 func appendColumnProperty(primaryKey: Bool = false) {
                     columnsProperties.append(
                         """
-                        @\(macrosModuleName)::\(raw: primaryKey ? "_PrimaryKeyDefault" : "_ColumnDefinition") \
-                        \(raw: access)var \(primaryKey ? "primaryKey" : identifier) = \
-                        \(moduleName)::\(raw: tableColumnType)<\
+                        @\(macrosModuleName)::\(primaryKey ? "_PrimaryKeyDefault" : "_ColumnDefinition") \
+                        \(access)var \(primaryKey ? "primaryKey" : identifier) = \
+                        \(moduleName)::\(tableColumnType)<\
                         QueryValue, \
-                        \(raw: columnQueryValueType?.trimmedDescription ?? "_")\
-                        >\(raw: tableColumnInitializer)(\
+                        \(columnQueryValueType?.trimmedDescription ?? "_")\
+                        >\(tableColumnInitializer)(\
                         \(columnName), \
                         keyPath: \\QueryValue.\(identifier)\
                         )
@@ -951,74 +666,13 @@ extension TableMacro: MemberMacro {
                     writable.append(identifier)
                     let isLazyInitializableColumn = isLazyInitializable ?? false
                     if let primaryKey, primaryKey.identifier == identifier {
-                        var property = property
-                        for attributeIndex in property.attributes.indices {
-                            guard
-                                var attribute = property.attributes[attributeIndex].as(
-                                    AttributeSyntax.self
-                                )?
-                                .trimmed,
-                                let attributeName = attribute.attributeName.as(
-                                    IdentifierTypeSyntax.self
-                                )?.name
-                                    .text,
-                                attributeName == "Column"
-                            else { continue }
-                            var hasPrimaryKeyArgument = false
-                            var arguments: LabeledExprListSyntax = []
-                            if case .argumentList(let list) = attribute.arguments {
-                                arguments = list
-                            }
-                            for argumentIndex in arguments.indices {
-                                var argument = arguments[argumentIndex]
-                                defer { arguments[argumentIndex] = argument }
-                                switch argument.label?.text {
-                                case "as":
-                                    if var expression = argument.expression.as(
-                                        MemberAccessExprSyntax.self
-                                    ) {
-                                        expression.base = "Optional<\(expression.base)>"
-                                        argument.expression = ExprSyntax(expression)
-                                    }
-
-                                case "primaryKey":
-                                    hasPrimaryKeyArgument = true
-                                    argument.expression = ExprSyntax(
-                                        BooleanLiteralExprSyntax(false)
-                                    )
-
-                                default:
-                                    break
-                                }
-                            }
-                            if !hasPrimaryKeyArgument {
-                                if !arguments.isEmpty {
-                                    arguments[arguments.index(before: arguments.endIndex)]
-                                        .trailingComma =
-                                        .commaToken(
-                                            trailingTrivia: .space
-                                        )
-                                }
-                                arguments.append(
-                                    LabeledExprSyntax(
-                                        label: "primaryKey",
-                                        expression: BooleanLiteralExprSyntax(false)
-                                    )
-                                )
-                            }
-                            if !arguments.isEmpty {
-                                attribute.leftParen = TokenSyntax.leftParenToken()
-                                attribute.arguments = .argumentList(arguments)
-                                attribute.rightParen = TokenSyntax.rightParenToken()
-                                property.attributes[attributeIndex] = .attribute(attribute)
-                            }
-                        }
+                        var property = property.unkeyed()
                         property = property.trimmed
                         var binding = binding
                         if let type = binding.typeAnnotation?.type.asOptionalType() {
                             binding.typeAnnotation?.type = type
                         } else if let value = binding.initializer?.value {
-                            binding.initializer?.value = "Optional(\(value.trimmed))"
+                            binding.initializer?.value = ExprSyntax.parsed("Optional(\(value.trimmed))")
                         }
                         property.bindings = [binding]
                         draftProperties.append(
@@ -1037,38 +691,7 @@ extension TableMacro: MemberMacro {
                         !type.isOptionalType
                     {
                         draftHasLazyColumn = true
-                        var property = property
-                        for attributeIndex in property.attributes.indices {
-                            guard
-                                var attribute = property.attributes[attributeIndex].as(
-                                    AttributeSyntax.self
-                                )?
-                                .trimmed,
-                                let attributeName = attribute.attributeName.as(
-                                    IdentifierTypeSyntax.self
-                                )?.name
-                                    .text,
-                                attributeName == "Column"
-                            else { continue }
-                            if case .argumentList(var arguments) = attribute.arguments {
-                                for argumentIndex in arguments.indices {
-                                    var argument = arguments[argumentIndex]
-                                    defer { arguments[argumentIndex] = argument }
-                                    if argument.label?.text == "as",
-                                        var expression = argument.expression.as(
-                                            MemberAccessExprSyntax.self
-                                        )
-                                    {
-                                        expression.base = "Optional<\(expression.base)>"
-                                        argument.expression = ExprSyntax(expression)
-                                    }
-                                }
-                                attribute.arguments = .argumentList(arguments)
-                            }
-                            property.attributes[attributeIndex] = .attribute(
-                                attribute.with(\.trailingTrivia, .space)
-                            )
-                        }
+                        var property = property.lazy()
                         property = property.trimmed
                         var binding = binding
                         binding.typeAnnotation?.type = type.asOptionalType()
@@ -1107,16 +730,20 @@ extension TableMacro: MemberMacro {
                         "@\(macrosModuleName)::_ColumnDefault\n\(access)static var \(column.name.text.trimmingBackticks())Default = \($0)"
                     }
                 }
-                columnTypesDecl = """
-                    \(raw: access)protocol _$ColumnTypes {
-                    \(raw: requirements.joined(separator: "\n"))
+                columnTypesDecl = DeclSyntax.parsed(
+                    """
+                    \(access)protocol _$ColumnTypes {
+                    \(requirements.joined(separator: "\n"))
                     }
                     """
-                columnWitnessDecl = """
-                    \(raw: access)\(nonisolated)enum _$ColumnWitness: _$ColumnTypes {
-                    \(raw: witnesses.joined(separator: "\n"))
+                )
+                columnWitnessDecl = DeclSyntax.parsed(
+                    """
+                    \(access)\(nonisolated)enum _$ColumnWitness: _$ColumnTypes {
+                    \(witnesses.joined(separator: "\n"))
                     }
                     """
+                )
             }
             let selectionInitArguments =
                 all
@@ -1144,11 +771,11 @@ extension TableMacro: MemberMacro {
 
             selectionInitializers.append(
                 """
-                \(raw: access)init(
-                \(raw: selectionInitArguments)
+                \(access)init(
+                \(selectionInitArguments)
                 ) {
                 var all: [ISO.`9075`.`2`.Fragment] = []
-                \(raw: selectionAssignment)self.all = all
+                \(selectionAssignment)self.all = all
                 }
                 """
             )
@@ -1183,9 +810,7 @@ extension TableMacro: MemberMacro {
                         case .argumentList(let arguments) = attribute.arguments
                     else { continue }
 
-                    for argumentIndex in arguments.indices {
-                        let argument = arguments[argumentIndex]
-
+                    for argument in arguments {
                         switch argument.label {
                         case nil:
                             if !argument.expression.isNonEmptyStringLiteral {
@@ -1205,8 +830,7 @@ extension TableMacro: MemberMacro {
                                 continue
                             }
 
-                            columnQueryValueType =
-                                "\(raw: base.rewritten(selfRewriter).trimmedDescription)"
+                            columnQueryValueType = TypeSyntax.parsed(base.rewritten(selfRewriter).trimmedDescription)
 
                         case .some(let label) where label.text == "primaryKey":
                             expansionFailed = true
@@ -1217,33 +841,35 @@ extension TableMacro: MemberMacro {
                         case .some(let label) where label.text == "lazyInitializable":
                             expansionFailed = true
 
-                        case let argument?:
-                            context.diagnose(
-                                Diagnostic(node: argument, message: MacroExpansionErrorMessage("Unexpected argument: \(argument)"))
+                        case let label?:
+                            context.report(
+                                .unexpected(label)
                             )
                         }
                     }
                 }
 
                 caseAccessors.append(
-                    """
-                    \(raw: access)\(nonisolated)var _$\(raw: identifier.text.trimmingBackticks()): \(parameter.type.trimmed)? {
-                    guard case .\(identifier)(let value) = self else { return nil }
-                    return value
-                    }
-                    """
+                    DeclSyntax.parsed(
+                        """
+                        \(access)\(nonisolated)var _$\(identifier.text.trimmingBackticks()): \(parameter.type.trimmed)? {
+                        guard case .\(identifier)(let value) = self else { return nil }
+                        return value
+                        }
+                        """
+                    )
                 )
                 let checkIndex = enumColumnChecks.count / 2
                 enumColumnChecks.append(
                     """
                     @\(macrosModuleName)::CaseCheck(\(parameter.type.trimmed).self)
-                    static func _caseCheck\(raw: checkIndex)() {}
+                    static func _caseCheck\(checkIndex)() {}
                     """
                 )
                 enumColumnChecks.append(
                     """
                     @\(macrosModuleName)::ColumnCheck(\(columnQueryValueType.trimmed).self)
-                    static func _columnCheck\(raw: checkIndex)() {}
+                    static func _columnCheck\(checkIndex)() {}
                     """
                 )
 
@@ -1265,22 +891,19 @@ extension TableMacro: MemberMacro {
                 selectedColumns.append((identifier, columnQueryValueType))
 
                 let defaultValue = parameter.defaultValue?.value.rewritten(selfRewriter)
-                func appendColumnProperty(primaryKey: Bool = false) {
-                    columnsProperties.append(
-                        """
-                        @\(macrosModuleName)::_ColumnDefinition \
-                        \(raw: access)var \(primaryKey ? "primaryKey" : identifier) = \
-                        \(moduleName)::_CaseColumn<\
-                        QueryValue, \
-                        \(raw: columnQueryValueType.trimmedDescription)\
-                        >.for(\
-                        \(columnName), \
-                        keyPath: \\QueryValue._$\(raw: identifier.text.trimmingBackticks())\
-                        )
-                        """
+                columnsProperties.append(
+                    """
+                    @\(macrosModuleName)::_ColumnDefinition \
+                    \(access)var \(identifier) = \
+                    \(moduleName)::_CaseColumn<\
+                    QueryValue, \
+                    \(columnQueryValueType.trimmedDescription)\
+                    >.for(\
+                    \(columnName), \
+                    keyPath: \\QueryValue._$\(identifier.text.trimmingBackticks())\
                     )
-                }
-                appendColumnProperty()
+                    """
+                )
                 columnWidths.append("\(columnQueryValueType)._columnWidth")
                 all.append(
                     (
@@ -1299,7 +922,7 @@ extension TableMacro: MemberMacro {
                     argument.append(" = \(type)(output: \(defaultValue))")
                 }
                 let staticColumns = selectedColumns.map {
-                    $0 == identifier ? "\($0)" : "\($1)?(output: nil)" as ExprSyntax
+                    $0 == identifier ? "\($0)" : "\($1.map(\.description) ?? "")?(output: nil)"
                 }
                 let staticInitialization =
                     staticColumns
@@ -1308,11 +931,11 @@ extension TableMacro: MemberMacro {
 
                 selectionInitializers.append(
                     """
-                    \(raw: access)static func \(identifier)(
-                    \(firstName) \(identifier): some \(moduleName)::SQL.Query.Expression<\(valueType)>
+                    \(access)static func \(identifier)(
+                    \(firstName) \(identifier): some \(moduleName)::SQL.Query.Expression<\(valueType.map(\.description) ?? "")>
                     ) -> Self {
                     var all: [ISO.`9075`.`2`.Fragment] = []
-                    \(raw: staticInitialization)return Self(all: all)
+                    \(staticInitialization)return Self(all: all)
                     }
                     """
                 )
@@ -1329,37 +952,23 @@ extension TableMacro: MemberMacro {
             {
                 draftMembers.append(initializer.declaration)
             }
-            draft = """
+            draft = DeclSyntax.parsed(
+                """
 
                 @_Draft(\(type).self)
-                \(raw: access)struct Draft: \
+                \(access)struct Draft: \
                 \(moduleName)::SQL.Draft, \(moduleName)::SQL.Query.Partial {
-                \(raw: access)typealias SourceTable = \(type)
-                \(draftMembers, separator: "\n")
+                \(access)typealias SourceTable = \(type)
+                \(draftMembers.map(\.description).joined(separator: "\n"))
                 }
                 """
+            )
         }
 
-        var conformances: [TypeSyntax] = []
-        let protocolNames: [TokenSyntax] =
+        let schemaConformances =
             primaryKey != nil
-            ? ["SQL.Table", "SQL.Keyed.Table"]
-            : ["SQL.Table"]
-        let schemaConformances: [ExprSyntax] =
-            primaryKey != nil
-            ? ["\(moduleName)::SQL.Definition", "\(moduleName)::SQL.Keyed.Definition"]
-            : ["\(moduleName)::SQL.Definition"]
-        if let inheritanceClause = declaration.inheritanceClause {
-            let inherited = Set(inheritanceClause.inheritedTypes.map(\.type.trimmedDescription))
-            for type in protocolNames {
-                if !(inherited.contains(type.text) || inherited.contains("\(moduleName)::\(type)")) {
-                    conformances.append("\(moduleName)::\(type)")
-                }
-            }
-        } else {
-            conformances = protocolNames.map { "\(moduleName)::\($0)" }
-        }
-
+            ? "\(moduleName)::SQL.Definition, \(moduleName)::SQL.Keyed.Definition"
+            : "\(moduleName)::SQL.Definition"
         if columnsProperties.isEmpty {
             expansionFailed = true
         }
@@ -1368,24 +977,13 @@ extension TableMacro: MemberMacro {
             return []
         }
 
-        var typeAliases: [DeclSyntax] = []
-        conformances.append("\(moduleName)::SQL.Query.Partial")
-        typeAliases.append(contentsOf: [
-            """
+        let typeAliases = [
+            DeclSyntax.parsed("\n\(access)typealias QueryValue = Self"),
+            DeclSyntax.parsed("\(access)typealias From = Swift.Never"),
+        ]
 
-            \(raw: access)typealias QueryValue = Self
-            """,
-            """
-            \(raw: access)typealias From = Swift.Never
-            """,
-        ])
-
-        let primaryKeyTypealias: DeclSyntax? = primaryKey.map {
-            """
-
-            \(raw: access)typealias PrimaryKey = \($0.queryValueType)
-            """
-        }
+        let primaryKeyTypealias =
+            primaryKey.map { "\n\(access)typealias PrimaryKey = \($0.queryValueType.map(\.description) ?? "")" } ?? ""
 
         let allColumnsAssignment =
             allColumnNames
@@ -1416,13 +1014,15 @@ extension TableMacro: MemberMacro {
             }
         }
         if node.attributeName.identifier != "_Draft", !declaresPrimary {
-            let schemaArgument: ExprSyntax = schemaName.map { ", schema: \($0)" } ?? ""
+            let schemaArgument = schemaName.map { ", schema: \($0)" } ?? ""
             tableMembers.append(
-                """
-                \(raw: access)\(nonisolated)static var primary: \(moduleName)::SQL.Primary {
-                \(moduleName)::SQL.Primary(name: \(tableName)\(schemaArgument))
-                }
-                """
+                DeclSyntax.parsed(
+                    """
+                    \(access)\(nonisolated)static var primary: \(moduleName)::SQL.Primary {
+                    \(moduleName)::SQL.Primary(name: \(tableName)\(schemaArgument))
+                    }
+                    """
+                )
             )
         }
 
@@ -1430,37 +1030,41 @@ extension TableMacro: MemberMacro {
             [
                 columnTypesDecl,
                 columnWitnessDecl,
-                """
-                \(raw: access)\(nonisolated)struct Definition: \(schemaConformances, separator: ", ") {
-                \(raw: access)typealias QueryValue = \(type.trimmed)\(primaryKeyTypealias)
-                \(columnsProperties, separator: "\n")
-                \(raw: optimizeNoneWorkaround)\(raw: access)static var all: [\(moduleName)::SQL.Column<QueryValue>] {
-                var all: [\(moduleName)::SQL.Column<QueryValue>] = []
-                \(raw: allColumnsAssignment)return all
-                }
-                \(raw: optimizeNoneWorkaround)\(raw: access)static var writable: [\(moduleName)::SQL.Column<QueryValue>] {
-                var writable: [\(moduleName)::SQL.Column<QueryValue>] = []
-                \(raw: writableColumnsAssignment)return writable
-                }
-                \(raw: access)var fragment: ISO.`9075`.`2`.Fragment {
-                "\(raw: selectedColumns.map { c, _ in #"\(self.\#(c))"# }.joined(separator: ", "))"
-                }
-                }
-                """,
-                """
-                \(raw: access)\(nonisolated)struct Selection: \(moduleName)::SQL.Selection {
-                \(raw: access)typealias QueryValue = \(type.trimmed)
-                \(raw: access)let all: [ISO.`9075`.`2`.Fragment]
-                \(selectionInitializers, separator: "\n")
-                }
-                """,
+                DeclSyntax.parsed(
+                    """
+                    \(access)\(nonisolated)struct Definition: \(schemaConformances) {
+                    \(access)typealias QueryValue = \(type.trimmed)\(primaryKeyTypealias)
+                    \(columnsProperties.joined(separator: "\n"))
+                    \(optimizeNoneWorkaround)\(access)static var all: [\(moduleName)::SQL.Column<QueryValue>] {
+                    var all: [\(moduleName)::SQL.Column<QueryValue>] = []
+                    \(allColumnsAssignment)return all
+                    }
+                    \(optimizeNoneWorkaround)\(access)static var writable: [\(moduleName)::SQL.Column<QueryValue>] {
+                    var writable: [\(moduleName)::SQL.Column<QueryValue>] = []
+                    \(writableColumnsAssignment)return writable
+                    }
+                    \(access)var fragment: ISO.`9075`.`2`.Fragment {
+                    "\(selectedColumns.map { c, _ in #"\(self.\#(c))"# }.joined(separator: ", "))"
+                    }
+                    }
+                    """
+                ),
+                DeclSyntax.parsed(
+                    """
+                    \(access)\(nonisolated)struct Selection: \(moduleName)::SQL.Selection {
+                    \(access)typealias QueryValue = \(type.trimmed)
+                    \(access)let all: [ISO.`9075`.`2`.Fragment]
+                    \(selectionInitializers.joined(separator: "\n"))
+                    }
+                    """
+                ),
                 draft,
             ]
             .compactMap { $0 }
             + typeAliases
             + [
-                "\(raw: access)\(nonisolated)static var columns: Self.Definition { Self.Definition() }",
-                "\(raw: access)\(nonisolated)static var _columnWidth: Cardinal::Cardinal { \(raw: columnWidth) }",
+                DeclSyntax.parsed("\(access)\(nonisolated)static var columns: Self.Definition { Self.Definition() }"),
+                DeclSyntax.parsed("\(access)\(nonisolated)static var _columnWidth: Cardinal::Cardinal { \(columnWidth) }"),
             ]
             + tableMembers
         members += caseAccessors
@@ -1473,11 +1077,13 @@ extension TableMacro: MemberMacro {
         )
         if !enumColumnChecks.isEmpty {
             members.append(
-                """
-                private enum _$ColumnChecks {
-                \(enumColumnChecks, separator: "\n")
-                }
-                """
+                DeclSyntax.parsed(
+                    """
+                    private enum _$ColumnChecks {
+                    \(enumColumnChecks.joined(separator: "\n"))
+                    }
+                    """
+                )
             )
         }
         return members
@@ -1534,14 +1140,14 @@ extension TableMacro: MemberAttributeMacro {
                     memberAccess.declName.baseName.tokenKind == .keyword(.self),
                     let base = memberAccess.base
                 else { continue }
-                columnType = "\(raw: base.trimmedDescription)"
+                columnType = TypeSyntax.parsed(base.trimmedDescription)
             }
         }
 
         return if let columnType {
-            ["@\(macrosModuleName)::ColumnCheck(\(columnType.trimmed).self)"]
+            [AttributeSyntax.parsed("@\(macrosModuleName)::ColumnCheck(\(columnType.trimmed).self)")]
         } else if let initializer = binding.initializer {
-            ["@\(macrosModuleName)::ColumnCheck(\(initializer.value.trimmed))"]
+            [AttributeSyntax.parsed("@\(macrosModuleName)::ColumnCheck(\(initializer.value.trimmed))")]
         } else {
             []
         }
@@ -1579,13 +1185,11 @@ private let reservedColumnNames: Set<String> = ["primary", "field", "fragment", 
 private func reservedColumnDiagnostic(_ identifier: TokenSyntax, node: Syntax) -> Diagnostic? {
     let name = identifier.text.trimmingBackticks()
     guard reservedColumnNames.contains(name) else { return nil }
-    return Diagnostic(
-        node: node,
-        message: MacroExpansionErrorMessage(
-            """
-            '\(name)' is a member of every table and column; give the column another Swift name \
-            and keep its SQL name with @Column("\(name)")
-            """
-        )
+    return .error(
+        """
+        '\(name)' is a member of every table and column; give the column another Swift name \
+        and keep its SQL name with @Column("\(name)")
+        """,
+        at: Syntax(node)
     )
 }

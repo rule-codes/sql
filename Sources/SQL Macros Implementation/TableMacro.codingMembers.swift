@@ -22,12 +22,14 @@ extension TableMacro {
             key.column.map { "case \(key.identifier.text) = \($0.trimmedDescription)" }
                 ?? "case \(key.identifier.text)"
         }
-        var members: [DeclSyntax] = [
-            """
-            \(nonisolated)private enum CodingKeys: Swift.String, Swift.CodingKey {
-            \(raw: keyCases.joined(separator: "\n"))
-            }
-            """
+        var members = [
+            DeclSyntax.parsed(
+                """
+                \(nonisolated)private enum CodingKeys: Swift.String, Swift.CodingKey {
+                \(keyCases.joined(separator: "\n"))
+                }
+                """
+            )
         ]
         guard declaration.is(EnumDeclSyntax.self) else { return members }
 
@@ -41,16 +43,18 @@ extension TableMacro {
                     """
             }
             members.append(
-                """
-                \(raw: access)\(nonisolated)init(from decoder: any Swift.Decoder) throws {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                \(raw: branches.joined(separator: " else ")) else {
-                throw Swift.DecodingError.dataCorrupted(
-                Swift.DecodingError.Context(codingPath: container.codingPath, debugDescription: "No case has a value")
+                DeclSyntax.parsed(
+                    """
+                    \(access)\(nonisolated)init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    \(branches.joined(separator: " else ")) else {
+                    throw Swift.DecodingError.dataCorrupted(
+                    Swift.DecodingError.Context(codingPath: container.codingPath, debugDescription: "No case has a value")
+                    )
+                    }
+                    }
+                    """
                 )
-                }
-                }
-                """
             )
         }
         if isEncodable, !declaration.implements("encode", label: "to") {
@@ -61,14 +65,16 @@ extension TableMacro {
                 """
             }
             members.append(
-                """
-                \(raw: access)\(nonisolated)func encode(to encoder: any Swift.Encoder) throws {
-                var container = encoder.container(keyedBy: CodingKeys.self)
-                switch self {
-                \(raw: branches.joined(separator: "\n"))
-                }
-                }
-                """
+                DeclSyntax.parsed(
+                    """
+                    \(access)\(nonisolated)func encode(to encoder: any Swift.Encoder) throws {
+                    var container = encoder.container(keyedBy: CodingKeys.self)
+                    switch self {
+                    \(branches.joined(separator: "\n"))
+                    }
+                    }
+                    """
+                )
             )
         }
         return members

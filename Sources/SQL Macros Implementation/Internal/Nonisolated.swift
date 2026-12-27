@@ -1,3 +1,1 @@
-import SwiftSyntax
-
-let nonisolated: TokenSyntax? = .keyword(.nonisolated, trailingTrivia: .space)
+let nonisolated = "nonisolated "
