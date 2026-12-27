@@ -111,6 +111,7 @@ extension SQL.Delete {
     }
 
     public func returning(_ selection: (From.Definition) -> From.Definition) -> SQL.Delete<From, From> {
-        returning(fragments: From.Definition.all.map(\.returning))
+        _ = selection(From.columns)
+        return returning(fragments: From.Definition.all.map(\.returning))
     }
 }

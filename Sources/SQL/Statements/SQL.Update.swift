@@ -158,6 +158,7 @@ extension SQL.Update {
     }
 
     public func returning(_ selection: (From.Definition) -> From.Definition) -> SQL.Update<From, From> {
-        returning(fragments: From.Definition.all.map(\.returning))
+        _ = selection(From.columns)
+        return returning(fragments: From.Definition.all.map(\.returning))
     }
 }
