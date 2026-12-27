@@ -1399,7 +1399,7 @@ extension TableMacro: MemberMacro {
             .joined()
         let columnWidth = """
             var columnWidth: Cardinal::Cardinal = 0
-            columnWidth += \(columnWidths.map(\.description).joined(separator: "\ncolumnWidth += "))
+            \(columnWidths.map { "columnWidth = columnWidth.add.saturating(\($0))" }.joined(separator: "\n"))
             return columnWidth
             """
 

@@ -52,7 +52,7 @@ extension SQL {
 extension SQL.Compound {
     public func order(by column: Ordinal = .zero, _ direction: Order.Direction = .ascending) -> Self {
         var compound = self
-        let position = Cardinal(column) + Cardinal.one
+        let position = Cardinal(column).add.saturating(.one)
         let keyword: ISO.`9075`.`2`.Fragment =
             switch direction {
             case .ascending: "ASC"
@@ -70,7 +70,7 @@ extension SQL.Compound {
 
     public func query(maximum bound: Cardinal) -> ISO.`9075`.`2`.Fragment {
         guard self.bound == nil, bound < Cardinal(UInt.max) else { return query }
-        return limit(bound + 1).query
+        return limit(bound.add.saturating(.one)).query
     }
 }
 

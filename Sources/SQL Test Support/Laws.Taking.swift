@@ -13,6 +13,6 @@ extension Laws.Taking {
         guard let taken = try account.select({ $0.taken }).held().fetch.one(connection) else {
             throw .decoding("the account \(self.account), not no row")
         }
-        try account.update { $0.taken = taken + 1 }.execute(connection)
+        try account.update { $0.taken = taken.add.saturating(.one) }.execute(connection)
     }
 }
