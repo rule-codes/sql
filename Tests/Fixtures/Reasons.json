@@ -1,28 +1,28 @@
 [
   {
     "place": "Sources/SQL/Internal/String.swift swapping unseen",
-    "digest": "2bfc777b278bac67-b0a87810b88b42af",
+    "digest": "2bfc777b278bac67-263cc3da8816aebe",
     "claim": "safe",
     "reason": "String.replacing(_:with:) of the standard library takes every pair of strings, an empty one included. The only callers in this module hand over literals for the part and its replacement, and any text to search.",
     "writer": 9783
   },
   {
     "place": "Sources/SQL/Internal/_selecting.swift _selecting unseen",
-    "digest": "e96bcba9deca62af-4f83b0caa3fe1203",
+    "digest": "e96bcba9deca62af-23bf68d3962974f6",
     "claim": "safe",
     "reason": "TaskLocal.withValue(_:operation:) binds the value for a synchronous body and takes it back when the body returns. The value is the literal true, and the body is a function that returns here, so the binding is always the innermost one when it ends.",
     "writer": 9783
   },
   {
     "place": "Sources/SQL/KeyPath where Root is SQL.Table.swift joined unseen",
-    "digest": "e20b36b5887d9b52-4f83b0caa3fe1203",
+    "digest": "e20b36b5887d9b52-23bf68d3962974f6",
     "claim": "safe",
     "reason": "PartialKeyPath.appending(path:) gives nil when the root of the second path is not the value of the first; it does not stop. Here the second path is typed PartialKeyPath<Value>, and the optional is handed on.",
     "writer": 9783
   },
   {
     "place": "Sources/SQL/KeyPath where Root is SQL.Table.swift through unseen",
-    "digest": "a57b08e9fc8198c8-0636437341c17871",
+    "digest": "a57b08e9fc8198c8-e9ed6c19893f4770",
     "claim": "safe",
     "reason": "KeyPath.appending(path:) needs a second path whose root is the value of the first. The parameter member is typed KeyPath<Value, Member>, so the compiler holds that for every caller.",
     "writer": 9783
@@ -36,14 +36,14 @@
   },
   {
     "place": "Sources/SQL/SQL.Column.swift fieldOffset unseen",
-    "digest": "8338d539a828e948-c385d0ed69e42983",
+    "digest": "8338d539a828e948-bdd9df3bed7ade64",
     "claim": "safe",
     "reason": "MemoryLayout.offset(of:) gives nil for a path that is no stored field; it does not stop. The path is the column's own, typed PartialKeyPath<Root>, and the optional is handed on.",
     "writer": 9783
   },
   {
     "place": "Sources/SQL/SQL.Loaded.swift values index",
-    "digest": "d56f625a194b7881-a9d2040a64d3e624",
+    "digest": "d56f625a194b7881-88009a2bf316be69",
     "claim": "safe",
     "reason": "index comes from records.indices, and each of the columns was made by column(_:of:from:_:), whose guard values.count == records.count throws unless there are as many values as records.",
     "writer": 9783
@@ -57,21 +57,21 @@
   },
   {
     "place": "Sources/SQL/SQL.Tally.waiting.swift passes unseen",
-    "digest": "0874dcb24ec8a2ef-db098efa3b494048",
+    "digest": "0874dcb24ec8a2ef-2ff51b9a7ef73431",
     "claim": "safe",
     "reason": "Clock.sleep(for:) throws when its task is cancelled, and that is caught. step is the smaller of left and one day and left starts at max(interval, .zero), so the clock is never asked for a negative time or for more than a day past its present moment.",
     "writer": 9783
   },
   {
     "place": "Sources/SQL/SQL.Tally.waiting.swift passes arithmetic",
-    "digest": "16a91886d8636349-db098efa3b494048",
+    "digest": "16a91886d8636349-2ff51b9a7ef73431",
     "claim": "safe",
     "reason": "left starts at max(interval, .zero) and step is min(left, .seconds(86_400)), so step is at least zero and at most left, and the difference stays between zero and left.",
     "writer": 9783
   },
   {
     "place": "Sources/SQL/_OptionalProtocol.swift _allFragments precondition",
-    "digest": "62472396dea8c743-014e3972af0e7979",
+    "digest": "62472396dea8c743-ddf3c0808a14d6a8",
     "claim": "safe",
     "reason": "The count is Int(clamping: ... as UInt) in this same line: the conversion of an unsigned number gives at least 0 and at most Int.max.",
     "writer": 9783
