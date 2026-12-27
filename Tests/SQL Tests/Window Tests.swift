@@ -219,6 +219,14 @@ extension `Window Tests` {
             #expect(rendering.sql == #"rank() OVER (ORDER BY "scores"."id" ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING EXCLUDE CURRENT ROW)"#)
         }
 
+        @Test(arguments: [(SQL.Window.Exclusion.group, "GROUP"), (.noOthers, "NO OTHERS")])
+        func `a group of equals, or nothing, can be excluded`(exclusion: SQL.Window.Exclusion, name: String) throws {
+            let rendering = try Numbered().render(
+                SQL.Window.rank().over { $0.order(by: score.id).rows(.preceding(1), excluding: exclusion) }.fragment
+            )
+            #expect(rendering.sql == #"rank() OVER (ORDER BY "scores"."id" ROWS 1 PRECEDING EXCLUDE \#(name))"#)
+        }
+
         @Test func `a zero offset is the current row`() throws {
             let rendering = try Numbered().render(
                 SQL.Window.rank().over { $0.order(by: score.id).groups(.preceding(0), excluding: .ties) }.fragment

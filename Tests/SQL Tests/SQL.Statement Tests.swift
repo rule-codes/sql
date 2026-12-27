@@ -74,3 +74,10 @@ extension `SQL.Statement Tests` {
         )
     }
 }
+
+extension `SQL.Statement Tests` {
+    @Test func `values without a row hold nothing, and values with one are tested in parentheses`() throws {
+        #expect(try Numbered().render(SQL.Values<Int> { for number in [Int]() { number } }.exists().fragment).sql == "(1 = 0)")
+        #expect(try Numbered().render(SQL.Values<Int> { 1 }.exists().fragment).sql == "EXISTS (\n  VALUES ($1)\n)")
+    }
+}

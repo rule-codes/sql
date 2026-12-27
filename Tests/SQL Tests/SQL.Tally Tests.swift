@@ -136,4 +136,15 @@ extension `SQL.Tally Tests` {
         await tally.report(every: Duration(attoseconds: .max), clock: Ticking(ticks: Ticks(3))) { _ in Issue.record("the interval has not passed") }
         #expect(tally.take(1).count == 1)
     }
+    @Test func `a report in a cancelled task says nothing`() async {
+        let tally = SQL.Tally()
+        tally.add(SQL.Observation(statement: "select 1", rows: 1, duration: .seconds(1)))
+        await withTaskGroup(of: Void.self) { group in
+            group.cancelAll()
+            group.addTask {
+                await tally.report(every: .zero, clock: Ticking(ticks: Ticks(5))) { _ in Issue.record("a cancelled report says a line") }
+            }
+        }
+        #expect(tally.take(1).count == 1)
+    }
 }

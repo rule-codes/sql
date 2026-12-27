@@ -212,3 +212,34 @@ extension `SQL.Paged Tests` {
         #expect(recording.executed.map(\.sql).joined().hasSuffix("ORDER BY \"tasks\".\"due\" DESC, \"tasks\".\"id\" DESC\nLIMIT 3"))
     }
 }
+
+extension `SQL.Paged Tests` {
+    @Table("notes")
+    struct Note: Equatable, Sendable {
+        let id: Int
+        var due: Int?
+    }
+
+    @Test(arguments: [
+        (SQL.Nulls.first, #"(1 = 1) AND ((("notes"."due") IS NOT NULL) OR (("notes"."id") > ($1)))"#, "ASC NULLS FIRST"),
+        (.last, #"(("notes"."due") IS NULL) AND ((1 = 0) OR (("notes"."id") > ($1)))"#, "ASC NULLS LAST"),
+    ])
+    func `a page after a row without a value starts where the rows without one stand`(nulls: SQL.Nulls, condition: String, order: String) async throws {
+        let recording = SQL.Recording()
+        recording.script([])
+        try await recording.read { connection throws(ISO.`9075`.`3`.Error) in
+            _ = try Note.all.fetch.page(connection, by: { $0.due.asc(nulls: nulls) }, after: (nil, 2), limit: 1).rows
+        }
+        #expect(
+            recording.executed.map(\.sql) == [
+                """
+                SELECT "notes"."id", "notes"."due", "notes"."due", "notes"."id"
+                FROM "notes"
+                WHERE (\(condition))
+                ORDER BY "notes"."due" \(order), "notes"."id" ASC
+                LIMIT 2
+                """
+            ]
+        )
+    }
+}
