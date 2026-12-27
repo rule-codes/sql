@@ -80,7 +80,7 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
-                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
                 .product(name: "Ownership", package: "ownership"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Optic", package: "optic"),
