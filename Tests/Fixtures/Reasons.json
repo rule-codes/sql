@@ -92,77 +92,77 @@
   },
   {
     "place": "Sources/SQL Macros Implementation/Internal/Diagnostic.swift error unseen",
-    "digest": "b0945f91f202348b-c56e1e8227764530",
+    "digest": "b0945f91f202348b-62196ae26acebfaa",
     "claim": "safe",
     "reason": "The initializer of swift-syntax's Diagnostic only stores what it is given; without a position it reads the start of the node, which every node has. This function hands over its own arguments, and any node, text, notes and repairs are accepted.",
     "writer": 9937
   },
   {
     "place": "Sources/SQL Macros Implementation/Internal/Diagnostic.swift warning unseen",
-    "digest": "db8c905210347f1f-8c01570737eed5dd",
+    "digest": "db8c905210347f1f-dacc2a0bd07a711f",
     "claim": "safe",
     "reason": "The initializer of swift-syntax's Diagnostic only stores what it is given; without a position it reads the start of the node, which every node has. This function hands over its own arguments, and any node, position, text and repairs are accepted.",
     "writer": 9937
   },
   {
     "place": "Sources/SQL Macros Implementation/Internal/Diagnostic.swift warning unseen",
-    "digest": "cba429d2e76a1a68-8c01570737eed5dd",
+    "digest": "cba429d2e76a1a68-dacc2a0bd07a711f",
     "claim": "safe",
     "reason": "MacroExpansionWarningMessage of swift-syntax is a struct that stores one string and takes every string. This function hands over its parameter message.",
     "writer": 9937
   },
   {
     "place": "Sources/SQL Macros Implementation/Internal/FixIt.swift replacing unseen",
-    "digest": "c749b3dc1be54155-a8afb88d4549e27b",
+    "digest": "c749b3dc1be54155-17916a40df955865",
     "claim": "safe",
     "reason": "FixIt.replace of swift-syntax stops only for a list of changes that is empty, and it makes that list itself, with the one change from old to new. This function hands over two nodes and a text, and every pair of nodes is accepted.",
     "writer": 9937
   },
   {
     "place": "Sources/SQL Macros Implementation/Internal/FixIt.swift replacing unseen",
-    "digest": "5d05f05ca3e147b8-a8afb88d4549e27b",
+    "digest": "5d05f05ca3e147b8-17916a40df955865",
     "claim": "safe",
     "reason": "MacroExpansionFixItMessage of swift-syntax is a struct that stores one string and takes every string. This function hands over its parameter message.",
     "writer": 9937
   },
   {
     "place": "Sources/SQL Macros Implementation/Internal/MacroExpansionContext.swift report unseen",
-    "digest": "3b628701af366703-edbf4127971f0eef",
+    "digest": "3b628701af366703-f10990a57de6c289",
     "claim": "safe",
     "reason": "MacroExpansionContext.diagnose takes every diagnostic; the contexts of swift-syntax append it to an array. This function hands over its own parameter.",
     "writer": 9937
   },
   {
     "place": "Sources/SQL Macros Implementation/Internal/MacroExpansionErrorMessage.swift stating unseen",
-    "digest": "f05d1cc7a7e7fb4c-d022137213f808d4",
+    "digest": "f05d1cc7a7e7fb4c-4fe894665426cffe",
     "claim": "safe",
     "reason": "MacroExpansionErrorMessage of swift-syntax is a struct that stores one string and takes every string. This function hands over its parameter message.",
     "writer": 9937
   },
   {
     "place": "Sources/SQL Macros Implementation/Internal/Note.swift note unseen",
-    "digest": "0432db2a2029c81b-8a41120b5a855c6a",
+    "digest": "0432db2a2029c81b-6145b4561cc98dcc",
     "claim": "safe",
     "reason": "The initializer of swift-syntax's Note only stores what it is given; without a position it reads the start of the node, which every node has. This function hands over its own arguments, and any node, position and text are accepted.",
     "writer": 9937
   },
   {
     "place": "Sources/SQL Macros Implementation/Internal/Note.swift note unseen",
-    "digest": "c795a35bb5d4c553-8a41120b5a855c6a",
+    "digest": "c795a35bb5d4c553-6145b4561cc98dcc",
     "claim": "safe",
     "reason": "MacroExpansionNoteMessage of swift-syntax is a struct that stores one string and takes every string. This function hands over its parameter message.",
     "writer": 9937
   },
   {
     "place": "Sources/SQL Macros Implementation/Internal/SelfRewriter.swift rewritten unseen",
-    "digest": "a79b1ba3db2c6403-8d67fd5de2886f3f",
+    "digest": "a79b1ba3db2c6403-259118d9f0450cb1",
     "claim": "safe",
     "reason": "The cast fails only where the rewriter gives a node of another kind. The parameter is a SelfRewriter, a final class whose only override is visit(_: TokenSyntax): it puts one token in the place of another, so every node above a token keeps its kind, Self included.",
     "writer": 9937
   },
   {
     "place": "Sources/SQL Macros Implementation/Internal/SyntaxExpressibleByStringInterpolation.swift parsed unseen",
-    "digest": "fa5ebb021d54f015-ffd72858fe2bce61",
+    "digest": "fa5ebb021d54f015-b0a3d90e402e3989",
     "claim": "safe",
     "reason": "Appending raw text to a SyntaxStringInterpolation copies the bytes of the string and takes every string. The parser of swift-syntax then gives a node for every text; where the text is not valid, the node says so in hasError, and nothing stops. This function hands over its parameter source.",
     "writer": 9937
