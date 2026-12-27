@@ -19,10 +19,6 @@ extension TypeSyntax {
         )
     }
 
-    func asNonOptionalType() -> Self {
-        self.as(OptionalTypeSyntax.self)?.wrappedType ?? self
-    }
-
     func asDesugaredOptionalType() -> Self {
         guard let optionalType = self.as(OptionalTypeSyntax.self)
         else { return self }

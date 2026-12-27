@@ -16,14 +16,7 @@ extension ColumnDefinitionMacro: AccessorMacro {
             let binding = property.bindings.first,
             let initializer = binding.initializer?.value
         else {
-            context.diagnose(
-                Diagnostic(
-                    node: node,
-                    message: MacroExpansionErrorMessage(
-                        "'@_ColumnDefinition' must be applied to an initialized property"
-                    )
-                )
-            )
+            context.diagnose(.error("'@_ColumnDefinition' must be applied to an initialized property", at: Syntax(node)))
             return []
         }
         return ["get { \(initializer.trimmed) }"]

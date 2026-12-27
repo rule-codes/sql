@@ -19,27 +19,18 @@ extension CaseCheckFailMacro: PeerMacro {
         {
             let wrappedType = optionalType.wrappedType.trimmed
             fixIts.append(
-                .replace(
-                    message: MacroExpansionFixItMessage(
-                        "Replace '\(optionalType.trimmed)' with '\(wrappedType)'"
-                    ),
-                    oldNode: optionalType,
-                    newNode: wrappedType
+                .replacing(
+                    Syntax(optionalType),
+                    with: Syntax(wrappedType),
+                    "Replace '\(optionalType.trimmed)' with '\(wrappedType)'"
                 )
             )
         }
         context.diagnose(
-            Diagnostic(
-                node: Syntax(declaration),
-                message: MacroExpansionErrorMessage("Associated value must not be optional"),
-                notes: [
-                    Note(
-                        node: Syntax(declaration),
-                        message: MacroExpansionNoteMessage(
-                            "A 'nil' value is indistinguishable from an absent case"
-                        )
-                    )
-                ],
+            .error(
+                "Associated value must not be optional",
+                at: Syntax(declaration),
+                notes: [.note("A 'nil' value is indistinguishable from an absent case", at: Syntax(declaration))],
                 fixIts: fixIts
             )
         )

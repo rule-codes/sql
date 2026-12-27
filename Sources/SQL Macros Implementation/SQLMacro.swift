@@ -13,189 +13,138 @@ extension SQLMacro {
         guard let argument = node.arguments.first?.expression else {
             throw MacroExpansionErrorMessage("#sql requires at least one argument")
         }
-        let delimiters: [UInt8: UInt8] = [
-            UInt8(ascii: #"""#): UInt8(ascii: #"""#),
-            UInt8(ascii: "'"): UInt8(ascii: "'"),
-            UInt8(ascii: "("): UInt8(ascii: ")"),
-        ]
-        var parenStack: [(delimiter: UInt8, segment: StringSegmentSyntax, offset: Int)] = []
-        var currentDelimiter: (delimiter: UInt8, segment: StringSegmentSyntax, offset: Int)?
-        var unexpectedClose: (delimiter: UInt8, segment: StringSegmentSyntax, offset: Int)?
-        var invalidBind = false
-        var isInComment = false
         if let string = argument.as(StringLiteralExprSyntax.self) {
-            for segment in string.segments {
-                guard let segment = segment.as(StringSegmentSyntax.self)
-                else {
-                    if invalidBind,
-                        let currentDelimiter,
-                        let segment = segment.as(ExpressionSegmentSyntax.self),
-                        let expression = segment.expressions.first
-                    {
-                        guard expression.label?.text == "raw" else {
-                            let openingDelimiter = UnicodeScalar(currentDelimiter.delimiter)
-                            let q = openingDelimiter == "'" ? #"""# : "'"
-                            context.diagnose(
-                                Diagnostic(
-                                    node: segment,
-                                    message: MacroExpansionErrorMessage(
-                                        """
-                                        Bind after opening \(q)\(openingDelimiter)\(q) in SQL string, producing \
-                                        invalid fragment; did you mean to make this explicit? To interpolate raw SQL, \
-                                        use '\\(raw:)'.
-                                        """
-                                    ),
-                                    notes: [
-                                        Note(
-                                            node: Syntax(string),
-                                            position: currentDelimiter.segment.position.advanced(
-                                                by: currentDelimiter.offset
-                                            ),
-                                            message: MacroExpansionNoteMessage(
-                                                "Opening \(q)\(openingDelimiter)\(q)"
-                                            )
-                                        )
-                                    ],
-                                    fixIt: .replace(
-                                        message: MacroExpansionFixItMessage("Insert 'raw: '"),
-                                        oldNode: expression,
-                                        newNode:
-                                            expression
-                                            .with(\.label, .identifier("raw"))
-                                            .with(\.colon, .colonToken(trailingTrivia: " "))
-                                    )
-                                )
-                            )
-                            continue
-                        }
-                    }
-                    continue
+            diagnose(string, of: node, in: context)
+        }
+        return "\(moduleName)::SQL.Expression(\(argument))"
+    }
+}
+
+extension SQLMacro {
+    private typealias Mark = (delimiter: UInt8, segment: StringSegmentSyntax, offset: Int)
+
+    private static func diagnose(
+        _ string: StringLiteralExprSyntax,
+        of node: some FreestandingMacroExpansionSyntax,
+        in context: some MacroExpansionContext
+    ) {
+        var parentheses: [Mark] = []
+        var quote: Mark?
+        var unexpectedClose: Mark?
+        var isInComment = false
+        var preceding: StringSegmentSyntax?
+        for segment in string.segments {
+            switch segment {
+            case .expressionSegment(let bind):
+                if let quote, quote.segment == preceding, let expression = bind.expressions.first, expression.label?.text != "raw" {
+                    context.diagnose(quoted(bind, expression, after: quote, in: string))
                 }
 
-                var offset = 0
-                while offset < segment.content.syntaxTextBytes.endIndex {
-                    defer { offset += 1 }
-                    let byte = segment.content.syntaxTextBytes[offset]
+            case .stringSegment(let segment):
+                preceding = segment
+                let bytes = segment.content.syntaxTextBytes
+                let following = bytes.dropFirst().map(Optional.some) + [nil]
+                var isPaired = false
+                for ((offset, byte), next) in zip(bytes.enumerated(), following) {
+                    if isPaired {
+                        isPaired = false
+                        continue
+                    }
                     if isInComment {
-                        if byte == UInt8(ascii: "\n") {
-                            isInComment = false
+                        isInComment = byte != UInt8(ascii: "\n")
+                        continue
+                    }
+                    if let opening = quote {
+                        guard byte == opening.delimiter else { continue }
+                        if next == byte, opening.segment == segment {
+                            isPaired = true
+                        } else {
+                            quote = nil
                         }
                         continue
                     }
-                    if let delimiter = currentDelimiter ?? parenStack.last {
-                        if byte == delimiters[delimiter.delimiter] {
-                            if currentDelimiter == nil {
-                                parenStack.removeLast()
-                                continue
-                            } else if delimiter.segment == segment,
-                                offset > delimiter.offset + 1,
-                                segment.content.syntaxTextBytes.indices.contains(offset + 1),
-                                segment.content.syntaxTextBytes[offset + 1] == byte
-                            {
-                                offset += 1
-                                continue
-                            } else {
-                                currentDelimiter = nil
-                                continue
-                            }
-                        }
-                    }
-                    if currentDelimiter == nil {
-                        if delimiters.keys.contains(byte) {
-                            if byte == UInt8(ascii: "(") {
-                                parenStack.append((byte, segment, offset))
-                            } else {
-                                currentDelimiter = (byte, segment, offset)
-                            }
-                        } else if delimiters.values.contains(byte) {
+                    switch byte {
+                    case UInt8(ascii: "("):
+                        parentheses.append((byte, segment, offset))
+
+                    case UInt8(ascii: ")"):
+                        if parentheses.popLast() == nil {
                             unexpectedClose = (byte, segment, offset)
-                        } else if byte == UInt8(ascii: "-"),
-                            segment.content.syntaxTextBytes.indices.contains(offset + 1),
-                            segment.content.syntaxTextBytes[offset + 1] == byte
-                        {
-                            offset += 1
-                            isInComment = true
                         }
+
+                    case UInt8(ascii: "'"), UInt8(ascii: #"""#):
+                        quote = (byte, segment, offset)
+
+                    case UInt8(ascii: "-") where next == byte:
+                        isPaired = true
+                        isInComment = true
+
+                    default:
+                        break
                     }
                 }
-
-                invalidBind = currentDelimiter?.segment == segment
-            }
-
-            if let currentDelimiter = currentDelimiter ?? parenStack.last,
-                let closingDelimiter = delimiters[currentDelimiter.delimiter]
-            {
-                let openingDelimiter = UnicodeScalar(currentDelimiter.delimiter)
-                let closingDelimiter = UnicodeScalar(closingDelimiter)
-                let q = openingDelimiter == "'" ? #"""# : "'"
-                context.diagnose(
-                    Diagnostic(
-                        node: string,
-                        position: currentDelimiter.segment.position.advanced(
-                            by: currentDelimiter.offset
-                        ),
-                        message: MacroExpansionWarningMessage(
-                            """
-                            Cannot find \(q)\(closingDelimiter)\(q) to match opening \(q)\(openingDelimiter)\(q) \
-                            in SQL string, producing incomplete fragment; did you mean to make this explicit?
-                            """
-                        ),
-                        fixIt: .replace(
-                            message: MacroExpansionFixItMessage(
-                                "Use 'SQL.Expression.init(_:)' to silence this warning"
-                            ),
-                            oldNode: node,
-                            newNode: FunctionCallExprSyntax(
-                                calledExpression: MemberAccessExprSyntax(
-                                    base: DeclReferenceExprSyntax(baseName: .identifier("SQL")),
-                                    declName: DeclReferenceExprSyntax(baseName: .identifier("Expression"))
-                                ),
-                                leftParen: .leftParenToken(),
-                                arguments: node.arguments,
-                                rightParen: .rightParenToken()
-                            )
-                        )
-                    )
-                )
-            }
-            if let unexpectedClose {
-                let closingDelimiter = UnicodeScalar(unexpectedClose.delimiter)
-                let openingDelimiter = UnicodeScalar(
-                    unexpectedClose.delimiter == UInt8(ascii: ")") ? UInt8(ascii: "(") : unexpectedClose.delimiter
-                )
-                let q = openingDelimiter == "'" ? #"""# : "'"
-
-                context.diagnose(
-                    Diagnostic(
-                        node: string,
-                        position: unexpectedClose.segment.position.advanced(
-                            by: unexpectedClose.offset
-                        ),
-                        message: MacroExpansionWarningMessage(
-                            """
-                            Cannot find \(q)\(openingDelimiter)\(q) to match closing \(q)\(closingDelimiter)\(q) \
-                            in SQL string, producing incomplete fragment; did you mean to make this explicit?
-                            """
-                        ),
-                        fixIt: .replace(
-                            message: MacroExpansionFixItMessage(
-                                "Use 'SQL.Expression.init(_:)' to silence this warning"
-                            ),
-                            oldNode: node,
-                            newNode: FunctionCallExprSyntax(
-                                calledExpression: MemberAccessExprSyntax(
-                                    base: DeclReferenceExprSyntax(baseName: .identifier("SQL")),
-                                    declName: DeclReferenceExprSyntax(baseName: .identifier("Expression"))
-                                ),
-                                leftParen: .leftParenToken(),
-                                arguments: node.arguments,
-                                rightParen: .rightParenToken()
-                            )
-                        )
-                    )
-                )
             }
         }
-        return "\(moduleName)::SQL.Expression(\(argument))"
+        if let mark = quote ?? parentheses.last {
+            let closing = mark.delimiter == UInt8(ascii: "(") ? UInt8(ascii: ")") : mark.delimiter
+            context.diagnose(
+                unmatched(mark, "Cannot find \(name(closing)) to match opening \(name(mark.delimiter))", in: string, of: node)
+            )
+        }
+        if let mark = unexpectedClose {
+            context.diagnose(unmatched(mark, "Cannot find '(' to match closing ')'", in: string, of: node))
+        }
+    }
+
+    private static func quoted(
+        _ bind: ExpressionSegmentSyntax,
+        _ expression: LabeledExprSyntax,
+        after quote: Mark,
+        in string: StringLiteralExprSyntax
+    ) -> Diagnostic {
+        .error(
+            """
+            Bind after opening \(name(quote.delimiter)) in SQL string, producing invalid fragment; did you mean to \
+            make this explicit? To interpolate raw SQL, use '\\(raw:)'.
+            """,
+            at: Syntax(bind),
+            notes: [.note("Opening \(name(quote.delimiter))", at: Syntax(string), position: position(quote))],
+            fixIts: [
+                .replacing(
+                    Syntax(expression),
+                    with: Syntax(
+                        expression
+                            .with(\.label, .identifier("raw"))
+                            .with(\.colon, .colonToken(trailingTrivia: " "))
+                    ),
+                    "Insert 'raw: '"
+                )
+            ]
+        )
+    }
+
+    private static func unmatched(
+        _ mark: Mark,
+        _ finding: String,
+        in string: StringLiteralExprSyntax,
+        of node: some FreestandingMacroExpansionSyntax
+    ) -> Diagnostic {
+        let explicit: ExprSyntax = "\(moduleName).Expression(\(node.arguments))"
+        return .warning(
+            "\(finding) in SQL string, producing incomplete fragment; did you mean to make this explicit?",
+            at: Syntax(string),
+            position: position(mark),
+            fixIts: [
+                .replacing(Syntax(node), with: Syntax(explicit), "Use 'SQL.Expression.init(_:)' to silence this warning")
+            ]
+        )
+    }
+
+    private static func name(_ delimiter: UInt8) -> String {
+        delimiter == UInt8(ascii: "'") ? #""'""# : "'\(UnicodeScalar(delimiter))'"
+    }
+
+    private static func position(_ mark: Mark) -> AbsolutePosition {
+        mark.segment.position.advanced(by: mark.offset)
     }
 }

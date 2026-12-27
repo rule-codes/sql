@@ -25,96 +25,63 @@ func diagnoseUnrepresentableColumn(
         let argument = arguments.first?.expression
     else { return }
 
-    var fixIts: [FixIt] = [
-        .replace(
-            message: MacroExpansionFixItMessage("Apply '@Column(as:)' to specify a representation"),
-            oldNode: declaration,
-            newNode: declaration.applyingColumnFixIt("@Column(as: <#SQL.Query.Representable.Type#>)")
+    func applying(_ attribute: AttributeSyntax, _ message: String) -> FixIt {
+        .replacing(Syntax(declaration), with: Syntax(declaration.applyingColumnFixIt(attribute)), message)
+    }
+
+    var fixIts = [
+        applying(
+            "@Column(as: <#SQL.Query.Representable.Type#>)",
+            "Apply '@Column(as:)' to specify a representation"
         )
     ]
-
     if !declaration.is(EnumCaseDeclSyntax.self) {
-        fixIts.append(
-            .replace(
-                message: MacroExpansionFixItMessage("Apply '@Ephemeral' to exclude from table"),
-                oldNode: declaration,
-                newNode: declaration.applyingColumnFixIt("@Ephemeral")
-            )
-        )
+        fixIts.append(applying("@Ephemeral", "Apply '@Ephemeral' to exclude from table"))
     }
 
-    guard
-        let memberAccess = argument.as(MemberAccessExprSyntax.self),
-        memberAccess.declName.baseName.tokenKind == .keyword(.self),
-        let base = memberAccess.base
-    else {
-        let defaultValue = declaration.as(VariableDeclSyntax.self)?
-            .bindings.first?.initializer?.value.trimmedDescription
-        context.diagnose(
-            Diagnostic(
-                node: Syntax(declaration),
-                message: MacroExpansionErrorMessage(
-                    suggestion == .rawRepresentation
-                        ? """
-                        \(defaultValue.map { "'\($0)'" } ?? "Type") is not representable as a column; conform \
-                        it to 'SQL.Query.Bindable' to store it as its raw value
-                        """
-                        : """
-                        \(defaultValue.map { "'\($0)'" } ?? "Type") is not a '@Selection' or representable as \
-                        a column
-                        """
-                ),
-                fixIts: fixIts
-            )
-        )
-        return
-    }
-    let type = base.trimmedDescription
+    let type: String? =
+        if let memberAccess = argument.as(MemberAccessExprSyntax.self),
+            memberAccess.declName.baseName.tokenKind == .keyword(.self)
+        {
+            memberAccess.base?.trimmedDescription
+        } else {
+            nil
+        }
+    let defaultValue = declaration.as(VariableDeclSyntax.self)?
+        .bindings.first?.initializer?.value.trimmedDescription
+    let subject = (type ?? defaultValue).map { "'\($0)'" } ?? "Type"
 
     let message: String
     switch suggestion {
+    case .none where type == nil:
+        message = "\(subject) is not a '@Selection' or representable as a column"
+
     case .none:
-        message = "'\(type)' is not representable as a column"
+        message = "\(subject) is not representable as a column"
 
     case .rawRepresentation:
-        message = """
-            '\(type)' is not representable as a column; conform it to 'SQL.Query.Bindable' to store it as its \
-            raw value
-            """
-        fixIts.insert(
-            .replace(
-                message: MacroExpansionFixItMessage(
-                    "Apply '@Column(as: \(type).RawRepresentation.self)' to store as its raw value"
-                ),
-                oldNode: declaration,
-                newNode: declaration.applyingColumnFixIt(
-                    "@Column(as: \(raw: type).RawRepresentation.self)"
-                )
-            ),
-            at: 0
-        )
+        message = "\(subject) is not representable as a column; conform it to 'SQL.Query.Bindable' to store it as its raw value"
+        if let type {
+            let representation = applying(
+                "@Column(as: \(raw: type).RawRepresentation.self)",
+                "Apply '@Column(as: \(type).RawRepresentation.self)' to store as its raw value"
+            )
+            fixIts = [representation] + fixIts
+        }
     }
-
-    context.diagnose(
-        Diagnostic(
-            node: Syntax(declaration),
-            message: MacroExpansionErrorMessage(message),
-            fixIts: fixIts
-        )
-    )
+    context.diagnose(.error(message, at: Syntax(declaration), fixIts: fixIts))
 }
 
 extension DeclSyntaxProtocol {
     func applyingColumnFixIt(_ attribute: AttributeSyntax) -> DeclSyntax {
         let attribute = attribute.with(\.trailingTrivia, .space)
         func rebuilt(_ attributes: AttributeListSyntax) -> AttributeListSyntax {
-            var filtered = Array(attributes).filter { element in
+            let kept = attributes.filter { element in
                 guard case .attribute(let attribute) = element else { return true }
                 let name = attribute.attributeName.trimmedDescription
                 return name != "ColumnCheck" && name != "CaseCheck" && name != "Column"
             }
-            filtered.insert(.attribute(attribute), at: filtered.startIndex)
-            return AttributeListSyntax(filtered)
+            return [.attribute(attribute)] + kept
         }
         if let variable = self.as(VariableDeclSyntax.self) {
             let leading = variable.leadingTrivia

@@ -23,14 +23,9 @@ extension PrimaryKeyDefaultMacro: AccessorMacro {
             )
         else {
             context.diagnose(
-                Diagnostic(
-                    node: node,
-                    message: MacroExpansionErrorMessage(
-                        """
-                        '@_PrimaryKeyDefault' must be applied to a column property initialized with a \
-                        'keyPath' argument
-                        """
-                    )
+                .error(
+                    "'@_PrimaryKeyDefault' must be applied to a column property initialized with a 'keyPath' argument",
+                    at: Syntax(node)
                 )
             )
             return []

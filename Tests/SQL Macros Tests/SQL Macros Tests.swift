@@ -6,19 +6,51 @@ import SwiftSyntaxMacros
 import SwiftSyntaxMacrosGenericTestSupport
 import Testing
 
-private func assertTableMacro(
-    _ source: () -> String,
-    macros: [String: MacroSpec] = ["Table": MacroSpec(type: TableMacro.self)],
-    expansion: () -> String,
+func expectExpansion(
+    of source: String,
+    to expansion: String,
+    macros: [String: any Macro.Type],
+    diagnostics: [DiagnosticSpec] = [],
+    fixing: String? = nil,
+    to fixed: String? = nil,
     fileID: StaticString = #fileID,
     file: StaticString = #filePath,
     line: UInt = #line,
     column: UInt = #column
 ) {
+    expectExpansion(
+        of: source,
+        to: expansion,
+        specs: macros.mapValues { MacroSpec(type: $0) },
+        diagnostics: diagnostics,
+        fixing: fixing,
+        to: fixed,
+        fileID: fileID,
+        file: file,
+        line: line,
+        column: column
+    )
+}
+
+private func expectExpansion(
+    of source: String,
+    to expansion: String,
+    specs: [String: MacroSpec],
+    diagnostics: [DiagnosticSpec] = [],
+    fixing: String? = nil,
+    to fixed: String? = nil,
+    fileID: StaticString,
+    file: StaticString,
+    line: UInt,
+    column: UInt
+) {
     assertMacroExpansion(
-        source(),
-        expandedSource: expansion(),
-        macroSpecs: macros,
+        source,
+        expandedSource: expansion,
+        diagnostics: diagnostics,
+        macroSpecs: specs,
+        applyFixIts: fixing.map { [$0] },
+        fixedSource: fixed,
         indentationWidth: .spaces(2),
         failureHandler: { failure in
             Issue.record(
@@ -36,6 +68,18 @@ private func assertTableMacro(
         line: line,
         column: column
     )
+}
+
+private func assertTableMacro(
+    _ source: () -> String,
+    macros: [String: MacroSpec] = ["Table": MacroSpec(type: TableMacro.self)],
+    expansion: () -> String,
+    fileID: StaticString = #fileID,
+    file: StaticString = #filePath,
+    line: UInt = #line,
+    column: UInt = #column
+) {
+    expectExpansion(of: source(), to: expansion(), specs: macros, fileID: fileID, file: file, line: line, column: column)
 }
 
 enum `SQL Macros Tests` {}

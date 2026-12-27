@@ -1,7 +1,7 @@
 import SwiftSyntax
 
 extension SyntaxProtocol {
-    func rewritten(_ rewriter: SyntaxRewriter) -> Self {
+    func rewritten(_ rewriter: SelfRewriter) -> Self {
         rewriter.rewrite(self).cast(Self.self)
     }
 }

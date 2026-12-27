@@ -16,14 +16,7 @@ extension ColumnDefaultMacro: AccessorMacro {
             let binding = property.bindings.first,
             let initializer = binding.initializer?.value
         else {
-            context.diagnose(
-                Diagnostic(
-                    node: node,
-                    message: MacroExpansionErrorMessage(
-                        "'@_ColumnDefault' must be applied to a property with an initializer"
-                    )
-                )
-            )
+            context.diagnose(.error("'@_ColumnDefault' must be applied to a property with an initializer", at: Syntax(node)))
             return []
         }
         return ["get { \(initializer.trimmed) }"]

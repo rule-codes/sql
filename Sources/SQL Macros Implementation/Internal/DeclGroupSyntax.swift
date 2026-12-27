@@ -24,7 +24,7 @@ extension DeclGroupSyntax {
                     case .argumentList(let arguments) = attribute.arguments
                 else { return false }
                 return arguments.contains { argument in
-                    argument.label?.text.trimmingBackticks() == "primaryKey"
+                    argument.label?.text == "primaryKey"
                         && argument.expression.as(BooleanLiteralExprSyntax.self)?.literal.tokenKind
                             == .keyword(.true)
                 }

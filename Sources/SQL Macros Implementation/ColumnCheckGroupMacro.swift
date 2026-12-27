@@ -21,8 +21,7 @@ extension ColumnCheckGroupMacro: PeerMacro {
                 case .argumentList(let arguments) = attribute.arguments
             else { continue }
 
-            for argumentIndex in arguments.indices {
-                let argument = arguments[argumentIndex]
+            for argument in arguments {
                 let message: String
                 switch argument.label?.text {
                 case nil:
@@ -35,28 +34,27 @@ extension ColumnCheckGroupMacro: PeerMacro {
                     continue
                 }
                 var newAttribute = attribute
-                var newArguments = arguments
-                newArguments.remove(at: argumentIndex)
-                if newArguments.isEmpty {
+                var kept = Array(arguments).filter { $0 != argument }
+                if var last = kept.popLast() {
+                    last.trailingComma = nil
+                    newAttribute.arguments = .argumentList(LabeledExprListSyntax(kept + [last]))
+                } else {
                     newAttribute.leftParen = nil
                     newAttribute.arguments = nil
                     newAttribute.rightParen = nil
-                } else {
-                    newArguments[newArguments.index(before: newArguments.endIndex)].trailingComma =
-                        nil
-                    newAttribute.arguments = .argumentList(newArguments)
+                    newAttribute.trailingTrivia = attribute.trailingTrivia
                 }
                 context.diagnose(
-                    Diagnostic(
-                        node: argument,
-                        message: MacroExpansionErrorMessage(message),
-                        fixIt: .replace(
-                            message: MacroExpansionFixItMessage(
+                    .error(
+                        message,
+                        at: Syntax(argument),
+                        fixIts: [
+                            .replacing(
+                                Syntax(attribute),
+                                with: Syntax(newAttribute),
                                 "Remove '\(argument.trimmed.with(\.trailingComma, nil))'"
-                            ),
-                            oldNode: attribute,
-                            newNode: newAttribute
-                        )
+                            )
+                        ]
                     )
                 )
             }

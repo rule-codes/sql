@@ -1,4 +1,4 @@
-public import SwiftSyntax
+import SwiftSyntax
 import SwiftSyntaxBuilder
 public import SwiftSyntaxMacros
 
@@ -9,18 +9,18 @@ extension MatchingMacro: ExpressionMacro {
         of node: some FreestandingMacroExpansionSyntax,
         in context: some MacroExpansionContext
     ) throws -> ExprSyntax {
-        let arguments = Swift.Array(node.arguments)
-        guard arguments.count > 2,
-            let record = arguments[1].expression.as(MemberAccessExprSyntax.self),
+        let listed = node.arguments.dropFirst(2)
+        guard !listed.isEmpty,
+            let asked = node.arguments.first?.expression.trimmedDescription,
+            let record = node.arguments.dropFirst().first?.expression.as(MemberAccessExprSyntax.self),
             record.declName.baseName.text == "self",
             let table = record.base?.trimmedDescription
         else {
             throw MacroExpansionErrorMessage("'#matching' takes what is asked, the record's type and every field of what is asked, as in '#matching(asked, Record.self, \\.name)'")
         }
-        let asked = arguments[0].expression.trimmedDescription
-        let split = arguments.firstIndex { $0.label != nil } ?? arguments.endIndex
-        let fields = try arguments[2..<split].map(name)
-        let apart = try arguments[split...].map(name)
+        let fields = try listed.prefix { $0.label == nil }.map(name)
+        let separated = listed.drop { $0.label == nil }
+        let apart = try separated.map(name)
         if let stranger = apart.first(where: { !fields.contains($0) }) {
             throw MacroExpansionErrorMessage("'#matching' sets '\(stranger)' apart, which its list of fields does not name")
         }
@@ -32,7 +32,7 @@ extension MatchingMacro: ExpressionMacro {
             return "SQL::SQL.Where<\(table)>(every: type(of: \(asked)).init(\(labels)), of: \(asked)\(rows))"
         }
         let first = rows(fields.filter { !apart.contains($0) })
-        guard split < arguments.endIndex, arguments[split].label?.text == "then" else { return "\(raw: first)" }
+        guard separated.first?.label?.text == "then" else { return "\(raw: first)" }
         return "(first: \(raw: first), then: \(raw: rows(apart)))"
     }
 
