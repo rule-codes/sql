@@ -366,7 +366,7 @@ extension SQL.Query.Expression where QueryValue == String {
     public static func + (
         lhs: Self,
         rhs: some SQL.Query.Expression<QueryValue>
-    ) -> some SQL.Query.Expression<QueryValue> {
+    ) -> SQL.Query.Binary<QueryValue> {
         SQL.Query.Binary(lhs: lhs, operator: "||", rhs: rhs)
     }
 

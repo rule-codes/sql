@@ -54,7 +54,7 @@ extension SQL.Query.Expression where QueryValue: _OptionalProtocol {
 }
 
 extension SQL.Query.Expression where QueryValue: _OptionalPromotable<String?> {
-    public func lower() -> some SQL.Query.Expression<QueryValue> {
+    public func lower() -> SQL.Query.Function<QueryValue> {
         SQL.Query.Function("lower", self)
     }
 }
@@ -114,7 +114,7 @@ extension SQL.Query.Expression where QueryValue == String {
 }
 
 extension SQL.Query.Expression where QueryValue: _OptionalPromotable<String?> {
-    public func upper() -> some SQL.Query.Expression<QueryValue> {
+    public func upper() -> SQL.Query.Function<QueryValue> {
         SQL.Query.Function("upper", self)
     }
 }
@@ -141,7 +141,7 @@ extension SQL.Query.Function {
 }
 
 extension SQL.Query.Expression where QueryValue: BinaryInteger & SQL.Query.Bindable {
-    public func text() -> some SQL.Query.Expression<String> {
+    public func text() -> SQL.Expression<String> {
         SQL.Expression("CAST(\(self) AS TEXT)", as: String.self)
     }
 }
