@@ -28,4 +28,14 @@
             .init(Head.function(over: database, in: context), Tail.functions(over: database, in: context))
         }
     }
+
+    extension Interface::Interface.Join: SQL.Operations
+    where Left: SQL.Operations, Right: SQL.Operations, Right.Owner == Left.Owner {
+        public static func functions(
+            over database: some ISO.`9075`.`3`.Database,
+            in context: @escaping @Sendable () -> Left.Owner.Context
+        ) -> Interface::Interface.Values<Left.Functions, Right.Functions> {
+            .init(Left.functions(over: database, in: context), Right.functions(over: database, in: context))
+        }
+    }
 #endif
