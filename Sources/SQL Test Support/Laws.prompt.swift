@@ -5,28 +5,33 @@ extension Laws {
     public static func prompt(
         of database: some ISO.`9075`.`3`.Database,
         engine: SQL.Search.Engine,
-        documents count: Int = 8_000,
-        within bound: Duration = .milliseconds(50)
+        plan: Plan,
+        after changes: [ISO.`9075`.`2`.Fragment] = []
     ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
-        try await database.withRollback { connection throws(ISO.`9075`.`3`.Error) in
-            let index = SQL.Search.Index("sql_search_speed_laws")
+        let count = 8_000
+        return try await database.withRollback { connection throws(ISO.`9075`.`3`.Error) in
+            let index = SQL.Search.Index("sql_search_prompt_laws")
             try engine.create(index, on: connection)
             try index.store(Self.many(count), on: connection)
-            _ = try connection.execute("ANALYZE")
+            for change in changes + ["ANALYZE"] + plan.preparing {
+                _ = try connection.execute(change)
+            }
             var violations: [Violation] = []
             for typed in ["bakemi", "value77 value154", "ba", "bakemmi"] {
                 guard let words = SQL.Search.Words(typed) else { preconditionFailure("\(typed) asks for something") }
-                let clock = ContinuousClock()
-                var fastest = Duration.seconds(60)
-                for _ in 0..<5 {
-                    let start = clock.now
-                    _ = try engine.answer(words, in: index, on: connection)
-                    fastest = Swift.min(fastest, start.duration(to: clock.now))
-                }
-                if fastest > bound {
-                    violations.append(
-                        Violation(law: "\(typed) is answered in time among \(count) documents", expected: "\(bound)", actual: "\(fastest)")
-                    )
+                let statements = [
+                    engine.matches(words.words, in: index, limit: 20), engine.neighbours(words.words, in: index, limit: 20),
+                ]
+                for statement in statements {
+                    for scan in try plan.scans(of: statement, in: index, on: connection) {
+                        violations.append(
+                            Violation(
+                                law: "\(typed) is answered through the indexes among \(count) documents",
+                                expected: "no scan of a table that grows",
+                                actual: scan
+                            )
+                        )
+                    }
                 }
             }
             return violations

@@ -1,5 +1,5 @@
 public import Cardinal
-internal import ISO_9075_2
+package import ISO_9075_2
 public import ISO_9075_3
 
 extension SQL.Search.Engine {
@@ -29,7 +29,7 @@ extension SQL.Search.Engine {
         return .nearest(nearest)
     }
 
-    func matches(_ words: [String], in index: SQL.Search.Index, limit: Cardinal) -> ISO.`9075`.`2`.Fragment {
+    package func matches(_ words: [String], in index: SQL.Search.Index, limit: Cardinal) -> ISO.`9075`.`2`.Fragment {
         var found: [ISO.`9075`.`2`.Fragment] = []
         for (position, word) in words.enumerated() {
             let written: ISO.`9075`.`2`.Fragment =
@@ -62,7 +62,7 @@ extension SQL.Search.Engine {
             """
     }
 
-    func neighbours(_ words: [String], in index: SQL.Search.Index, limit: Cardinal) -> ISO.`9075`.`2`.Fragment {
+    package func neighbours(_ words: [String], in index: SQL.Search.Index, limit: Cardinal) -> ISO.`9075`.`2`.Fragment {
         var near: [ISO.`9075`.`2`.Fragment] = []
         for word in words {
             let grams = SQL.Search.Analysis.grams(word).sorted()
