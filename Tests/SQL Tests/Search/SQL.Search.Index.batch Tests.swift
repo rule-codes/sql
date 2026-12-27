@@ -27,3 +27,18 @@ struct `SQL.Search.Index.batch Tests` {
         #expect(together < apart, "together: \(together), one at a time: \(apart)")
     }
 }
+
+extension `SQL.Search.Index.batch Tests` {
+    @Test func `removing keys deletes them from the documents and from their words`() async throws {
+        let recording = SQL.Recording()
+        try await recording.write { connection throws(ISO.`9075`.`3`.Error) in
+            try SQL.Search.Index("documents").remove(keys: [1, 2], on: connection)
+        }
+        #expect(
+            recording.executed.map(\.sql) == [
+                #"DELETE FROM "documents" WHERE "key" IN (1, 2)"#,
+                #"DELETE FROM "documents_words" WHERE "key" IN (1, 2)"#,
+            ]
+        )
+    }
+}
