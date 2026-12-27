@@ -30,7 +30,7 @@ extension CaseCheckFailMacro: PeerMacro {
             .error(
                 "Associated value must not be optional",
                 at: Syntax(declaration),
-                notes: [.note("A 'nil' value is indistinguishable from an absent case", at: Syntax(declaration))],
+                notes: [.note("A 'nil' value cannot be told from an absent case", at: Syntax(declaration))],
                 fixIts: fixIts
             )
         )

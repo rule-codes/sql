@@ -1,3 +1,4 @@
+import Cardinal
 public import ISO_9075_3
 public import SQL
 
@@ -47,11 +48,11 @@ extension Laws {
         (1...count).map { key in
             let part = { (power: Int) in Self.syllables[(key - 1) / power % Self.syllables.count] }
             return SQL.Search.Document(
-                key: key,
+                key: SQL.Search.Key(rawValue: key),
                 title: "\(part(400))\(part(20))\(part(1))",
                 secondary: "Module\(key % 97)",
                 text: (1...12).map { "value\((key * $0) % 1_009)" }.joined(separator: " "),
-                priority: key % 13
+                priority: Cardinal(Swift.UInt(key % 13))
             )
         }
     }

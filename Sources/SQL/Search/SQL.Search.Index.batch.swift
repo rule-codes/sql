@@ -8,7 +8,7 @@ extension SQL.Search.Index {
         _ documents: [SQL.Search.Document],
         on connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.`3`.Error) {
-        var latest: [Int: SQL.Search.Document] = [:]
+        var latest: [SQL.Search.Key: SQL.Search.Document] = [:]
         for document in documents { latest[document.key] = document }
         let documents = latest.values.sorted { $0.key < $1.key }
         var rows: [ISO.`9075`.`2`.Fragment] = []
@@ -56,14 +56,14 @@ extension SQL.Search.Index {
     }
 
     public func remove(
-        keys: [Int],
+        keys: [SQL.Search.Key],
         on connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.`3`.Error) {
         try Self.delete(keys: keys, from: [name, words], on: connection)
     }
 
     static func delete(
-        keys: [Int],
+        keys: [SQL.Search.Key],
         from tables: [String],
         on connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
     ) throws(ISO.`9075`.`3`.Error) {

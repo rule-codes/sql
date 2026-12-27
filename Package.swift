@@ -160,6 +160,8 @@ let package = Package(
                 .target(name: "SQL Macros"),
                 .target(name: "SQL Migrations"),
                 .target(name: "SQL Revision"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "ISO 9075-3", package: "iso-9075-3"),
                 .product(name: "ISO 9075-11 Test Support", package: "iso-9075-11"),
                 .product(name: "Byte Test Support", package: "byte"),
                 .product(name: "Time Test Support", package: "time"),

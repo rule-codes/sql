@@ -30,7 +30,7 @@
             let connection = Silent()
             let loading = SQL.Loaded({ (name: String) in name }, SQL.Own(\Laws.Row.name))
             Self.record("SQL.Loaded.values(of:from:_:)", expected: 4) {
-                Benchmark.consume(try? loading.values(of: rows, from: query, connection))
+                do throws(ISO.`9075`.`3`.Error) { Benchmark.consume(try loading.values(of: rows, from: query, connection)) } catch { preconditionFailure("\(error)") }
             }
         }
 
@@ -40,35 +40,35 @@
             let start = SQL.Query.Decoding.Row(row: row)
             Self.record("Int.init(decoder:)", expected: 0) {
                 var decoder = start
-                Benchmark.consume(try? Int(decoder: &decoder))
+                do throws(SQL.Query.Decoding.Error) { Benchmark.consume(try Int(decoder: &decoder)) } catch { preconditionFailure("\(error)") }
             }
             Self.record("Int8.init(decoder:)", expected: 0) {
                 var decoder = start
-                Benchmark.consume(try? Int8(decoder: &decoder))
+                do throws(SQL.Query.Decoding.Error) { Benchmark.consume(try Int8(decoder: &decoder)) } catch { preconditionFailure("\(error)") }
             }
             Self.record("Int16.init(decoder:)", expected: 0) {
                 var decoder = start
-                Benchmark.consume(try? Int16(decoder: &decoder))
+                do throws(SQL.Query.Decoding.Error) { Benchmark.consume(try Int16(decoder: &decoder)) } catch { preconditionFailure("\(error)") }
             }
             Self.record("Int32.init(decoder:)", expected: 0) {
                 var decoder = start
-                Benchmark.consume(try? Int32(decoder: &decoder))
+                do throws(SQL.Query.Decoding.Error) { Benchmark.consume(try Int32(decoder: &decoder)) } catch { preconditionFailure("\(error)") }
             }
             Self.record("UInt.init(decoder:)", expected: 0) {
                 var decoder = start
-                Benchmark.consume(try? UInt(decoder: &decoder))
+                do throws(SQL.Query.Decoding.Error) { Benchmark.consume(try UInt(decoder: &decoder)) } catch { preconditionFailure("\(error)") }
             }
             Self.record("UInt8.init(decoder:)", expected: 0) {
                 var decoder = start
-                Benchmark.consume(try? UInt8(decoder: &decoder))
+                do throws(SQL.Query.Decoding.Error) { Benchmark.consume(try UInt8(decoder: &decoder)) } catch { preconditionFailure("\(error)") }
             }
             Self.record("UInt16.init(decoder:)", expected: 0) {
                 var decoder = start
-                Benchmark.consume(try? UInt16(decoder: &decoder))
+                do throws(SQL.Query.Decoding.Error) { Benchmark.consume(try UInt16(decoder: &decoder)) } catch { preconditionFailure("\(error)") }
             }
             Self.record("UInt32.init(decoder:)", expected: 0) {
                 var decoder = start
-                Benchmark.consume(try? UInt32(decoder: &decoder))
+                do throws(SQL.Query.Decoding.Error) { Benchmark.consume(try UInt32(decoder: &decoder)) } catch { preconditionFailure("\(error)") }
             }
         }
 

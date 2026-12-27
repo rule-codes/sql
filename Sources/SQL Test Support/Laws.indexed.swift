@@ -54,7 +54,7 @@ extension Laws {
             guard let words = SQL.Search.Words(typed) else { preconditionFailure("\(typed) asks for something") }
             return try engine.answer(words, in: index, on: connection)
         }
-        func every(_ typed: String) throws(ISO.`9075`.`3`.Error) -> [Int] {
+        func every(_ typed: String) throws(ISO.`9075`.`3`.Error) -> [SQL.Search.Key] {
             guard case .every(let hits) = try answer(typed) else { return [] }
             return hits.map(\.key)
         }

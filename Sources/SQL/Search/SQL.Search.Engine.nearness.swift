@@ -14,7 +14,7 @@ extension SQL.Search.Engine {
         let found: [(hit: SQL.Search.Hit, held: Int)] = try connection.fetchAll(
             matches(words.words, in: index, limit: limit)
         ) { row throws(SQL.Query.Decoding.Error) in
-            let key = try Int(decoder: &row)
+            let key = SQL.Search.Key(rawValue: try Int(decoder: &row))
             let title = try String(decoder: &row)
             return (SQL.Search.Hit(key: key, title: title), try Int(decoder: &row))
         }
@@ -23,7 +23,7 @@ extension SQL.Search.Engine {
             return first.held == words.words.count ? .every(hits) : .some(hits)
         }
         let nearest = try connection.fetchAll(neighbours(words.words, in: index, limit: limit)) { row throws(SQL.Query.Decoding.Error) in
-            let key = try Int(decoder: &row)
+            let key = SQL.Search.Key(rawValue: try Int(decoder: &row))
             return SQL.Search.Hit(key: key, title: try String(decoder: &row))
         }
         return .nearest(nearest)

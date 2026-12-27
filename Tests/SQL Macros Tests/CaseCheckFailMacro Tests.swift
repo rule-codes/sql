@@ -10,7 +10,7 @@ import Testing
             message: "Associated value must not be optional",
             line: 2,
             column: 3,
-            notes: [NoteSpec(message: "A 'nil' value is indistinguishable from an absent case", line: 2, column: 3)],
+            notes: [NoteSpec(message: "A 'nil' value cannot be told from an absent case", line: 2, column: 3)],
             fixIts: fixIts
         )
     }

@@ -1,6 +1,8 @@
+public import Cardinal
+
 extension SQL.Search {
     public struct Document: Sendable, Hashable {
-        public let key: Int
+        public let key: SQL.Search.Key
 
         public let title: String
 
@@ -8,9 +10,9 @@ extension SQL.Search {
 
         public let text: String
 
-        public let priority: Int
+        public let priority: Cardinal
 
-        public init(key: Int, title: String, secondary: String = "", text: String = "", priority: Int = 0) {
+        public init(key: SQL.Search.Key, title: String, secondary: String = "", text: String = "", priority: Cardinal = 0) {
             self.key = key
             self.title = title
             self.secondary = secondary

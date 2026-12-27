@@ -7,7 +7,7 @@ import Testing
 @Suite(.bug("https://github.com/rule-codes/Issues/issues/348"), .hang)
 struct `SQL.Search.Index.batch Tests` {
     @Test func `documents stored together take no longer than the same documents stored one at a time`() async throws {
-        let documents = (1...500).map { SQL.Search.Document(key: $0, title: "a", secondary: "b", text: "c") }
+        let documents = (1...500).map { SQL.Search.Document(key: .init(rawValue: $0), title: "a", secondary: "b", text: "c") }
         let index = SQL.Search.Index("documents")
         let clock = ContinuousClock()
         var together = Duration.seconds(60)

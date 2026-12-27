@@ -46,7 +46,7 @@ import Testing
     func `keys are removed five hundred at a time`(count: Int, parts: [Int]) async throws {
         let recording = SQL.Recording()
         try await recording.write { connection throws(ISO.`9075`.`3`.Error) in
-            try SQL.Search.Index("documents").remove(keys: Array(1...count), on: connection)
+            try SQL.Search.Index("documents").remove(keys: (1...count).map(SQL.Search.Key.init(rawValue:)), on: connection)
         }
         let removed = recording.executed.map(\.sql).filter { $0.hasPrefix(#"DELETE FROM "documents" "#) }
         #expect(removed.map { $0.split(separator: ",").count } == parts)
