@@ -393,10 +393,19 @@ extension SQL.Query.Expression where QueryValue == String {
     }
 
     static func escaped(_ literal: some StringProtocol) -> String {
-        String(literal)
-            .swapping("\\", for: "\\\\")
-            .swapping("%", for: "\\%")
-            .swapping("_", for: "\\_")
+        var escaped = ""
+        var start = literal.startIndex
+        for index in literal.utf8.indices {
+            switch literal.utf8[index] {
+            case UInt8(ascii: "\\"), UInt8(ascii: "%"), UInt8(ascii: "_"):
+                escaped += literal[start..<index]
+                escaped += "\\"
+                start = index
+
+            default: continue
+            }
+        }
+        return escaped + literal[start...]
     }
 }
 

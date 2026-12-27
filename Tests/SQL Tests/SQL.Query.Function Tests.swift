@@ -59,6 +59,14 @@ private func sql(_ statement: some SQL.Statement) throws -> String {
         #expect(try sql(Word.where { _ in Word.exists() }).contains("EXISTS"))
     }
 
+    @Test(arguments: ["%", "_", "\\"], ["\u{301}", "\u{200D}"])
+    func `a wildcard of a literal is escaped whatever scalar follows it`(wildcard: String, joined: String) {
+        let word = SQL.Expression("w", as: String.self)
+        let literal = wildcard + joined
+        #expect(word.contains(literal: literal).fragment.segments.contains(.value(.text("%\\" + literal + "%"))))
+        #expect(word.hasPrefix(literal).fragment.segments.contains(.value(.text("\\" + literal + "%"))))
+    }
+
     @Test func `an expression is appended to in place`() throws {
         let rendered = try sql(
             Word.update {
