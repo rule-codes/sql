@@ -201,6 +201,37 @@
         }
 
         @Test
+        func `A group of a search keeps the list of its words`() {
+            Self.record("SQL.Search.Query.Group.init(_:_:)", expected: 1) {
+                Benchmark.consume(SQL.Search.Query.Group("a"))
+            }
+        }
+
+        @Test
+        func `Filters, whole tables and mapped columns allocate the lists they hold`() {
+            let one = Laws.Row.where { $0.name.eq("a") }
+            let other = Laws.Row.where { $0.name.eq("b") }
+            let pair = Laws.Row.select { ($0.id, $0.name) }
+            let part = SQL.Rows<Int>.Builder.buildExpression(1)
+            let parts = [part, part]
+            Self.record("SQL.Where.and(_:)", expected: 7) {
+                Benchmark.consume(one.and(other))
+            }
+            Self.record("SQL.Where.or(_:)", expected: 7) {
+                Benchmark.consume(one.or(other))
+            }
+            Self.record("SQL.Select.map(_:)", expected: 3) {
+                Benchmark.consume(pair.map { ($1, $0) })
+            }
+            Self.record("SQL.Query.Select.star()", expected: 13) {
+                Benchmark.consume(Laws.Row.all.star())
+            }
+            Self.record("SQL.Rows.Builder.buildArray(_:)", expected: 3) {
+                Benchmark.consume(SQL.Rows<Int>.Builder.buildArray(parts))
+            }
+        }
+
+        @Test
         func `A snippet keeps the list of its runs`() {
             Self.record("SQL.Search.Snippet.init(marked:)", expected: 1) {
                 Benchmark.consume(SQL.Search.Snippet(marked: "a"))
