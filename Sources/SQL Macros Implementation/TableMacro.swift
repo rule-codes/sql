@@ -20,7 +20,7 @@ extension TableMacro: ExtensionMacro {
         conformingTo protocols: [TypeSyntax],
         in context: C
     ) throws -> [ExtensionDeclSyntax] {
-        let attributeName = node.attributeName.identifier ?? "Table"
+        let attributeName = node.attributeName.trimmedDescription
         if node.attributeName.identifier == "Selection",
             let tableNode = declaration.macroApplication(for: "Table")
         {
@@ -458,8 +458,7 @@ extension TableMacro: MemberMacro {
         }
         let type = IdentifierTypeSyntax(name: declarationName.trimmed)
         let access = Self.access(of: declaration, in: context)
-        var all: [(name: TokenSyntax, firstName: TokenSyntax, type: TypeSyntax?, default: ExprSyntax?)] =
-            []
+        var all: [(name: TokenSyntax, type: TypeSyntax?, default: ExprSyntax?)] = []
         var allColumnNames: [TokenSyntax] = []
         var codingKeys: [(identifier: TokenSyntax, column: ExprSyntax?)] = []
         var codableEnumCases: [(identifier: TokenSyntax, label: TokenSyntax?, payloadType: TypeSyntax)] = []
@@ -489,9 +488,7 @@ extension TableMacro: MemberMacro {
             )
         )
         let hasExplicitPrimaryKey = declaration.hasExplicitPrimaryKey
-        if node.attributeName.identifier != "_Draft",
-            case .argumentList(let arguments) = node.arguments
-        {
+        if case .argumentList(let arguments) = node.arguments {
             for argument in arguments {
                 switch argument.label {
                 case nil:
@@ -604,10 +601,8 @@ extension TableMacro: MemberMacro {
                                 .tokenKind
                                 == .keyword(.true)
 
-                        case let label?:
-                            context.report(
-                                .unexpected(label)
-                            )
+                        case _?:
+                            expansionFailed = true
                         }
                     }
                 }
@@ -660,7 +655,7 @@ extension TableMacro: MemberMacro {
                 if isPrimaryKey {
                     appendColumnProperty(primaryKey: true)
                 }
-                all.append((identifier, "_", columnQueryValueType, defaultValue?.trimmed))
+                all.append((identifier, columnQueryValueType, defaultValue?.trimmed))
                 allColumnNames.append(identifier)
                 if !isGenerated {
                     writable.append(identifier)
@@ -747,7 +742,7 @@ extension TableMacro: MemberMacro {
             }
             let selectionInitArguments =
                 all
-                .map { name, _, type, `default` in
+                .map { name, type, `default` in
                     var query = "\(name): some \(moduleName)::SQL.Query.Expression"
                     if let type {
                         query.append("<\(type)>")
@@ -780,6 +775,7 @@ extension TableMacro: MemberMacro {
                 """
             )
         } else if declaration.is(EnumDeclSyntax.self) {
+            var payloads: [(name: TokenSyntax, label: TokenSyntax, type: TypeSyntax)] = []
             for member in declaration.memberBlock.members {
                 guard
                     let caseDecl = member.decl.as(EnumCaseDeclSyntax.self),
@@ -832,19 +828,8 @@ extension TableMacro: MemberMacro {
 
                             columnQueryValueType = TypeSyntax.parsed(base.rewritten(selfRewriter).trimmedDescription)
 
-                        case .some(let label) where label.text == "primaryKey":
+                        case _?:
                             expansionFailed = true
-
-                        case .some(let label) where label.text == "generated":
-                            expansionFailed = true
-
-                        case .some(let label) where label.text == "lazyInitializable":
-                            expansionFailed = true
-
-                        case let label?:
-                            context.report(
-                                .unexpected(label)
-                            )
                         }
                     }
                 }
@@ -890,7 +875,6 @@ extension TableMacro: MemberMacro {
 
                 selectedColumns.append((identifier, columnQueryValueType))
 
-                let defaultValue = parameter.defaultValue?.value.rewritten(selfRewriter)
                 columnsProperties.append(
                     """
                     @\(macrosModuleName)::_ColumnDefinition \
@@ -905,34 +889,20 @@ extension TableMacro: MemberMacro {
                     """
                 )
                 columnWidths.append("\(columnQueryValueType)._columnWidth")
-                all.append(
-                    (
-                        identifier, parameter.firstName ?? "_", columnQueryValueType,
-                        defaultValue?.trimmed
-                    )
-                )
+                payloads.append((identifier, parameter.firstName?.trimmed ?? "_", columnQueryValueType))
                 allColumnNames.append(identifier)
                 writable.append(identifier)
             }
-            for (identifier, firstName, valueType, defaultValue) in all {
-                var argument = """
-                    \(firstName) \(identifier): some \(moduleName)::SQL.Query.Expression<\(type)>
-                    """
-                if let defaultValue {
-                    argument.append(" = \(type)(output: \(defaultValue))")
-                }
-                let staticColumns = selectedColumns.map {
-                    $0 == identifier ? "\($0)" : "\($1.map(\.description) ?? "")?(output: nil)"
-                }
+            for (identifier, firstName, valueType) in payloads {
                 let staticInitialization =
-                    staticColumns
-                    .map { "all.append(contentsOf: \($0)._allFragments)\n" }
+                    payloads
+                    .map { "all.append(contentsOf: \($0.name == identifier ? "\($0.name)" : "\($0.type)?(output: nil)")._allFragments)\n" }
                     .joined()
 
                 selectionInitializers.append(
                     """
                     \(access)static func \(identifier)(
-                    \(firstName) \(identifier): some \(moduleName)::SQL.Query.Expression<\(valueType.map(\.description) ?? "")>
+                    \(firstName) \(identifier): some \(moduleName)::SQL.Query.Expression<\(valueType)>
                     ) -> Self {
                     var all: [ISO.`9075`.`2`.Fragment] = []
                     \(staticInitialization)return Self(all: all)
@@ -982,8 +952,7 @@ extension TableMacro: MemberMacro {
             DeclSyntax.parsed("\(access)typealias From = Swift.Never"),
         ]
 
-        let primaryKeyTypealias =
-            primaryKey.map { "\n\(access)typealias PrimaryKey = \($0.queryValueType.map(\.description) ?? "")" } ?? ""
+        let primaryKeyTypealias = primaryKey?.queryValueType.map { "\n\(access)typealias PrimaryKey = \($0)" } ?? ""
 
         let allColumnsAssignment =
             allColumnNames
@@ -1104,9 +1073,6 @@ extension TableMacro: MemberAttributeMacro {
         if node.attributeName.identifier == "Selection", declaration.hasMacroApplication("Table") {
             return []
         }
-        if declaration.is(EnumDeclSyntax.self) {
-            return []
-        }
         guard
             declaration.is(StructDeclSyntax.self),
             let property = member.as(VariableDeclSyntax.self),
@@ -1162,21 +1128,16 @@ extension TableMacro {
         func isReduced(_ tokenKind: TokenKind?) -> Bool {
             tokenKind == .keyword(.private) || tokenKind == .keyword(.fileprivate)
         }
-        let modifier = declaration.accessLevelModifier
-        if isReduced(modifier?.name.tokenKind)
+        let modifier = declaration.accessLevelModifier?.name
+        if isReduced(modifier?.tokenKind)
             || context.lexicalContext.contains(where: {
                 isReduced($0.declGroupAccessLevelModifier?.name.tokenKind)
             })
         {
             return "fileprivate "
         }
-        switch modifier?.name.tokenKind {
-        case nil, .keyword(.internal):
-            return ""
-
-        default:
-            return "\(modifier?.name.text ?? "") "
-        }
+        guard let modifier, modifier.tokenKind != .keyword(.internal) else { return "" }
+        return "\(modifier.text) "
     }
 }
 

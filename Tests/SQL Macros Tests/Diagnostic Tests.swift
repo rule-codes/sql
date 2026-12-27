@@ -109,7 +109,9 @@ extension `SQL Macros Tests` {
         }
 
         @Test func `a column representation that is not a type literal is refused`() {
-            #expect(messages(of: "@Table struct Box { let id: Int; @Column(as: Int) let a: Int }").contains("Argument 'as' must be a type literal"))
+            for argument in ["Int", "Int.Type", ".self"] {
+                #expect(messages(of: "@Table struct Box { let id: Int; @Column(as: \(argument)) let a: Int }") == ["Argument 'as' must be a type literal"])
+            }
         }
 
         @Test func `a second primary key is refused`() {
@@ -146,7 +148,11 @@ extension `SQL Macros Tests` {
         }
 
         @Test func `an unknown argument of a column is refused`() {
-            #expect(messages(of: "@Table struct Box { let id: Int; @Column(width: 1) let a: Int }").contains("Unexpected argument: width"))
+            #expect(messages(of: "@Table struct Box { let id: Int; @Column(width: 1) let a: Int }") == ["Unexpected argument: width"])
+        }
+
+        @Test func `a property without a type or a value has nothing to check`() {
+            #expect(!expansion(of: "@Table struct Box { let id }").contains("ColumnCheck("))
         }
 
         @Test func `a struct without a stored column is refused`() {
@@ -172,7 +178,9 @@ extension `SQL Macros Tests` {
         }
 
         @Test func `an enum column representation that is not a type literal is refused`() {
-            #expect(messages(of: "@Table enum Kind { @Column(as: Int) case a(Int) }").contains("Argument 'as' must be a type literal"))
+            for argument in ["Int", "Int.Type", ".self"] {
+                #expect(messages(of: "@Table enum Kind { @Column(as: \(argument)) case a(Int) }") == ["Argument 'as' must be a type literal"])
+            }
         }
 
         @Test func `a primary key on an enum column is refused`() {
@@ -191,7 +199,7 @@ extension `SQL Macros Tests` {
         }
 
         @Test func `an unknown argument of an enum column is refused`() {
-            #expect(messages(of: "@Table enum Kind { @Column(width: 1) case a(Int) }").contains("Unexpected argument: width"))
+            #expect(messages(of: "@Table enum Kind { @Column(width: 1) case a(Int) }") == ["Unexpected argument: width"])
         }
     }
 }
