@@ -75,5 +75,19 @@
     "claim": "safe",
     "reason": "The count is Int(clamping: ... as UInt) in this same line: the conversion of an unsigned number gives at least 0 and at most Int.max.",
     "writer": 9783
+  },
+  {
+    "place": "Sources/SQL/Internal/ISO.9075.2.Fragment.swift ISO.`9075`.`2`.Fragment.init comparison",
+    "digest": "bee2a920e46d22d0",
+    "claim": "unnoticeable",
+    "reason": "For a list of one element both ways give the same fragment: the first takes it as it is, the second appends it to an empty one, without a separator. Only an allocation differs.",
+    "writer": 9783
+  },
+  {
+    "place": "Sources/SQL/SQL.Follow.Listener.Failed.swift SQL.Follow.Listener.Failed.== result",
+    "digest": "d2d77898712567c6",
+    "claim": "unnoticeable",
+    "reason": "SQL.Follow.Listener.follow(_:_:into:) ends the stream and returns at the first failed answer, so no caller ever sees a second failure that could be equal to the first.",
+    "writer": 9783
   }
 ]

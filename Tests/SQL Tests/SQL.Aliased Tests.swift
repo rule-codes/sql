@@ -103,7 +103,12 @@ extension `SQL.Aliased Tests` {
     @Test func `an aliased value that its coder refuses is refused with the value's own error`() {
         typealias Named = SQL.Aliased<Double, Other>
         #expect(throws: DecodingError.self) { try JSONDecoder().decode(Named.self, from: Data(#""text""#.utf8)) }
-        #expect(throws: EncodingError.self) { try JSONEncoder().encode(Named(output: .infinity)) }
+        let error = #expect(throws: EncodingError.self) { try JSONEncoder().encode(Named(output: .infinity)) }
+        guard case .invalidValue(let value, _) = error else {
+            Issue.record("thrown: \(String(describing: error))")
+            return
+        }
+        #expect(value as? Double == .infinity)
     }
 
     @Test func `an update of a table under a second name states both names`() throws {

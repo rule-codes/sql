@@ -256,6 +256,13 @@ extension `Values Tests` {
             }
         }
 
+        @Test func `a key path finds each field of a row inside a value`() throws {
+            let values = SQL.Select(SQL.Values { (1, HighScore.Columns(score: 100, player: "Blob"), true) })
+            let rows = "SELECT \"column1\", \"column2\" AS \"score\", \"column3\" AS \"player\", \"column4\"\nFROM (\n  VALUES ($1, $2, $3, $4)\n)\n"
+            #expect(try Numbered().render(values.order(by: \.1.score).query).sql == rows + "ORDER BY \"score\"")
+            #expect(try Numbered().render(values.order(by: \.1.player).query).sql == rows + "ORDER BY \"player\"")
+        }
+
         @Test func `select mixed rows positional`() async {
             await snapshot(as: .sql) {
                 SQL.Select(

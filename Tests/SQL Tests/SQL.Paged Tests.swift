@@ -220,6 +220,25 @@ extension `SQL.Paged Tests` {
         var due: Int?
     }
 
+    @Test func `a page after a value takes the rows without one that stand last`() async throws {
+        let recording = SQL.Recording()
+        recording.script([])
+        try await recording.read { connection throws(ISO.`9075`.`3`.Error) in
+            _ = try Note.all.fetch.page(connection, by: { $0.due.asc(nulls: .last) }, after: (5, 2), limit: 1).rows
+        }
+        #expect(
+            recording.executed.map(\.sql) == [
+                """
+                SELECT "notes"."id", "notes"."due", "notes"."due", "notes"."id"
+                FROM "notes"
+                WHERE (((("notes"."due") >= ($1)) OR (("notes"."due") IS NULL)) AND (((("notes"."due") > ($2)) OR (("notes"."due") IS NULL)) OR (("notes"."id") > ($3))))
+                ORDER BY "notes"."due" ASC NULLS LAST, "notes"."id" ASC
+                LIMIT 2
+                """
+            ]
+        )
+    }
+
     @Test(arguments: [
         (SQL.Nulls.first, #"(1 = 1) AND ((("notes"."due") IS NOT NULL) OR (("notes"."id") > ($1)))"#, "ASC NULLS FIRST"),
         (.last, #"(("notes"."due") IS NULL) AND ((1 = 0) OR (("notes"."id") > ($1)))"#, "ASC NULLS LAST"),
