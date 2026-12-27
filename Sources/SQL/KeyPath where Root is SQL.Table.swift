@@ -6,12 +6,12 @@ extension KeyPath where Root: SQL.Table {
             (self as PartialKeyPath).appending(path: column)
         #endif
     }
-}
 
-#if hasFeature(Embedded)
-    extension KeyPath where Root: SQL.Table {
-        func appending<Member>(path: KeyPath<Value, Member>) -> KeyPath<Root, Member> {
-            \Root.[at: self, column: path]
-        }
+    func through<Member>(_ member: KeyPath<Value, Member>) -> KeyPath<Root, Member> {
+        #if hasFeature(Embedded)
+            \Root.[at: self, column: member]
+        #else
+            appending(path: member)
+        #endif
     }
-#endif
+}

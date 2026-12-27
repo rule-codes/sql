@@ -21,7 +21,7 @@ extension SQL.Tally {
     }
 
     public func take(_ most: Cardinal) -> [Sum] {
-        Array(drain().statements.prefix(Int(clamping: most)))
+        Array(drain().statements.prefix(most))
     }
 
     func drain() -> (statements: [Sum], waits: Waits) {

@@ -21,7 +21,7 @@ extension SQL.Paged {
 extension SQL.Paged {
     init(reading rows: [(row: Row, start: Start)], limit: Cardinal) {
         let bound = Swift.Int(clamping: limit)
-        let kept = rows.prefix(bound)
+        let kept = rows.prefix(limit)
         self.init(rows: kept.map(\.row), next: rows.count > bound ? kept.last?.start : nil)
     }
 }

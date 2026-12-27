@@ -37,8 +37,8 @@ extension SQL.Columns.Variant {
         let column = Payload.QueryOutput.columns[keyPath: keyPath]
         return SQL.Columns.Stored<Root, Member?>(
             column.name,
-            keyPath: base.keyPath.appending(
-                path: \.[member: \Member.self, column: column.keyPath]
+            keyPath: base.keyPath.through(
+                \.[member: \Member.self, column: column.keyPath]
             )
         )
     }
@@ -54,8 +54,8 @@ extension SQL.Columns.Variant {
         return SQL.Columns.Nullable(
             base: SQL.Columns.Group<Root, Member?>(
                 column.field,
-                keyPath: base.keyPath.appending(
-                    path: \.[flattenedMember: \Member.self, column: column.keyPath]
+                keyPath: base.keyPath.through(
+                    \.[flattenedMember: \Member.self, column: column.keyPath]
                 )
             )
         )

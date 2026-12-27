@@ -7,7 +7,7 @@ extension SQL.Window {
 
         init(_ name: String, _ arguments: [ISO.`9075`.`2`.Fragment] = []) {
             var call = ISO.`9075`.`2`.Fragment()
-            call.segments.reserveCapacity(arguments.reduce(2) { $0 + $1.segments.count + 1 })
+            call.reserve(joining: arguments, beside: 2)
             call.append(sql: name + "(")
             call.append(arguments, separator: ", ")
             call.append(sql: ")")

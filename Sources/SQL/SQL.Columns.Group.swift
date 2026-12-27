@@ -37,7 +37,7 @@ extension SQL.Columns.Group {
         let column = Values.columns[keyPath: keyPath]
         return SQL.Columns.Stored<Root, Member>(
             column.name,
-            keyPath: self.keyPath.appending(path: column.keyPath)
+            keyPath: self.keyPath.through(column.keyPath)
         )
     }
 
@@ -49,7 +49,7 @@ extension SQL.Columns.Group {
         let column = Values.columns[keyPath: keyPath]
         return SQL.Columns.Generated<Root, Member>(
             column.name,
-            keyPath: self.keyPath.appending(path: column.keyPath)
+            keyPath: self.keyPath.through(column.keyPath)
         )
     }
 
@@ -59,7 +59,7 @@ extension SQL.Columns.Group {
         let column = Values.columns[keyPath: keyPath]
         return SQL.Columns.Group<Root, Member>(
             column.field,
-            keyPath: self.keyPath.appending(path: column.keyPath)
+            keyPath: self.keyPath.through(column.keyPath)
         )
     }
 
@@ -72,7 +72,7 @@ extension SQL.Columns.Group {
         return SQL.Columns.Nullable(
             base: SQL.Columns.Group<Root, Member?>(
                 column.field,
-                keyPath: self.keyPath.appending(path: column.keyPath)
+                keyPath: self.keyPath.through(column.keyPath)
             )
         )
     }

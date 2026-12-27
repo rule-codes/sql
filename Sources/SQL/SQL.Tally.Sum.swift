@@ -17,10 +17,10 @@ extension SQL.Tally {
 
 extension SQL.Tally.Sum {
     mutating func add(_ observation: SQL.Observation) {
-        count += 1
-        if observation.failure != nil { failures += 1 }
-        rows += observation.rows
-        total += observation.duration
+        count = count.add.saturating(1)
+        if observation.failure != nil { failures = failures.add.saturating(1) }
+        rows = rows.add.saturating(observation.rows)
+        total = total.saturating(adding: observation.duration)
         longest = max(longest, observation.duration)
     }
 }

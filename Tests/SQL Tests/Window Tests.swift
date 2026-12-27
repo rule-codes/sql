@@ -55,6 +55,11 @@ extension `Window Tests` {
             #expect(rendering.sql == #"ntile(4) OVER (ORDER BY "scores"."points" ASC)"#)
         }
 
+        @Test func `a count or position of zero is written as asked, for the database to refuse`() throws {
+            #expect(try Numbered().render(SQL.Window.ntile(0).fragment).sql == "ntile(0) OVER ()")
+            #expect(try Numbered().render(score.points.nthValue(0).fragment).sql == #"nth_value("scores"."points", 0) OVER ()"#)
+        }
+
         @Test func `a window function is selectable`() throws {
             let rendering = try Numbered().render(
                 Fixtures.Score.select { ($0.id, SQL.Window.rowNumber().over()) }.query

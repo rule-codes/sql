@@ -10,7 +10,7 @@ extension SQL.Seeds.Iterator {
     public mutating func next() -> SQL.Expression<Void>? {
         guard let first = seeds.first else { return nil }
         let batch = seeds.prefix { $0.table == first.table }
-        seeds.removeFirst(batch.count)
+        seeds = seeds.dropFirst(batch.count)
         return first.insert(batch.map(\.row))
     }
 }

@@ -10,8 +10,8 @@ extension SQL.Tally {
 
 extension SQL.Tally.Waits {
     mutating func add(_ duration: Duration) {
-        count += 1
-        total += duration
+        count = count.add.saturating(1)
+        total = total.saturating(adding: duration)
         longest = max(longest, duration)
     }
 }

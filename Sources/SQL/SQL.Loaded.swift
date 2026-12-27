@@ -22,8 +22,17 @@
             from query: SQL.SelectOf<Record>,
             _ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
         ) throws(ISO.`9075`.`3`.Error) -> [Value] {
-            let columns = (repeat try (each parts).values(of: records, from: query, connection))
+            let columns = (repeat try Self.column(each parts, of: records, from: query, connection))
             return records.indices.map { index in make(repeat (each columns)[index]) }
+        }
+
+        private static func column<Part>(
+            _ part: any SQL.Loading<Record, Part>,
+            of records: [Record],
+            from query: SQL.SelectOf<Record>,
+            _ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
+        ) throws(ISO.`9075`.`3`.Error) -> [Part] {
+            try part.values(of: records, from: query, connection)
         }
     }
 #endif

@@ -41,6 +41,40 @@ import Testing
         let tally = SQL.Tally()
         tally.add(SQL.Observation(statement: String(repeating: "a", count: 10_000), rows: 0, duration: .seconds(1)))
         let line = try #require(tally.lines().last)
-        #expect(line.count < SQL.Tally.shown + 200)
+        #expect(line.count < Int(clamping: SQL.Tally.shown) + 200)
+    }
+
+    @Test func `a statement is shown as far as asked`() throws {
+        let tally = SQL.Tally()
+        tally.add(SQL.Observation(statement: "select 1", rows: 0, duration: .seconds(1)))
+        let line = try #require(tally.lines(shown: 6).last)
+        #expect(line.hasSuffix("0 failed: select"))
+    }
+
+    @Test func `rows past the largest count stay at the largest count`() throws {
+        let tally = SQL.Tally()
+        for _ in 1...2 { tally.add(SQL.Observation(statement: "select 1", rows: .max, duration: .zero)) }
+        let sum = try #require(tally.take(1).first)
+        #expect(sum.rows == .max)
+        #expect(sum.count == 2)
+    }
+
+    @Test(arguments: [(Int128.max, Int128.max), (Int128.max - 1, Int128.max), (Int128.min, Int128.min)])
+    func `time past the longest duration stays at the longest`(attoseconds: Int128, total: Int128) throws {
+        let duration = Duration(attoseconds: attoseconds)
+        let tally = SQL.Tally()
+        for _ in 1...2 { tally.add(SQL.Observation(statement: "select 1", rows: 0, duration: duration)) }
+        let sum = try #require(tally.take(1).first)
+        #expect(sum.total == Duration(attoseconds: total))
+    }
+
+    @Test func `the time of all statements and of all waits stays at the longest duration too`() throws {
+        let longest = Duration(attoseconds: .max)
+        let tally = SQL.Tally()
+        for _ in 1...2 { tally.add(waiting: longest) }
+        for number in 1...2 { tally.add(SQL.Observation(statement: "select \(number)", rows: 0, duration: longest)) }
+        let lines = tally.lines()
+        #expect(lines[0] == "statements: \(longest) in all, of 2 texts")
+        #expect(lines[1] == "statements: \(longest) over 2 times, at most \(longest): \(SQL.Tally.waiting)")
     }
 }

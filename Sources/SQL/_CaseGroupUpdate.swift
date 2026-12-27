@@ -14,7 +14,7 @@ extension _CaseGroupUpdate {
             Payload.Definition, SQL.Columns.Stored<Payload.QueryOutput, Member>
         >
     ) -> any SQL.Query.Expression<Member> {
-        get { fatalError("An update only writes this column; it never reads it.") }
+        get { Payload.columns[keyPath: keyPath] }
         set { _ = newValue }
     }
 
@@ -28,7 +28,7 @@ extension _CaseGroupUpdate {
             Payload.Definition, SQL.Columns.Group<Payload.QueryOutput, Member>
         >
     ) -> _CaseGroupUpdate<Member> {
-        get { fatalError("An update only writes this column; it never reads it.") }
+        get { _CaseGroupUpdate<Member>() }
         set { _ = newValue }
     }
 }

@@ -5,18 +5,18 @@ extension SQL.Tally {
 
     public static let most: Cardinal = 8
 
-    public static let shown = 400
+    public static let shown: Cardinal = 400
 
-    public func lines(most: Cardinal = SQL.Tally.most, shown: Int = SQL.Tally.shown) -> [String] {
+    public func lines(most: Cardinal = SQL.Tally.most, shown: Cardinal = SQL.Tally.shown) -> [String] {
         let (statements, waits) = drain()
         guard !statements.isEmpty || waits.count > 0 else { return [] }
-        let whole = statements.reduce(Duration.zero) { $0 + $1.total }
+        let whole = statements.reduce(Duration.zero) { $0.saturating(adding: $1.total) }
         var lines = ["statements: \(whole) in all, of \(statements.count) texts"]
         if waits.count > 0 {
             lines.append("statements: \(waits.total) over \(waits.count) times, at most \(waits.longest): \(Self.waiting)")
         }
         return lines
-            + statements.prefix(Int(clamping: most)).map { sum in
+            + statements.prefix(most).map { sum in
                 "statements: \(sum.total) over \(sum.count) times, at most \(sum.longest), \(sum.rows) rows, \(sum.failures) failed: "
                     + sum.statement.prefix(shown).split(whereSeparator: \.isNewline).joined(separator: " ")
             }

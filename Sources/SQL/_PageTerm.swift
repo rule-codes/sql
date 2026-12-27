@@ -40,7 +40,7 @@ extension _PageTerm {
 extension [_PageTerm] {
     init<each Value: SQL.Query.Bindable>(_ order: () -> (repeat _OrderingTerm<each Value>)) {
         let terms = order()
-        let selected = $_isSelecting.withValue(true) { order() }
+        let selected = _selecting(order)
         self = []
         for (term, selected) in repeat (each terms, each selected) {
             append(_PageTerm(term, selected: selected))
@@ -49,7 +49,7 @@ extension [_PageTerm] {
 
     init<From: SQL.Keyed.Table>(key _: From.Type, _ direction: Order.Direction) {
         let columns = From.columns.primaryKey._names.compactMap { name in From.Definition.all.first { $0.name == name } }
-        let selected = $_isSelecting.withValue(true) { columns.map(\.fragment) }
+        let selected = _selecting { columns.map(\.fragment) }
         self = zip(columns, selected).map { column, selected in
             _PageTerm(operand: column.fragment, selected: selected, direction: direction, nulls: nil)
         }

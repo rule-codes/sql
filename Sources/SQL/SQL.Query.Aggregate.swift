@@ -114,7 +114,7 @@ extension SQL.Query {
 extension SQL.Query.Aggregate {
     public var fragment: ISO.`9075`.`2`.Fragment {
         var query = ISO.`9075`.`2`.Fragment()
-        query.segments.reserveCapacity(arguments.reduce(name.segments.count + 2) { $0 + $1.segments.count + 1 })
+        query.reserve(joining: arguments, beside: name.segments.count + 2)
         query.append(name)
         query.append(sql: quantifier == .distinct ? "(DISTINCT " : "(")
         query.append(arguments, separator: ", ")

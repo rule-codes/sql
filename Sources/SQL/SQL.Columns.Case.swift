@@ -38,8 +38,8 @@ extension SQL.Columns.Nullable {
         return SQL.Columns.Case(
             base: SQL.Columns.Stored<Root, Member?>(
                 column.name,
-                keyPath: base.keyPath.appending(
-                    path: \.[flattenedMember: \Member.self, column: column.keyPath]
+                keyPath: base.keyPath.through(
+                    \.[flattenedMember: \Member.self, column: column.keyPath]
                 )
             )
         )
@@ -54,8 +54,8 @@ extension SQL.Columns.Nullable {
         return SQL.Columns.Variant(
             base: SQL.Columns.Group<Root, Member?>(
                 column.field,
-                keyPath: base.keyPath.appending(
-                    path: \.[flattenedMember: \Member.self, column: column.keyPath]
+                keyPath: base.keyPath.through(
+                    \.[flattenedMember: \Member.self, column: column.keyPath]
                 )
             )
         )
@@ -72,7 +72,7 @@ extension SQL.Columns.Group {
         return SQL.Columns.Case(
             base: SQL.Columns.Stored<Root, Member?>(
                 column.name,
-                keyPath: self.keyPath.appending(path: column.keyPath)
+                keyPath: self.keyPath.through(column.keyPath)
             )
         )
     }
@@ -86,7 +86,7 @@ extension SQL.Columns.Group {
         return SQL.Columns.Variant(
             base: SQL.Columns.Group<Root, Member?>(
                 column.field,
-                keyPath: self.keyPath.appending(path: column.keyPath)
+                keyPath: self.keyPath.through(column.keyPath)
             )
         )
     }

@@ -9,7 +9,6 @@ extension SQL {
         let value: (Root) -> (any SQL.Query.Bindable)?
         let type: any SQL.Query.Bindable.Type
         public let keyPath: PartialKeyPath<Root>?
-        let fieldOffset: Int?
 
         package init<Value: SQL.Query.Representable & SQL.Query.Bindable>(
             name: String,
@@ -22,8 +21,7 @@ extension SQL {
                 isWritable: isWritable,
                 value: { Value(output: $0[keyPath: keyPath]) },
                 type: Value.self,
-                keyPath: keyPath,
-                fieldOffset: MemoryLayout<Root>.offset(of: keyPath)
+                keyPath: keyPath
             )
         }
     }
@@ -41,6 +39,10 @@ extension SQL.Column {
 
     public var jsonEncoding: @Sendable (ISO.`9075`.`2`.Fragment) -> ISO.`9075`.`2`.Fragment {
         { [type] in type._queryFragment(jsonEncoding: $0) }
+    }
+
+    var fieldOffset: Int? {
+        keyPath.flatMap { MemoryLayout<Root>.offset(of: $0) }
     }
 
     package func render(_ root: Root) -> ISO.`9075`.`2`.Fragment {
@@ -61,8 +63,7 @@ extension SQL.Column {
             isWritable: isWritable,
             value: { [value] alias in value(alias.base) },
             type: type,
-            keyPath: keyPath.flatMap { (\SQL.Aliased<Root, Name>.base).joined(to: $0) },
-            fieldOffset: fieldOffset.flatMap { inner in MemoryLayout<SQL.Aliased<Root, Name>>.offset(of: \.base).map { $0 + inner } }
+            keyPath: keyPath.flatMap { (\SQL.Aliased<Root, Name>.base).joined(to: $0) }
         )
     }
 
@@ -72,8 +73,7 @@ extension SQL.Column {
             isWritable: isWritable,
             value: { [value] root in root.flatMap(value) },
             type: type,
-            keyPath: nil,
-            fieldOffset: nil
+            keyPath: nil
         )
     }
 
@@ -83,8 +83,7 @@ extension SQL.Column {
             isWritable: isWritable,
             value: { [value] outer in value(outer[keyPath: path]) },
             type: type,
-            keyPath: keyPath.flatMap { path.joined(to: $0) },
-            fieldOffset: fieldOffset.flatMap { inner in MemoryLayout<Outer>.offset(of: path).map { $0 + inner } }
+            keyPath: keyPath.flatMap { path.joined(to: $0) }
         )
     }
 

@@ -73,6 +73,10 @@ extension ISO.`9075`.`2`.Fragment {
         }
     }
 
+    mutating func reserve(joining fragments: [Self], beside others: Int) {
+        segments.reserveCapacity(fragments.reduce(others) { $0 &+ $1.segments.count &+ 1 })
+    }
+
     mutating func append(_ fragments: [Self], separator: String) {
         for (index, fragment) in fragments.enumerated() {
             if index > 0 { append(sql: separator) }
@@ -106,7 +110,7 @@ extension ISO.`9075`.`2`.Fragment {
         for segment in fragment.segments {
             switch segment {
             case .sql(let sql) where sql.utf8.contains(UInt8(ascii: "\n")):
-                append(sql: sql.replacing("\n", with: "\n  "))
+                append(sql: sql.swapping("\n", for: "\n  "))
 
             case .sql, .value, .identifier, .keyword:
                 segments.append(segment)

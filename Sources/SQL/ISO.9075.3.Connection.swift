@@ -48,7 +48,7 @@ extension ISO.`9075`.`3`.Connection where Self: ~Copyable, Self: ~Escapable {
                     )
                 )
             }
-            decoded += 1
+            decoded = decoded.add.saturating(1)
             var decoder = SQL.Query.Decoding.Row(row: row)
             do throws(SQL.Query.Decoding.Error) {
                 return try decoding(&decoder)

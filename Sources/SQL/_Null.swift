@@ -394,9 +394,9 @@ extension SQL.Query.Expression where QueryValue == String {
 
     static func escaped(_ literal: some StringProtocol) -> String {
         String(literal)
-            .replacing("\\", with: "\\\\")
-            .replacing("%", with: "\\%")
-            .replacing("_", with: "\\_")
+            .swapping("\\", for: "\\\\")
+            .swapping("%", for: "\\%")
+            .swapping("_", for: "\\_")
     }
 }
 

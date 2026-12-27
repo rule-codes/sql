@@ -23,7 +23,7 @@ extension SQL {
 
 extension SQL.Row {
     public func value(at index: Ordinal) throws(ISO.`9075`.`3`.Error) -> ISO.`9075`.`2`.Value {
-        guard let position = Int(exactly: index), values.indices.contains(position) else { throw .decoding("no column at \(index)") }
+        guard let position = Int(exactly: index), position < values.count else { throw .decoding("no column at \(index)") }
         return values[position]
     }
 }
