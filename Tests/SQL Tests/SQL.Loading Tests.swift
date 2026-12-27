@@ -98,7 +98,7 @@ import Testing
         let recording = Self.scripted()
         await #expect(throws: ISO.`9075`.`3`.Error.self) {
             try await recording.read { connection throws(ISO.`9075`.`3`.Error) in
-                try Check.Record.all.fetch.all(connection, as: Self.check(maximum: 1))
+                try Check.Record.all.fetch.all(connection, as: Self.check(maximum: 2))
             }
         }
     }

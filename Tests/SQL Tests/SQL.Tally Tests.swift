@@ -58,6 +58,7 @@ import Testing
         let sum = try #require(tally.take(1).first)
         #expect(sum.rows == .max)
         #expect(sum.count == 2)
+        #expect(sum.failures == 0)
     }
 
     @Test(arguments: [(Int128.max, Int128.max), (Int128.max - 1, Int128.max), (Int128.min, Int128.min)])

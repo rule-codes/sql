@@ -23,6 +23,12 @@ struct Parcel: Equatable {
     @Column(as: Packed.self) var content: String
 }
 
+@Table
+struct Crate: Equatable {
+    let id: Int
+    @Column(as: Packed.self, generated: .stored) let label: String
+}
+
 private func sql(_ statement: some SQL.Statement) throws -> String {
     try Numbered().render(statement.query).sql
 }
@@ -44,6 +50,16 @@ private func sql(_ statement: some SQL.Statement) throws -> String {
                 }
             ).contains("unpack(")
         )
+    }
+
+    @Test func `a generated column is selected decoded and filtered as it is stored`() throws {
+        #expect(try sql(Crate.where { $0.label.eq(#bind("a", as: Packed.self)) }.select { $0.label }) == "SELECT unpack(\"crate\".\"label\")\nFROM \"crate\"\nWHERE ((\"crate\".\"label\") = ($1))")
+    }
+
+    @Test func `a column of the list of columns is stored as it is and selected decoded`() throws {
+        let column = try #require(Parcel.Definition.all.last)
+        #expect(try Numbered().render(column.fragment).sql == "\"parcel\".\"content\"")
+        #expect(try Numbered().render($_isSelecting.withValue(true) { column.fragment }).sql == "unpack(\"parcel\".\"content\")")
     }
 
     @Test func `a filter reads the column as it is stored`() throws {

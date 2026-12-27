@@ -52,9 +52,7 @@ private func inserts(_ seeds: SQL.Seeds) throws -> [String] {
                 [SeedNote.Draft(title: "b")]
             }
         )
-        let one = try #require(rendered.first)
-        #expect(rendered.count == 1)
-        #expect(one.contains("DEFAULT") || one.contains("NULL"))
+        #expect(rendered == ["INSERT INTO \"seed_notes\"\n(\"id\", \"title\")\nVALUES\n(DEFAULT, $1), (DEFAULT, $2)"])
     }
 
     @Test(arguments: [true, false])

@@ -23,9 +23,8 @@
             var headers = Self()
             for line in try String(decoder: &decoder).split(separator: "\n") {
                 guard let colon = line.firstIndex(of: ":") else { throw .dataCorrupted("a line without a colon as a header field") }
-                let value = line[line.index(after: colon)...].drop { $0 == " " }
                 do throws(IETF.RFC.`9110`.Field.Error) {
-                    headers.append(try IETF.RFC.`9110`.Field(name: String(line[..<colon]), value: String(value)))
+                    headers.append(try IETF.RFC.`9110`.Field(name: String(line[..<colon]), value: String(line[line.index(after: colon)...])))
                 } catch {
                     throw .dataCorrupted("\(line[..<colon]) as the name of a header field")
                 }
