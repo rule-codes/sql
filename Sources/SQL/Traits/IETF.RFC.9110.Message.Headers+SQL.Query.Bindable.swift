@@ -18,7 +18,7 @@
         }
     }
 
-    extension IETF.RFC.`9110`.Message.Headers: SQL.Query.Decodable, SendableMetatype {
+    extension IETF.RFC.`9110`.Message.Headers: SQL.Query.Decodable {
         public init(decoder: inout some SQL.Query.Decoder & ~Escapable) throws(SQL.Query.Decoding.Error) {
             var headers = Self()
             for line in try String(decoder: &decoder).split(separator: "\n") {
