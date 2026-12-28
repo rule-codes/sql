@@ -62,6 +62,9 @@ extension Laws {
         Text(id: 7, body: "plain"),
         Text(id: 8, body: "%_\\"),
         Text(id: 9, body: "Plain"),
+        Text(id: 10, body: "ab"),
+        Text(id: 11, body: "a-c"),
+        Text(id: 12, body: "é"),
     ]
 
     static let tags = [
@@ -240,6 +243,11 @@ extension Laws {
         )
         expect("an instant stored as timestamp text comes back as it was written", stamps.map(\.text), stamped)
         try Text.insert { texts }.execute(connection)
+        expect(
+            "a text ordered by its bytes stands where its bytes stand, whatever the language of the database",
+            try Text.all.order { $0.body.collate(.bytes) }.select { $0.body }.fetch.all(connection),
+            texts.map(\.body).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+        )
         for literal in ["%", "_", "\\", "50%", "a_b", "x\\y", "plain", "%_\\"] {
             expect(
                 "a text contains \(literal) as a literal exactly where its characters appear in that order",

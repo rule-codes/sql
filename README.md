@@ -97,6 +97,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `SQL.Cases` (struct)
 - `SQL.Collation` (protocol)
 - `SQL.Collations` (enum)
+- `SQL.Collations.Bytes` (struct)
 - `SQL.Collations.Named` (struct)
 - `SQL.Column` (struct)
 - `SQL.Columns` (enum)

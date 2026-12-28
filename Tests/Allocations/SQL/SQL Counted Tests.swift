@@ -43,6 +43,9 @@
             Self.record("SQL.Collation.fragment", expected: 2) {
                 Benchmark.consume(collation.fragment)
             }
+            Self.record("SQL.Collations.Bytes.fragment", expected: 1) {
+                Benchmark.consume(SQL.Collations.Bytes().fragment)
+            }
             Self.record("SQL.Query.Expression.count(filter:)", expected: 3) {
                 Benchmark.consume(SQL.Query.Aggregate<Int>.count())
             }

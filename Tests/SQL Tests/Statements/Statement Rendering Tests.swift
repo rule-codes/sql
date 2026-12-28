@@ -9,6 +9,12 @@ private struct NoCase: SQL.Collation {
     let name = "nocase"
 }
 
+private struct Bytewise: ISO.`9075`.`2`.Dialect {
+    var codePointCollation: String { "BINARY" }
+
+    func placeholder(_ position: Ordinal) -> String { "?" }
+}
+
 @Selection
 private struct Titled {
     var id: Int
@@ -132,6 +138,12 @@ extension Reminder {
     @Test func `text is compared in a collation`() throws {
         #expect(try text(Reminder.columns.title.collate(NoCase())) == #""reminder"."title" COLLATE "nocase""#)
         #expect(SQL.Collations.Named(NoCase()) == SQL.Collations.Named("nocase"))
+    }
+
+    @Test func `text is ordered by its bytes in the collation that each engine names in its own way`() throws {
+        let bytes = Reminder.columns.title.collate(.bytes)
+        #expect(try text(bytes) == #""reminder"."title" COLLATE UCS_BASIC"#)
+        #expect(try Bytewise().render(bytes.fragment).sql == #""reminder"."title" COLLATE BINARY"#)
     }
 
     @Test func `aggregates render their names, their filter and their window`() throws {
