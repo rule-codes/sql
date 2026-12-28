@@ -7,18 +7,20 @@ extension Laws {
         of database: some ISO.`9075`.`3`.Database,
         engine: SQL.Search.Engine,
         plan: Plan,
-        after changes: [ISO.`9075`.`2`.Fragment] = []
+        after changes: [ISO.`9075`.`2`.Fragment] = [],
+        documents: [SQL.Search.Document]? = nil,
+        asking: [String] = ["bakemi", "value77 value154", "ba", "bakemmi"]
     ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
-        let count = 8_000
+        let documents = documents ?? Self.many(8_000)
         return try await database.withRollback { connection throws(ISO.`9075`.`3`.Error) in
             let index = SQL.Search.Index("sql_search_prompt_laws")
             try engine.create(index, on: connection)
-            try index.store(Self.many(count), on: connection)
+            try index.store(documents, on: connection)
             for change in changes + ["ANALYZE"] + plan.preparing {
                 _ = try connection.execute(change)
             }
             var violations: [Violation] = []
-            for typed in ["bakemi", "value77 value154", "ba", "bakemmi"] {
+            for typed in asking {
                 guard let words = SQL.Search.Words(typed) else { preconditionFailure("\(typed) asks for something") }
                 let statements = [
                     engine.matches(words.words, in: index, limit: 20), engine.neighbours(words.words, in: index, limit: 20),
@@ -27,7 +29,7 @@ extension Laws {
                     for scan in try plan.scans(of: statement, in: index, on: connection) {
                         violations.append(
                             Violation(
-                                law: "\(typed) is answered through the indexes among \(count) documents",
+                                law: "\(typed) is answered through the indexes among \(documents.count) documents",
                                 expected: "no scan of a table that grows",
                                 actual: scan
                             )
