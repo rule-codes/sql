@@ -22,12 +22,3 @@ extension TypeSyntax {
         return .parsed("Optional<\(optionalType.wrappedType.trimmed)>")
     }
 }
-
-extension TypeSyntax {
-    var identifier: String? {
-        tokens(viewMode: .all).lazy.compactMap { token in
-            guard case .identifier(let identifier) = token.tokenKind, identifier != "Optional" else { return nil }
-            return identifier
-        }.first
-    }
-}

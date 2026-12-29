@@ -96,42 +96,28 @@ extension Laws {
         let insert: ISO.`9075`.`2`.Fragment = #"INSERT INTO "sql_execution_laws_rollbacks" ("id") VALUES (1)"#
 
         _ = try await database.execute(#"CREATE TABLE "sql_execution_laws_rollbacks" ("id" INTEGER PRIMARY KEY)"#)
-        do throws(ISO.`9075`.`3`.Failure<Refusal>) {
+        let refused = await failure { () async throws(ISO.`9075`.`3`.Failure<Refusal>) in
             try await database.write { connection throws(Refusal) in
-                do throws(ISO.`9075`.`3`.Error) {
-                    _ = try connection.execute(insert)
-                } catch {
-                    throw Refusal(statement: error)
-                }
+                try Refusal.database { () throws(ISO.`9075`.`3`.Error) in _ = try connection.execute(insert) }
                 throw Refusal(statement: nil)
             }
-            violations.append(Violation(law: "a write whose body throws its own error fails with it", expected: "the body's error", actual: "a commit"))
-        } catch {
-            expect("a write whose body throws its own error fails with it", error, .body(Refusal(statement: nil)))
         }
+        expect("a write whose body throws its own error fails with it", refused, .body(Refusal(statement: nil)))
         expect("a write whose body throws its own error rolls back every statement it ran", try await count(), .int(0))
 
-        do throws(ISO.`9075`.`3`.Error) {
+        let halted = await absent { () async throws(ISO.`9075`.`3`.Error) in
             try await database.write { connection throws(ISO.`9075`.`3`.Error) in
                 _ = try connection.execute(insert)
                 _ = try connection.execute(#"SELECT "missing" FROM "sql_execution_laws_rollbacks""#)
             }
-            violations.append(Violation(law: "a write whose second statement fails fails", expected: "an error", actual: "a commit"))
-        } catch {}
+        }
+        expect("a write whose second statement fails fails", halted, true)
         expect("a write whose second statement fails rolls back the first", try await count(), .int(0))
-        do throws(Refusal) {
-            try await database.write(Inserting(failing: false))
-            violations.append(Violation(law: "a transaction whose body throws its own error fails with it", expected: "the body's error", actual: "a commit"))
-        } catch {
-            expect("a transaction whose body throws its own error fails with it", error, Refusal(statement: nil))
-        }
+        let own = await failure { () async throws(Refusal) in try await database.write(Inserting(failing: false)) }
+        expect("a transaction whose body throws its own error fails with it", own, Refusal(statement: nil))
         expect("a transaction whose body throws its own error rolls back", try await count(), .int(0))
-        do throws(Refusal) {
-            try await database.write(Inserting(failing: true))
-            violations.append(Violation(law: "a transaction whose statement fails fails", expected: "an error", actual: "a commit"))
-        } catch {
-            expect("a transaction whose statement fails comes back as the body's own error, carrying the database's", error.statement != nil, true)
-        }
+        let carrying = await failure { () async throws(Refusal) in try await database.write(Inserting(failing: true)) }
+        expect("a transaction whose statement fails comes back as the body's own error, carrying the database's", carrying?.statement != nil, true)
         expect("a transaction whose statement fails rolls back the statements before it", try await count(), .int(0))
         expect("a database that answers is reachable", await database.reachable, true)
         _ = try await database.execute(#"DROP TABLE "sql_execution_laws_rollbacks""#)
@@ -150,7 +136,7 @@ extension Laws {
 
         expect("a table counts its rows", try Sample.fetch.count(connection), 3)
         expect("a table fetches every row it holds", try Sample.order(by: \.id).fetch.all(connection), samples)
-        expect("a filtered select fetches its one row", try Sample.where { $0.id.eq(2) }.fetch.one(connection), samples[1])
+        expect("a filtered select fetches its one row", try Sample.where { $0.id.eq(2) }.fetch.one(connection), samples.first { $0.id == 2 })
         expect("a select with no row fetches none", try Sample.where { $0.id.eq(9) }.fetch.one(connection), nil)
         expect("a filtered select counts its rows", try Sample.where { $0.flag }.fetch.count(connection), 2)
         expect(
@@ -171,12 +157,12 @@ extension Laws {
         expect(
             "the newest row of each group is the one whose order column is greatest",
             try Tag.newest(per: { $0.sample }, by: { $0.id }).order(by: \.id).fetch.all(connection),
-            [tags[0], tags[2]]
+            tags.filter { $0.id != 2 }
         )
         expect(
             "the rows that go in are narrowed before they are ranked",
             try Tag.where { $0.id < 3 }.newest(per: { $0.sample }, by: { $0.id }).order(by: \.id).fetch.all(connection),
-            [tags[0], tags[1]]
+            tags.filter { $0.id < 3 }
         )
         expect(
             "a filter on the newest rows applies after they are ranked",
@@ -234,7 +220,7 @@ extension Laws {
             try Sample.order(by: \.id).select { ($0.bytes, $0.at, $0.reference) }.fetch.all(connection).map { Typed(bytes: $0, at: $1, reference: $2) },
             samples.map { Typed(bytes: $0.bytes, at: $0.at, reference: $0.reference) }
         )
-        try Stamp.insert { stamped.enumerated().map { Stamp(id: $0.offset + 1, count: $0.element, text: $0.element) } }.execute(connection)
+        try Stamp.insert { zip(1..., stamped).map { Stamp(id: $0, count: $1, text: $1) } }.execute(connection)
         let stamps = try Stamp.order(by: \.id).fetch.all(connection)
         expect(
             "an instant stored as whole seconds since the Unix epoch comes back at the start of its second",
@@ -271,7 +257,7 @@ extension Laws {
             [7, 9]
         )
         do throws(ISO.`9075`.`3`.Error) {
-            try Sample.insert { samples[0] }.execute(connection)
+            try Sample.insert { samples.filter { $0.id == 1 } }.execute(connection)
             violations.append(Violation(law: "a duplicate key is refused", expected: "an error", actual: "the row was inserted"))
         } catch {
             expect("a duplicate key is refused as an integrity constraint violation", error.state?.class, ISO.`9075`.`3`.Diagnostic.State.integrityConstraintViolation.class)
@@ -397,29 +383,27 @@ extension Laws {
         collector.expect("a write that moves the revision moves it by one", try await number(), 1)
         try await database.write(Increment(), holding: revision)
         collector.expect("a write that holds the revision leaves it", try await number(), 1)
-        do throws(Refusal) {
-            try await database.write(Failing(), moving: revision)
-            collector.record("a failing write fails", expected: "its error", actual: "a commit")
-        } catch {}
+        let failed = await failure { () async throws(Refusal) in try await database.write(Failing(), moving: revision) }
+        collector.expect("a failing write fails with its error", failed, Refusal(statement: nil))
         collector.expect("a write that fails leaves the revision where it was", try await number(), 1)
 
         let writers = 8
-        let before = try await database.read(Counted())
-        let refused = await withTaskGroup(of: Bool.self) { group in
+        _ = try await database.execute("UPDATE \(counter) SET \(quote: "value") = 0")
+        let refused = await withTaskGroup(of: String?.self) { group in
             for _ in 0..<writers {
                 group.addTask {
                     do throws(ISO.`9075`.`3`.Error) {
                         try await database.write(Increment(), holding: revision)
-                        return false
+                        return nil
                     } catch {
-                        return true
+                        return "\(error)"
                     }
                 }
             }
-            return await group.reduce(0) { $1 ? $0 + 1 : $0 }
+            return await group.reduce(into: []) { $0 += [$1].compactMap(\.self) }
         }
-        collector.expect("writers that hold the revision all commit", refused, 0)
-        collector.expect("writers that hold the revision queue, so none loses another's change", try await database.read(Counted()), before + writers)
+        collector.expect("writers that hold the revision all commit", refused, [])
+        collector.expect("writers that hold the revision queue, so none loses another's change", try await database.read(Counted()), writers)
 
         let memo = SQL.Revision.Memo<String>(revision: revision)
         let first = try await memo.value(of: Counted(), for: "counter", in: database)
@@ -495,23 +479,23 @@ extension Laws {
 
         let takers = 2
         let turns = 40
-        let refused = await withTaskGroup(of: Int.self) { group in
+        let refused = await withTaskGroup(of: [String].self) { group in
             for _ in 0..<takers {
                 group.addTask {
-                    var refused = 0
+                    var refused: [String] = []
                     for _ in 0..<turns {
                         do throws(ISO.`9075`.`3`.Error) {
                             try await database.write(Taking(account: 1))
                         } catch {
-                            refused += 1
+                            refused.append("\(error)")
                         }
                     }
                     return refused
                 }
             }
-            return await group.reduce(0, +)
+            return await group.reduce(into: []) { $0 += $1 }
         }
-        collector.expect("takers that hold one row all commit", refused, 0)
+        collector.expect("takers that hold one row all commit", refused, [])
         let after = try await database.read { (connection: borrowing Database.Connection) throws(ISO.`9075`.`3`.Error) -> [Account] in
             try Account.order(by: \.id).fetch.all(connection)
         }
@@ -586,9 +570,13 @@ extension Laws {
         func expect<Value: Equatable>(_ law: String, _ expected: Value, _ actual: Value) {
             if expected != actual { violations.append(Violation(law: law, expected: "\(expected)", actual: "\(actual)")) }
         }
-        func query(_ text: String) -> SQL.Search.Query {
-            guard let query = SQL.Search.Query(text) else { preconditionFailure("\(text) asks for something") }
+        func query(_ text: String) throws(ISO.`9075`.`3`.Error) -> SQL.Search.Query {
+            guard let query = SQL.Search.Query(text) else { throw .decoding("\(text) asks for nothing") }
             return query
+        }
+        func group(_ text: String) throws(ISO.`9075`.`3`.Error) -> SQL.Search.Query.Group {
+            guard let group = try query(text).groups.first else { throw .decoding("\(text) asks for no word") }
+            return group
         }
         func ids(_ condition: ISO.`9075`.`2`.Fragment) throws(ISO.`9075`.`3`.Error) -> [Int] {
             try SQL.Expression("SELECT \"id\" FROM \"sql_search_laws\" WHERE \(condition) ORDER BY \"id\"", as: Int.self)
@@ -598,26 +586,22 @@ extension Laws {
             engine.matches(column, group).fragment
         }
 
-        let every = query("reducer store")
-        let both: [Int] = try SQL.Expression(
-            """
-            SELECT "id" FROM "sql_search_laws" WHERE \(matching(every.groups[0])) \
-            INTERSECT SELECT "id" FROM "sql_search_laws" WHERE \(matching(every.groups[1])) ORDER BY "id"
-            """,
-            as: Int.self
-        )
-        .fetch.all(connection)
+        let every = try query("reducer store").groups.map { group -> ISO.`9075`.`2`.Fragment in
+            "SELECT \"id\" FROM \"sql_search_laws\" WHERE \(matching(group))"
+        }
+        let both: [Int] = try SQL.Expression("\(every.joined(separator: " INTERSECT ")) ORDER BY \"id\"", as: Int.self)
+            .fetch.all(connection)
         expect("every word matches", [2], both)
 
-        expect("either word of an OR group matches", [1, 4], try ids(matching(query("parsers OR structures").groups[0])))
-        expect("a stemmed form matches", [2], try ids(matching(query("composing").groups[0])))
-        expect("a required group matches as its match does", [2, 3], try ids(engine.requires(column, query("reducer").groups[0]).fragment))
+        expect("either word of an OR group matches", [1, 4], try ids(matching(group("parsers OR structures"))))
+        expect("a stemmed form matches", [2], try ids(matching(group("composing"))))
+        expect("a required group matches as its match does", [2, 3], try ids(engine.requires(column, group("reducer")).fragment))
 
-        let excluding = query("reducer -testing")
-        if let exclusion = excluding.exclusion {
+        let excluding = try query("reducer -testing")
+        if let required = excluding.groups.first, let exclusion = excluding.exclusion {
             let kept: [Int] = try SQL.Expression(
                 """
-                SELECT "id" FROM "sql_search_laws" WHERE \(matching(excluding.groups[0])) \
+                SELECT "id" FROM "sql_search_laws" WHERE \(matching(required)) \
                 EXCEPT SELECT "id" FROM "sql_search_laws" WHERE \(matching(exclusion)) ORDER BY "id"
                 """,
                 as: Int.self
@@ -628,10 +612,11 @@ extension Laws {
             expect("a leading minus is an exclusion", "none", "an exclusion")
         }
 
-        let literal = query("\"@dependency\"")
-        expect("a literal matches in any case", [4], try ids(engine.holds(column, literal: literal.literals[0]).fragment))
+        for literal in try query("\"@dependency\"").literals {
+            expect("a literal matches in any case", [4], try ids(engine.holds(column, literal: literal).fragment))
+        }
 
-        let reducer = query("reducer").groups[0]
+        let reducer = try group("reducer")
         let snippet: String? = try SQL.Expression(
             "SELECT \(engine.snippet(column, reducer)) FROM \"sql_search_laws\" WHERE \(matching(reducer)) AND \"id\" = 2",
             as: String.self
@@ -646,7 +631,7 @@ extension Laws {
         .fetch.one(connection)
         expect("a literal snippet marks the literal in the text's case", "lues: ⟪@Dependency⟫ is co", around)
 
-        let store = query("store").groups[0]
+        let store = try group("store")
         let ranked: [Int] = try SQL.Expression(
             "SELECT \"id\" FROM \"sql_search_laws\" WHERE \(matching(store)) ORDER BY \(engine.rank(column, store)) DESC",
             as: Int.self

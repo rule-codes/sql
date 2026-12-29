@@ -22,18 +22,22 @@
             from query: SQL.SelectOf<Record>,
             _ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
         ) throws(ISO.`9075`.`3`.Error) -> [Value] {
-            let columns = (repeat try (each parts).column(of: records, from: query, connection))
+            let columns = (repeat try Part(loading: each parts).column(of: records, from: query, connection))
             return records.indices.map { index in make(repeat (each columns)[index]) }
         }
     }
 
-    extension SQL.Loading where Record.QueryOutput == Record {
-        fileprivate func column(
+    private struct Part<Record: SQL.Table, Value> where Record.QueryOutput == Record {
+        let loading: any SQL.Loading<Record, Value>
+    }
+
+    extension Part {
+        func column(
             of records: [Record],
             from query: SQL.SelectOf<Record>,
             _ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable
         ) throws(ISO.`9075`.`3`.Error) -> [Value] {
-            let values = try values(of: records, from: query, connection)
+            let values = try loading.values(of: records, from: query, connection)
             guard values.count == records.count else { throw .decoding("\(values.count) values for \(records.count) rows of \(Record.primary.name)") }
             return values
         }

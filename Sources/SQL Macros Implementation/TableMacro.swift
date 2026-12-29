@@ -21,7 +21,7 @@ extension TableMacro: ExtensionMacro {
         in context: C
     ) throws -> [ExtensionDeclSyntax] {
         let attributeName = node.attributeName.trimmedDescription
-        if node.attributeName.identifier == "Selection",
+        if node.isApplication(of: "Selection"),
             let tableNode = declaration.macroApplication(for: "Table")
         {
             context.report(
@@ -56,7 +56,7 @@ extension TableMacro: ExtensionMacro {
         var all: [TokenSyntax] = []
         var diagnostics: [Diagnostic] = []
 
-        let isDraft = node.attributeName.identifier == "_Draft"
+        let isDraft = node.isApplication(of: "_Draft")
         var primaryKey: (identifier: TokenSyntax, label: TokenSyntax?)?
         let selfRewriter = SelfRewriter(
             selfEquivalent: type.as(IdentifierTypeSyntax.self)?.name ?? "QueryValue"
@@ -395,7 +395,7 @@ extension TableMacro: ExtensionMacro {
             : primaryKey != nil
                 ? ["SQL.Table", "SQL.Keyed.Table"]
                 : ["SQL.Table"]
-        if node.attributeName.identifier == "Selection" {
+        if node.isApplication(of: "Selection") {
             protocolNames.append("_Selection")
         }
         if let inheritanceClause = declaration.inheritanceClause {
@@ -447,7 +447,7 @@ extension TableMacro: MemberMacro {
         conformingTo protocols: [TypeSyntax],
         in context: C
     ) throws -> [DeclSyntax] {
-        if node.attributeName.identifier == "Selection", declaration.hasMacroApplication("Table") {
+        if node.isApplication(of: "Selection"), declaration.hasMacroApplication("Table") {
             return []
         }
         guard
@@ -525,7 +525,7 @@ extension TableMacro: MemberMacro {
                     !hasExplicitPrimaryKey
                     && primaryKey == nil
                     && identifier.text == "id"
-                    && node.attributeName.identifier != "_Draft"
+                    && !node.isApplication(of: "_Draft")
                 var isEphemeral = false
                 var isExplicitColumn = false
                 var isGenerated = false
@@ -913,7 +913,7 @@ extension TableMacro: MemberMacro {
         }
 
         var draft: DeclSyntax?
-        if node.attributeName.identifier != "_Draft", primaryKey != nil || draftHasLazyColumn {
+        if !node.isApplication(of: "_Draft"), primaryKey != nil || draftHasLazyColumn {
             var draftMembers = draftProperties
             if case .keyword(let keyword) = declaration.accessLevelModifier?.name.tokenKind,
                 [.public, .package].contains(keyword),
@@ -982,7 +982,7 @@ extension TableMacro: MemberMacro {
                 $0.pattern.as(IdentifierPatternSyntax.self)?.identifier.text == "primary"
             }
         }
-        if node.attributeName.identifier != "_Draft", !declaresPrimary {
+        if !node.isApplication(of: "_Draft"), !declaresPrimary {
             let schemaArgument = schemaName.map { ", schema: \($0)" } ?? ""
             tableMembers.append(
                 DeclSyntax.parsed(
@@ -1070,7 +1070,7 @@ extension TableMacro: MemberAttributeMacro {
         providingAttributesFor member: T,
         in context: C
     ) throws -> [AttributeSyntax] {
-        if node.attributeName.identifier == "Selection", declaration.hasMacroApplication("Table") {
+        if node.isApplication(of: "Selection"), declaration.hasMacroApplication("Table") {
             return []
         }
         guard

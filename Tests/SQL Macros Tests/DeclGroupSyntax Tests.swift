@@ -70,6 +70,18 @@ private func expansion(of source: String) -> String {
         #expect(!expanded.contains(#""`default`""#))
     }
 
+    @Test func `a table is named after its type, with the leading capitals in lower case`() {
+        for (type, name) in [("Box", "box"), ("URL", "url"), ("URLRecord", "urlRecord"), ("lower", "lower")] {
+            #expect(expansion(of: "@Table struct \(type) { let id: Int }").contains("\"\(name)\""))
+        }
+    }
+
+    @Test func `a primary key that is optional stays so in the draft`() {
+        let expanded = expansion(of: "@Table struct Box { let id: Int?; let name: String }")
+        #expect(expanded.contains("var id: Int?"))
+        #expect(!expanded.contains("Int??"))
+    }
+
     @Test func `Self in a column becomes the name of the table`() {
         let expanded = expansion(of: "@Table struct Box { let id: Int; var make: () -> Self = Self.made }")
         #expect(expanded.contains("() -> Box = Box.made"))

@@ -5,8 +5,8 @@ import SwiftSyntaxMacroExpansion
 import SwiftSyntaxMacros
 import Testing
 
-private func initializer(ofDraftFrom properties: String, access: String = "public") -> [String] {
-    let file = Parser.parse(source: "@Table \(access) struct Box { \(access) let id: Int; \(properties) }")
+private func expansion(of source: String) -> String {
+    let file = Parser.parse(source: source)
     let context = BasicMacroExpansionContext(
         sourceFiles: [file: .init(moduleName: "TestModule", fullFilePath: "test.swift")]
     )
@@ -17,12 +17,16 @@ private func initializer(ofDraftFrom properties: String, access: String = "publi
         }
     )
     .description
-    .split(separator: "\n")
-    .drop { !$0.contains("struct Draft") }
-    .prefix { !$0.contains("extension Box") }
-    .drop { !$0.contains("init(") }
-    .prefix { !$0.contains("}") }
-    .map { String($0.drop(while: \.isWhitespace)) }
+}
+
+private func initializer(ofDraftFrom properties: String, access: String = "public") -> [String] {
+    expansion(of: "@Table \(access) struct Box { \(access) let id: Int; \(properties) }")
+        .split(separator: "\n")
+        .drop { !$0.contains("struct Draft") }
+        .prefix { !$0.contains("extension Box") }
+        .drop { !$0.contains("init(") }
+        .prefix { !$0.contains("}") }
+        .map { String($0.drop(while: \.isWhitespace)) }
 }
 
 @Suite struct `MemberwiseInitializer Tests` {
@@ -70,6 +74,11 @@ private func initializer(ofDraftFrom properties: String, access: String = "publi
                 "public init(", "id: Int? = nil", ") {", "self.id = id",
             ]
         )
+    }
+
+    @Test func `a draft without a column to set is made from nothing`() {
+        let expanded = expansion(of: "@Table public struct Box { @Column(primaryKey: true, generated: .virtual) public let id: Int }")
+        #expect(expanded.contains("public init() {"))
     }
 
     @Test func `a package draft takes public and package properties`() {

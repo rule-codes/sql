@@ -65,6 +65,15 @@ private let notCodable = [type("Decodable"), type("Encodable")]
         }
     }
 
+    @Test func `an encoder of a table's own is told from another function by its name and label`() {
+        for (function, count) in [("encode(to", 0), ("encode(with", 1), ("write(to", 1)] {
+            let expanded = expansion(
+                of: #"@Table enum Contact { @Column("phone_number") case phone(String); func \#(function) other: Int) {} }"#
+            )
+            #expect(expanded.split(separator: "\n").count { $0.contains("func encode(to encoder") } == count)
+        }
+    }
+
     @Test func `a table without a renamed column, or not Codable, gets no coding members`() {
         for source in [
             "@Table struct Parcel { let id: Int; var recipient: String }",

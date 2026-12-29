@@ -51,6 +51,23 @@ import Testing
         }
     }
 
+    @Test func `an attribute behind a condition stays when a column is left out`() {
+        expectExpansion(
+            of: "@ColumnCheck(Shape.self)\n#if DEBUG\n@Other\n#endif\nlet shape: Shape",
+            to: "#if DEBUG\n@Other\n#endif\nlet shape: Shape",
+            macros: macros,
+            diagnostics: [refusal("'Shape' is not representable as a column", apply, exclude)],
+            fixing: exclude,
+            to: "@Ephemeral \n#if DEBUG\n@Other\n#endif\nlet shape: Shape"
+        )
+    }
+
+    @Test func `a check without a type says nothing`() {
+        for check in ["@ColumnCheck", "@ColumnCheck()"] {
+            expectExpansion(of: "\(check) let shape: Shape", to: "let shape: Shape", macros: macros)
+        }
+    }
+
     @Test func `a type with a raw value is offered its raw representation first`() {
         let raw = "Apply '@Column(as: Color.RawRepresentation.self)' to store as its raw value"
         expectExpansion(

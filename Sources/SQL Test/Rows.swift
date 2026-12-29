@@ -41,28 +41,27 @@ extension Snapshot.Strategy where Input: SQL.Query.Expression & _Capturable, Out
                 let values = mirror.displayStyle == .tuple ? mirror.children.map(\.value) : [row]
                 return values.map { cell($0).split(separator: "\n", omittingEmptySubsequences: false).map(Swift.String.init) }
             }
-            let width = cellRows.reduce(0) { max($0, $1.count) }
-            var spans = [Int](repeating: 0, count: width)
-            for row in cellRows {
-                for (index, lines) in row.enumerated() {
-                    spans[index] = lines.reduce(spans[index]) { max($0, $1.count) }
-                }
+            let widest = cellRows.reduce(into: [Swift.String]()) { widest, row in
+                let longest = row.map { lines in lines.reduce("") { $0.count < $1.count ? $1 : $0 } }
+                let shared = zip(widest, longest).map { $0.count < $1.count ? $1 : $0 }
+                widest = shared + widest.dropFirst(shared.count) + longest.dropFirst(shared.count)
             }
             let isMultiline = cellRows.contains { row in row.contains { $0.count > 1 } }
             func border(_ left: Swift.String, _ middle: Swift.String, _ right: Swift.String) -> Swift.String {
-                left + spans.map { Swift.String(repeating: "─", count: $0) }.joined(separator: middle) + right
+                left + widest.map { Swift.String($0.map { _ in "─" }) }.joined(separator: middle) + right
             }
             let rendered = cellRows.map { row in
-                (0..<row.reduce(0) { max($0, $1.count) }).map { offset in
-                    "│ "
-                        + zip(row, spans).map { lines, span in
-                            let text = offset < lines.count ? lines[offset] : ""
-                            return text + Swift.String(repeating: " ", count: span - text.count)
-                        }
-                        .joined(separator: " │ ")
-                        + " │"
+                var left = row.map { $0[...] }
+                var drawn: [Swift.String] = []
+                while left.contains(where: { !$0.isEmpty }) {
+                    let cells = zip(left, widest).map { lines, widest in
+                        let text = lines.first ?? ""
+                        return text + widest.dropFirst(text.count).map { _ in " " }
+                    }
+                    drawn.append("│ " + cells.joined(separator: " │ ") + " │")
+                    left = left.map { $0.dropFirst() }
                 }
-                .joined(separator: "\n")
+                return drawn.joined(separator: "\n")
             }
             let separator = isMultiline ? "\n" + border("├─", "─┼─", "─┤") + "\n" : "\n"
             return [border("┌─", "─┬─", "─┐"), rendered.joined(separator: separator), border("└─", "─┴─", "─┘")]

@@ -25,4 +25,14 @@ private func row(_ value: ISO.`9075`.`2`.Value) -> SQL.Query.Decoding.Row<SQL.Ro
         #expect(instant.seconds == -2)
         #expect(instant.nanoseconds == 750_000_000)
     }
+
+    @Test(arguments: [Double.infinity, -.infinity, .nan, 0x1p63, -0x1.8p63]) func `a date that no instant holds makes a value that is refused`(seconds: Double) {
+        #expect(Date(timeIntervalSince1970: seconds).parameter == .invalid(ISO.`9075`.`2`.Value.Failure("overflow")))
+    }
+
+    @Test func `the first and the last second that an instant holds are stored`() {
+        for seconds in [-0x1p63, 0x1p63.nextDown] {
+            #expect(Date(timeIntervalSince1970: seconds).parameter == .timestamp(Time.Instant(secondsSinceUnixEpoch: Int64(seconds))))
+        }
+    }
 }
