@@ -4,7 +4,7 @@ Use this package to build SQL statements from Swift types and to decode result r
 
 Class: composition.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -14,9 +14,25 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "SQL Foundation Integration", package: "sql")`
 - `.product(name: "SQL Migrations", package: "sql")`
 - `.product(name: "SQL Revision", package: "sql")`
-- `.product(name: "SQL Interface", package: "sql")`
+- `.product(name: "SQL Interface", package: "sql")`, which needs `traits: ["Interface"]` on the `.package` line
 - `.product(name: "SQL Test Support", package: "sql")`
-- `.product(name: "SQL Test", package: "sql")`
+- `.product(name: "SQL Test", package: "sql")`, which needs `traits: ["Test"]` on the `.package` line
+
+Module `Async` here has the same name as the one of vapor/core; to use both, write:
+
+`.product(name: "Async", package: "core", moduleAliases: ["Async": "VaporAsync"])`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -88,6 +104,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `SQL.Aliased.Selection` (struct)
 - `SQL.Aliased.Selection.QueryValue` (typealias)
 - `SQL.Aliased.SourceTable` (typealias)
+- `SQL.Awaited` (struct)
+- `SQL.Awaited.Connection` (typealias)
 - `SQL.Batch` (enum)
 - `SQL.CTE` (struct)
 - `SQL.CTE.Builder` (enum)
@@ -125,6 +143,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `SQL.Compound` (struct)
 - `SQL.Compound.From` (typealias)
 - `SQL.Compound.Joins` (typealias)
+- `SQL.Connection` (typealias)
 - `SQL.Definition` (protocol)
 - `SQL.Delete` (struct)
 - `SQL.Delete.QueryValue` (typealias)
@@ -142,6 +161,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `SQL.Follow.Read.Failure` (typealias)
 - `SQL.Follow.Read.Iterator` (struct)
 - `SQL.Follow.Read.Next` (typealias)
+- `SQL.Held` (struct)
 - `SQL.Insert` (struct)
 - `SQL.Insert.From` (typealias)
 - `SQL.Insert.QueryValue` (typealias)
@@ -151,6 +171,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `SQL.Keyed.Table` (protocol)
 - `SQL.Layout` (struct)
 - `SQL.Layout.Column` (struct)
+- `SQL.Loaded` (struct)
+- `SQL.Loading` (protocol)
+- `SQL.Mapped` (protocol)
+- `SQL.Mapped.Field` (typealias)
+- `SQL.Mapping` (struct)
+- `SQL.Mapping.Builder` (enum)
+- `SQL.Mapping.Field` (struct)
 - `SQL.Nulls` (enum)
 - `SQL.Observation` (struct)
 - `SQL.Observation.Bound` (struct)
@@ -159,6 +186,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `SQL.Observation.Observers.Waits` (struct)
 - `SQL.Observation.Subscription` (class)
 - `SQL.Observation.Wait` (struct)
+- `SQL.Own` (struct)
 - `SQL.Page` (struct)
 - `SQL.Page.Coder` (struct)
 - `SQL.Paged` (struct)
@@ -181,16 +209,25 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `SQL.Query.Partial` (protocol)
 - `SQL.Query.Representable` (protocol)
 - `SQL.Query.Select` (protocol)
+- `SQL.Related` (struct)
 - `SQL.Row` (struct)
 - `SQL.Rows` (struct)
 - `SQL.Rows.Builder` (enum)
 - `SQL.Search` (enum)
+- `SQL.Search.Answer` (enum)
 - `SQL.Search.Column` (struct)
+- `SQL.Search.Document` (struct)
 - `SQL.Search.Engine` (struct)
+- `SQL.Search.Engine.Indexing` (struct)
+- `SQL.Search.Field` (enum)
+- `SQL.Search.Hit` (struct)
+- `SQL.Search.Index` (struct)
+- `SQL.Search.Key` (struct)
 - `SQL.Search.Query` (struct)
 - `SQL.Search.Query.Group` (struct)
 - `SQL.Search.Snippet` (struct)
 - `SQL.Search.Snippet.Run` (struct)
+- `SQL.Search.Words` (struct)
 - `SQL.Sectioning` (struct)
 - `SQL.Sectioning.Builder` (enum)
 - `SQL.Seed` (struct)
@@ -208,6 +245,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `SQL.Tally` (class)
 - `SQL.Tally.Sum` (struct)
 - `SQL.Transaction` (protocol)
+- `SQL.Unreadable` (struct)
 - `SQL.Update` (struct)
 - `SQL.Update.QueryValue` (typealias)
 - `SQL.UpdateOf` (typealias)
@@ -231,15 +269,29 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Tagged.QueryOutput` (typealias)
 - `Time.Instant.Text` (struct)
 
+### SQL_Interface
+
+- `SQL.Answered` (protocol)
+- `SQL.Coordinating` (protocol)
+- `SQL.Interface` (protocol)
+- `SQL.Operations` (protocol)
+- `SQL.Reading` (protocol)
+- `SQL.Transacted` (protocol)
+- `SQL.Writing` (protocol)
+
 ### SQL_Macros
 
 - `Column(_:as:generated:primaryKey:lazyInitializable:)` (macro)
 - `Column(_:generated:primaryKey:lazyInitializable:)` (macro)
+- `Convert(_:)` (macro)
 - `Ephemeral()` (macro)
+- `Mapped(_:)` (macro)
 - `SQL.Columns.Storage` (enum)
 - `Selection(_:)` (macro)
 - `Table(_:schema:)` (macro)
 - `bind(_:as:)` (macro)
+- `matching(_:_:_:except:)` (macro)
+- `matching(_:_:_:then:_:)` (macro)
 - `sql(_:as:)` (macro)
 
 ### SQL_Migrations
@@ -260,6 +312,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Laws` (enum)
 - `Laws.Collector` (class)
 - `Laws.Lock` (enum)
+- `Laws.Plan` (struct)
+- `Laws.Row` (struct)
 - `Laws.Violation` (struct)
 - `SQL.Recording` (class)
 - `SQL.Recording.Connection` (struct)
@@ -269,6 +323,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ## Laws
 
 - `Laws.absent(_:)`
+- `Laws.indexed(of:engine:)`
+- `Laws.prompt(of:engine:plan:after:documents:asking:)`
 - `Laws.search(of:engine:create:)`
 - `Laws.violations(installing:on:schema:)`
 - `Laws.violations(observing:)`
