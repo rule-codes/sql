@@ -31,3 +31,6 @@ extension Time.Instant.Text: SQL.Query.Decodable {
         }
     }
 }
+
+extension Time.Instant.Text: Swift.Equatable {}
+extension Time.Instant.Text: Swift.Hashable {}

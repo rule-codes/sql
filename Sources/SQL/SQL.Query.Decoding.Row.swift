@@ -140,3 +140,7 @@ extension SQL.Query.Decoding.Row where Source: ~Escapable {
 }
 
 extension SQL.Query.Decoding.Row: Escapable where Source: Escapable {}
+
+extension SQL.Query.Decoding.Row: Swift.Sendable where Source: Swift.Sendable {}
+extension SQL.Query.Decoding.Row: Swift.Equatable where Source: Swift.Equatable {}
+extension SQL.Query.Decoding.Row: Swift.Hashable where Source: Swift.Hashable {}
