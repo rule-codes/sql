@@ -144,6 +144,7 @@ extension Reminder {
         let bytes = Reminder.columns.title.collate(.bytes)
         #expect(try text(bytes) == #""reminder"."title" COLLATE UCS_BASIC"#)
         #expect(try Bytewise().render(bytes.fragment).sql == #""reminder"."title" COLLATE BINARY"#)
+        #expect(SQL.Collations.Bytes().name == "UCS_BASIC")
     }
 
     @Test func `aggregates render their names, their filter and their window`() throws {

@@ -2,6 +2,13 @@ import SQL
 import Testing
 
 @Suite struct `SQL.Search Tests` {
+    @Test func `a key is read from its text and gives back its number`() throws {
+        let key = try #require(SQL.Search.Key("12"))
+        #expect(key == 12)
+        #expect(Int(key) == 12)
+        #expect(SQL.Search.Key("twelve") == nil)
+    }
+
     @Test func `each word is a group`() throws {
         let query = try #require(SQL.Search.Query("composable  architecture"))
         #expect(query.groups.map(\.words) == [["composable"], ["architecture"]])
