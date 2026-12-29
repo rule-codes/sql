@@ -32,17 +32,17 @@ func expectExpansion(
     )
 }
 
-private func expectExpansion(
+func expectExpansion(
     of source: String,
     to expansion: String,
     specs: [String: MacroSpec],
     diagnostics: [DiagnosticSpec] = [],
     fixing: String? = nil,
     to fixed: String? = nil,
-    fileID: StaticString,
-    file: StaticString,
-    line: UInt,
-    column: UInt
+    fileID: StaticString = #fileID,
+    file: StaticString = #filePath,
+    line: UInt = #line,
+    column: UInt = #column
 ) {
     assertMacroExpansion(
         source,

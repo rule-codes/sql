@@ -27,21 +27,20 @@ extension Laws.Collector {
 }
 
 extension Laws {
-    public static func absent<Failure: Swift.Error>(_ body: () async throws(Failure) -> Void) async -> Bool {
+    static func failure<Failure: Swift.Error>(of body: () async throws(Failure) -> Void) async -> Failure? {
         do throws(Failure) {
             try await body()
-            return false
+            return nil
         } catch {
-            return true
+            return error
         }
     }
 
+    public static func absent<Failure: Swift.Error>(_ body: () async throws(Failure) -> Void) async -> Bool {
+        await failure(of: body) != nil
+    }
+
     public static func refusal<Failure: Swift.Error>(_ body: () async throws(Failure) -> Void) async -> String {
-        do throws(Failure) {
-            try await body()
-            return "no refusal"
-        } catch {
-            return "\(error)"
-        }
+        await failure(of: body).map { "\($0)" } ?? "no refusal"
     }
 }

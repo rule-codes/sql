@@ -6,7 +6,7 @@ extension Laws {
     public struct Plan: Sendable {
         let preparing: [ISO.`9075`.`2`.Fragment]
         let explaining: ISO.`9075`.`2`.Fragment
-        let column: Int
+        let column: UInt
         let scanning: @Sendable ([String], SQL.Search.Index) -> [String]
     }
 }
@@ -31,10 +31,10 @@ extension Laws.Plan {
         return Self(preparing: preparing, explaining: "EXPLAIN ", column: 0) { lines, index in
             var nodes: [[String]] = []
             for line in lines {
-                if nodes.isEmpty || line.contains("->") {
-                    nodes.append([line])
+                if !line.contains("->"), let node = nodes.popLast() {
+                    nodes.append(node + [line])
                 } else {
-                    nodes[nodes.index(before: nodes.endIndex)].append(line)
+                    nodes.append([line])
                 }
             }
             return nodes.compactMap { node in

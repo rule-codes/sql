@@ -106,6 +106,12 @@ import Testing
             diagnostics: [warning("Cannot find ')' to match opening '('", column: 7)]
         )
         expectExpansion(
+            of: #"#sql("a - (b")"#,
+            to: #"SQL::SQL.Expression("a - (b")"#,
+            macros: macros,
+            diagnostics: [warning("Cannot find ')' to match opening '('", column: 11)]
+        )
+        expectExpansion(
             of: #"#sql("(a) b)", as: Int.self)"#,
             to: #"SQL::SQL.Expression("(a) b)")"#,
             macros: macros,

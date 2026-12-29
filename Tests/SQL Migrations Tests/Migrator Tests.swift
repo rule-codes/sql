@@ -90,6 +90,25 @@ extension `Migrator Tests` {
             #expect(database.executed.last?.sql.hasPrefix(#"INSERT INTO "_identity_migrations""#) == true)
         }
 
+        @Test func `a database that cannot keep the bookkeeping is a database error, and no migration runs`() async {
+            let database = SQL.Recording()
+            database.fail(.connection("lost"))
+            await #expect(throws: SQL.Migrator<SQL.Recording>.Error.database(.connection("lost"))) {
+                try await SQL.Migrator<SQL.Recording>([SQL.Migration(name: "v1") { _ in }]).migrate(database)
+            }
+            #expect(database.executed.isEmpty)
+        }
+
+        @Test func `a recorded name that is no text is a decoding error`() async {
+            let database = SQL.Recording()
+            database.script([])
+            database.script([SQL.Row(["name": .int(1)])])
+            await #expect(throws: SQL.Migrator<SQL.Recording>.Error.self) {
+                try await SQL.Migrator<SQL.Recording>([SQL.Migration(name: "v1") { _ in }]).migrate(database)
+            }
+            #expect(database.executed.count == 2)
+        }
+
         @Test func `a failing migration names itself and is not recorded`() async {
             let database = SQL.Recording()
             let migrator = SQL.Migrator<SQL.Recording>([SQL.Migration(name: "v1") { _ throws(ISO.`9075`.`3`.Error) in throw .execution("boom") }])
@@ -232,6 +251,22 @@ extension `Migrator Tests` {
                 try await Laws.lock(of: Self.binding(Self.everyCase))
                     == "a 379d76b3d7bf3492922f9ca268790b6125cc58869c71f566b625ddcf3b403ba4\n"
             )
+        }
+
+        @Test func `a lock names the kind of an array's values`() {
+            let kinds: [(ISO.`9075`.`2`.Value.Kind, String)] = [
+                (.bool, "bool"), (.int, "int"), (.double, "double"), (.text, "text"), (.blob, "blob"), (.timestamp, "timestamp"),
+                (.uuid, "uuid"), (.decimal, "decimal"), (.json, "json"),
+            ]
+            for (kind, name) in kinds {
+                #expect(Laws.Lock.text(of: .array([.bool(false)], of: kind)) == "array \(name) [bool false]")
+            }
+        }
+
+        @Test func `a locked migration that no longer runs is a violation`() async throws {
+            let lock = try await Laws.lock(of: Self.migrator(["a": "CREATE TABLE \"a\" (\"id\" INTEGER)", "b": "CREATE TABLE \"b\" (\"id\" INTEGER)"]))
+            let shrunk = Self.migrator(["a": "CREATE TABLE \"a\" (\"id\" INTEGER)"])
+            #expect(try await Laws.violations(of: shrunk, locked: lock).map(\.law) == ["every locked migration still runs"])
         }
 
         @Test func `migrations that bind different values have different locks`() async throws {

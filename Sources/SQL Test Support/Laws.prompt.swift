@@ -11,7 +11,7 @@ extension Laws {
         documents: [SQL.Search.Document]? = nil,
         asking: [String] = ["bakemi", "value77 value154", "ba", "bakemmi"]
     ) async throws(ISO.`9075`.`3`.Error) -> [Violation] {
-        let documents = documents ?? Self.many(8_000)
+        let documents = documents ?? Self.many
         return try await database.withRollback { connection throws(ISO.`9075`.`3`.Error) in
             let index = SQL.Search.Index("sql_search_prompt_laws")
             try engine.create(index, on: connection)
@@ -21,7 +21,10 @@ extension Laws {
             }
             var violations: [Violation] = []
             for typed in asking {
-                guard let words = SQL.Search.Words(typed) else { preconditionFailure("\(typed) asks for something") }
+                guard let words = SQL.Search.Words(typed) else {
+                    violations.append(Violation(law: "\(typed) asks for something", expected: "a word", actual: "none"))
+                    continue
+                }
                 let statements = [
                     engine.matches(words.words, in: index, limit: 20), engine.neighbours(words.words, in: index, limit: 20),
                 ]
@@ -46,16 +49,21 @@ extension Laws {
         "dal", "fen", "gir", "hol", "jum", "lab", "mer", "nil", "por", "sut",
     ]
 
-    static func many(_ count: Int) -> [SQL.Search.Document] {
-        (1...count).map { key in
-            let part = { (power: Int) in Self.syllables[(key - 1) / power % Self.syllables.count] }
-            return SQL.Search.Document(
-                key: SQL.Search.Key(rawValue: key),
-                title: "\(part(400))\(part(20))\(part(1))",
-                secondary: "Module\(key % 97)",
-                text: (1...12).map { "value\((key * $0) % 1_009)" }.joined(separator: " "),
-                priority: Cardinal(Swift.UInt(key % 13))
+    static var many: [SQL.Search.Document] {
+        var titles = syllables.flatMap { first in syllables.flatMap { second in syllables.map { third in first + second + third } } }.makeIterator()
+        var documents: [SQL.Search.Document] = []
+        for key in 1...8_000 {
+            guard let title = titles.next() else { break }
+            documents.append(
+                SQL.Search.Document(
+                    key: SQL.Search.Key(rawValue: key),
+                    title: title,
+                    secondary: "Module\(key % 97)",
+                    text: (1...12).map { "value\((key * $0) % 1_009)" }.joined(separator: " "),
+                    priority: Cardinal(Swift.UInt(key % 13))
+                )
             )
         }
+        return documents
     }
 }

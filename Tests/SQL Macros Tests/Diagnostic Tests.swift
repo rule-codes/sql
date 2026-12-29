@@ -73,7 +73,9 @@ extension `SQL Macros Tests` {
         }
 
         @Test func `a table name that is not a non-empty string literal is refused`() {
-            #expect(messages(of: #"@Table("") struct Box { let id: Int }"#).contains("Argument must be a non-empty string literal"))
+            for name in [#""""#, "name", #""box\(1)""#] {
+                #expect(messages(of: "@Table(\(name)) struct Box { let id: Int }").contains("Argument must be a non-empty string literal"))
+            }
         }
 
         @Test func `a schema that is not a non-empty string literal is refused`() {

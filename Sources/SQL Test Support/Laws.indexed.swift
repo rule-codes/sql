@@ -51,7 +51,7 @@ extension Laws {
             if expected != actual { violations.append(Violation(law: law, expected: "\(expected)", actual: "\(actual)")) }
         }
         func answer(_ typed: String) throws(ISO.`9075`.`3`.Error) -> SQL.Search.Answer {
-            guard let words = SQL.Search.Words(typed) else { preconditionFailure("\(typed) asks for something") }
+            guard let words = SQL.Search.Words(typed) else { throw .decoding("\(typed) asks for nothing") }
             return try engine.answer(words, in: index, on: connection)
         }
         func every(_ typed: String) throws(ISO.`9075`.`3`.Error) -> [SQL.Search.Key] {
