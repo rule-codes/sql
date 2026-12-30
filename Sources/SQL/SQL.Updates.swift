@@ -123,3 +123,5 @@ extension SQL.Updates: SQL.Query.Expression {
         return assignments
     }
 }
+
+extension SQL.Updates: Swift.Sendable where Base: Swift.Sendable {}

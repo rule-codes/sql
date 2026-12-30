@@ -101,3 +101,7 @@ extension SQL.Delete {
         return returning(fragments: From.Definition.all.map(\.returning))
     }
 }
+
+extension SQL.Delete: Swift.Sendable where From: Swift.Sendable, Returning: Swift.Sendable {}
+extension SQL.Delete: Swift.Equatable where From: Swift.Equatable, Returning: Swift.Equatable {}
+extension SQL.Delete: Swift.Hashable where From: Swift.Hashable, Returning: Swift.Hashable {}

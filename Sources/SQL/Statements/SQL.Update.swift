@@ -148,3 +148,5 @@ extension SQL.Update {
         return returning(fragments: From.Definition.all.map(\.returning))
     }
 }
+
+extension SQL.Update: Swift.Sendable where From: Swift.Sendable, Returning: Swift.Sendable {}

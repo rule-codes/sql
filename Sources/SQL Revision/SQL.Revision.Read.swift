@@ -23,3 +23,6 @@ extension SQL.Revision.Read {
         return (value, number)
     }
 }
+
+extension SQL.Revision.Read: Swift.Equatable where Inner: Swift.Equatable {}
+extension SQL.Revision.Read: Swift.Hashable where Inner: Swift.Hashable {}

@@ -19,3 +19,6 @@ extension SQL.Own: SQL.Loading {
         records.map { $0[keyPath: path] }
     }
 }
+
+extension SQL.Own: Swift.Equatable where Record: Swift.Equatable, Value: Swift.Equatable {}
+extension SQL.Own: Swift.Hashable where Record: Swift.Hashable, Value: Swift.Hashable {}

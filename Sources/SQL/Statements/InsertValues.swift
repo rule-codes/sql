@@ -589,3 +589,5 @@ extension SQL.Insert {
         returning(fragments: Into.Definition.all.map(\.returning))
     }
 }
+
+extension SQL.Insert: Swift.Sendable where Into: Swift.Sendable, Returning: Swift.Sendable {}

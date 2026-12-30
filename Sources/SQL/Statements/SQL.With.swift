@@ -65,3 +65,6 @@ extension SQL.Query.Partial where QueryValue: SQL.Table {
         SQL.CTE(tableName: "\(QueryValue.self)", select: query, materialization: materialization)
     }
 }
+
+extension SQL.With: Swift.Equatable where Base: Swift.Equatable {}
+extension SQL.With: Swift.Hashable where Base: Swift.Hashable {}

@@ -381,3 +381,6 @@ extension SQL.Where {
         self = rows.reduce(Self(), +)
     }
 }
+
+extension SQL.Where: Swift.Equatable where From: Swift.Equatable {}
+extension SQL.Where: Swift.Hashable where From: Swift.Hashable {}

@@ -49,3 +49,7 @@ extension SQL.Cases {
         return query
     }
 }
+
+extension SQL.Cases: Swift.Sendable where Base: Swift.Sendable, QueryValue: Swift.Sendable {}
+extension SQL.Cases: Swift.Equatable where Base: Swift.Equatable, QueryValue: Swift.Equatable {}
+extension SQL.Cases: Swift.Hashable where Base: Swift.Hashable, QueryValue: Swift.Hashable {}
