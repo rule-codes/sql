@@ -68,3 +68,6 @@ where Base.Definition: SQL.Keyed.Definition {
         SQL.Aliased<Base, Name>.Primary()
     }
 }
+
+extension SQL.Aliased.Definition: Swift.Equatable where Base: Swift.Equatable, Name: Swift.Equatable {}
+extension SQL.Aliased.Definition: Swift.Hashable where Base: Swift.Hashable, Name: Swift.Hashable {}

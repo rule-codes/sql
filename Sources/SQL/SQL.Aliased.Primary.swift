@@ -34,3 +34,7 @@ where Base.Definition.Primary: SQL.Columns.Expression {
 
 extension SQL.Aliased.Primary: SQL.Columns.Writable
 where Base.Definition.Primary: SQL.Columns.Writable {}
+
+extension SQL.Aliased.Primary: Swift.Sendable where Base: Swift.Sendable, Name: Swift.Sendable {}
+extension SQL.Aliased.Primary: Swift.Equatable where Base: Swift.Equatable, Name: Swift.Equatable {}
+extension SQL.Aliased.Primary: Swift.Hashable where Base: Swift.Hashable, Name: Swift.Hashable {}
