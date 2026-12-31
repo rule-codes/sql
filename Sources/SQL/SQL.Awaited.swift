@@ -1,7 +1,7 @@
 public import ISO_9075_3
 
 extension SQL {
-    public struct Awaited<Base: ISO.`9075`.`3`.Database>: Sendable {
+    public struct Awaited<Base: ISO.`9075`.`3`.Database> {
         let base: @Sendable () async -> Base?
 
         public init(_ base: @escaping @Sendable () async -> Base?) {

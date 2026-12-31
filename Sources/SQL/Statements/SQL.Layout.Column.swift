@@ -1,7 +1,7 @@
 import ISO_9075_2
 
 extension SQL.Layout {
-    public struct Column: Sendable {
+    public struct Column {
         package let name: String?
         let type: any SQL.Query.Representable.Type
     }

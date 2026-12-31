@@ -2,7 +2,7 @@ import Cardinal
 public import ISO_9075_3
 
 extension SQL {
-    @frozen public enum Completion: Sendable, Hashable {
+    @frozen public enum Completion: Hashable {
         case commit
         case rollback
     }

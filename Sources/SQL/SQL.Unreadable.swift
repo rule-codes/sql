@@ -1,5 +1,5 @@
 extension SQL {
-    public struct Unreadable: Swift.Error, Hashable, Sendable {
+    public struct Unreadable: Swift.Error, Hashable {
         public let table: String
         public let column: String
         public let stored: String

@@ -98,3 +98,7 @@ extension Optional.Definition {
         Wrapped.columns[keyPath: keyPath]
     }
 }
+
+extension Optional.Definition: Swift.Sendable {}
+extension Optional.Definition: Swift.Equatable {}
+extension Optional.Definition: Swift.Hashable {}
