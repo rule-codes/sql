@@ -62,6 +62,11 @@ extension Memo {
         #expect(try [Memo.Record(note), other].values().map(\.body) == ["the body", "another"])
     }
 
+    @Test func `values answer their rows, in their order`() {
+        let other = Memo(name: .init(text: "Two"), state: .open, body: "another", value: "")
+        #expect([Memo.Record]([note, other]) == [Memo.Record(note), Memo.Record(other)])
+    }
+
     @Test func `one unreadable row fails the values of all`() {
         let lost = Memo.Record(name: "one", state: "lost", since: note.since, body: "", value: "")
         #expect(throws: ISO.`9075`.`3`.Error.decoding("notes.current state cannot be read: lost")) { try [Memo.Record(note), lost].values() }
