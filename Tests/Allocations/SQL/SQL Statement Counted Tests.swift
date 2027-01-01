@@ -272,7 +272,7 @@
                 Benchmark.consume(coder.shape)
             }
             Self.record("SQL.Page.Coder.serialize(_:into:)", expected: growth) {
-                var buffer: [UInt8] = []
+                var buffer: SQL.Page<Bool>.Coder.Buffer = []
                 do throws(JSON.Error) {
                     Benchmark.consume(try coder.serialize(page, into: &buffer))
                 } catch {}

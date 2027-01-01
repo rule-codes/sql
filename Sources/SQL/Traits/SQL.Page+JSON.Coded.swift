@@ -13,6 +13,10 @@
     }
 
     extension SQL.Page.Coder where Row: JSON.Coded {
+        public typealias Input = JSON.Span.Stream
+        public typealias Output = SQL.Page<Row>
+        public typealias Failure = JSON.Error
+
         public var shape: JSON.Shape {
             object.shape
         }
@@ -22,7 +26,7 @@
             return SQL.Page(rows: output.0, more: output.1)
         }
 
-        public func serialize(_ output: borrowing SQL.Page<Row>, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+        public func serialize(_ output: borrowing SQL.Page<Row>, into buffer: inout Buffer) throws(JSON.Error) {
             try object.serialize((output.rows, output.more), into: &buffer)
         }
     }
