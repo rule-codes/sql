@@ -17,7 +17,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `A migrator with nothing to run writes and renders two statements in one task`() {
             let database = SQL.Recording()
             let migrator = SQL.Migrator<SQL.Recording>()

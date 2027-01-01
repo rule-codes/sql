@@ -241,6 +241,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
                 .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(

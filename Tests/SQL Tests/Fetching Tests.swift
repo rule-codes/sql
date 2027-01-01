@@ -3,9 +3,10 @@ import ISO_9075_3
 import SQL
 import SQL_Macros
 import SQL_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.timeLimit(.minutes(1))) struct `Fetching Tests` {
+@Suite(.hang) struct `Fetching Tests` {
     @Suite struct Unit {}
     @Suite struct `Edge Case` {}
 
@@ -95,7 +96,7 @@ extension `Fetching Tests`.`Edge Case` {
 }
 
 extension `Fetching Tests`.Unit {
-    @Test(.timeLimit(.minutes(1))) func `a page reads one row past its limit, to tell whether more are left`() async throws {
+    @Test func `a page reads one row past its limit, to tell whether more are left`() async throws {
         let database = SQL.Recording()
         let rows = (1...3).map { SQL.Row(["id": .int($0), "id 2": .int($0)]) }
         database.script(rows)

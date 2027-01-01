@@ -4,6 +4,7 @@ import ISO_9075_3
 import SQL
 import SQL_Macros
 import SQL_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite struct `Returning Tests` {
@@ -36,7 +37,7 @@ import Testing
         )
     }
 
-    @Test(.timeLimit(.minutes(1))) func `a query asks the engine whether it has a row`() async throws {
+    @Test(.hang) func `a query asks the engine whether it has a row`() async throws {
         let database = SQL.Recording()
         database.script([SQL.Row(["exists": .int(1)])])
         let found = try await database.read { connection throws(ISO.`9075`.`3`.Error) in

@@ -3,6 +3,7 @@ import ISO_9075_3
 import SQL
 import SQL_Macros
 import SQL_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 private struct Refused: SQL.Failure {
@@ -10,7 +11,7 @@ private struct Refused: SQL.Failure {
     init(_ error: ISO.`9075`.`3`.Error) { self.error = error }
 }
 
-@Suite(.timeLimit(.minutes(1))) struct `SQL.Execution Tests` {
+@Suite(.hang) struct `SQL.Execution Tests` {
     @Test func `a statement without rows is executed, and says how many rows it changed`() async throws {
         let database = SQL.Recording()
         let changed = try await database.write { connection throws(ISO.`9075`.`3`.Error) in

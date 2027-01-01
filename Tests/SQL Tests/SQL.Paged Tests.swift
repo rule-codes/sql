@@ -3,9 +3,10 @@ import ISO_9075_3
 import SQL
 import SQL_Macros
 import SQL_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.timeLimit(.minutes(1))) struct `SQL.Paged Tests` {
+@Suite(.hang) struct `SQL.Paged Tests` {
     @Table("tasks")
     struct Task: Equatable, Sendable {
         let id: Int

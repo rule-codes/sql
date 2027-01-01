@@ -3,6 +3,7 @@ import SQL
 import SQL_Macros
 import SQL_Test
 import SQL_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Apple_Testing_Bridge
 import Test_Runner_Inline_Snapshot
 import Testing
@@ -10,7 +11,7 @@ import Testing
 enum `Values Tests` {}
 
 extension `Values Tests` {
-    @Suite(.snapshots(record: .missing), .timeLimit(.minutes(1)))
+    @Suite(.snapshots(record: .missing), .hang)
     struct `VALUES statements` {
         @Test func `basics`() async {
             await snapshot(as: .sql) {

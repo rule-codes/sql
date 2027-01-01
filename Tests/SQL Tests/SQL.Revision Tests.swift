@@ -3,6 +3,7 @@ import ISO_9075_3
 import SQL
 import SQL_Revision
 import SQL_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `SQL.Revision Tests` {}
@@ -24,7 +25,7 @@ extension `SQL.Revision Tests` {
 
     static func number(_ value: Int64) -> [SQL.Row] { [SQL.Row(["number": .int(value)])] }
 
-    @Suite(.timeLimit(.minutes(1))) struct Test {
+    @Suite(.hang) struct Test {
         @Test func `Creating a revision makes its table with one row at zero`() async throws {
             let database = SQL.Recording()
             try await database.write { connection throws(ISO.`9075`.`3`.Error) in

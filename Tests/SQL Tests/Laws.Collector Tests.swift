@@ -1,7 +1,8 @@
 import SQL_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.timeLimit(.minutes(1))) struct `Laws.Collector Tests` {
+@Suite(.hang) struct `Laws.Collector Tests` {
     enum Refusal: Swift.Error { case refused }
 
     @Test func `an attempt gives its value, and a failed attempt is a violation with no value`() async {

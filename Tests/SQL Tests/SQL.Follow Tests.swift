@@ -1,6 +1,7 @@
 import ISO_9075_3
 import SQL
 import SQL_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
@@ -58,7 +59,7 @@ private final class Count: Sendable {
 
 private struct Refused: Swift.Error, Equatable {}
 
-@Suite(.timeLimit(.minutes(1))) struct `SQL.Follow Tests` {
+@Suite(.hang) struct `SQL.Follow Tests` {
     @Test @MainActor func `a followed read gives each new answer, then ends`() async throws {
         let count = Count()
         var answers: [Int] = []

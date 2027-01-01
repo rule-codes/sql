@@ -1,6 +1,7 @@
 import ISO_9075_3
 import SQL
 import SQL_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `SQL.Transaction Tests` {}
@@ -21,7 +22,7 @@ extension `SQL.Transaction Tests` {
         func run(_ connection: borrowing some ISO.`9075`.`3`.Connection & ~Copyable & ~Escapable) throws(Refusal) -> Int { 7 }
     }
 
-    @Suite(.timeLimit(.minutes(1))) struct Test {
+    @Suite(.hang) struct Test {
         @Test func `A transaction gives its value, its own failure, or the database's error as that failure`() async throws {
             let database = SQL.Recording()
             #expect(try await database.read(Answering()) == 7)

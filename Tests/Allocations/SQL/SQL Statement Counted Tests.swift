@@ -280,7 +280,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `A transaction needs one more slab of memory for the frames of its task`() {
             let database = SQL.Recording()
             let awaited = SQL.Awaited<SQL.Recording> { database }

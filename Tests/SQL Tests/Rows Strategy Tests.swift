@@ -2,6 +2,7 @@ import SQL
 import SQL_Macros
 import SQL_Test
 import SQL_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Apple_Testing_Bridge
 import Test_Runner_Inline_Snapshot
 import Testing
@@ -21,7 +22,7 @@ extension `Rows Strategy Tests` {
         var note: String?
     }
 
-    @Suite(.snapshots(record: .never), .timeLimit(.minutes(1)))
+    @Suite(.snapshots(record: .never), .hang)
     struct `The rows strategy` {
         @Test func `draws a tuple row with one column per element`() async {
             await snapshot(as: .rows { _ in [(1, "One", Int?.none), (22, "Two", Int?.some(3))] }) {

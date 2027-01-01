@@ -4,6 +4,7 @@ import ISO_9075_3
 import SQL
 import SQL_Migrations
 import SQL_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 import Time
 
@@ -18,7 +19,7 @@ extension `Migrator Tests` {
             #expect(migrator.names == ["v1", "v2"])
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a migration of statements runs them in order and is then recorded`() async throws {
+        @Test(.hang) func `a migration of statements runs them in order and is then recorded`() async throws {
             let database = SQL.Recording()
             var migrator = SQL.Migrator<SQL.Recording>()
             migrator.register("v1", statements: [SQL.Expression("CREATE TABLE a"), SQL.Expression("CREATE TABLE b")])
@@ -36,7 +37,7 @@ extension `Migrator Tests` {
 }
 
 extension `Migrator Tests` {
-    @Suite(.timeLimit(.minutes(1))) struct `Migrating a database` {
+    @Suite(.hang) struct `Migrating a database` {
         @Test func `the bookkeeping table comes first, then each migration is recorded`() async throws {
             let database = SQL.Recording()
             try await SQL.Migrator<SQL.Recording>(["v1", "v2"].map { name in SQL.Migration(name: name) { _ in } }).migrate(database)
@@ -121,7 +122,7 @@ extension `Migrator Tests` {
 }
 
 extension `Migrator Tests` {
-    @Suite(.timeLimit(.minutes(1))) struct `Migrating on a connection` {
+    @Suite(.hang) struct `Migrating on a connection` {
         @Test func `one transaction holds the bookkeeping table and every pending migration`() async throws {
             let database = SQL.Recording()
             database.script([])
@@ -153,7 +154,7 @@ extension `Migrator Tests` {
 }
 
 extension `Migrator Tests` {
-    @Suite(.timeLimit(.minutes(1))) struct `Reading the bookkeeping` {
+    @Suite(.hang) struct `Reading the bookkeeping` {
         @Test func `applied reads every recorded name`() async throws {
             let database = SQL.Recording()
             database.script([SQL.Row(["name": .text("v1")]), SQL.Row(["name": .text("v2")])])
@@ -176,7 +177,7 @@ extension `Migrator Tests` {
 }
 
 extension `Migrator Tests` {
-    @Suite(.timeLimit(.minutes(1))) struct `Locking migrations` {
+    @Suite(.hang) struct `Locking migrations` {
         static func migrator(_ statements: [String: ISO.`9075`.`2`.Fragment]) -> SQL.Migrator<SQL.Recording> {
             SQL.Migrator<SQL.Recording>(
                 statements.keys.sorted().map { name in
@@ -279,7 +280,7 @@ extension `Migrator Tests` {
 }
 
 extension `Migrator Tests` {
-    @Suite(.timeLimit(.minutes(1))) struct `Migrating several schemas` {
+    @Suite(.hang) struct `Migrating several schemas` {
         @Test func `each migrator runs in the order given, with its own table`() async throws {
             let database = SQL.Recording()
             let migrators = ["_a_migrations", "_b_migrations"].map { table in

@@ -3,9 +3,10 @@ import ISO_9075_2
 import ISO_9075_3
 import SQL
 import SQL_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.timeLimit(.minutes(1))) struct `Savepoint Tests` {
+@Suite(.hang) struct `Savepoint Tests` {
     struct Refused: Swift.Error, Equatable {}
 
     @Test func `a savepoint that commits is released`() async throws {
