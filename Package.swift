@@ -160,6 +160,8 @@ let package = Package(
                 .target(name: "SQL Macros"),
                 .target(name: "SQL Migrations"),
                 .target(name: "SQL Revision"),
+                .target(name: "SQL Interface", condition: .when(traits: ["Interface"])),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "ISO 9075-2", package: "iso-9075-2"),
                 .product(name: "ISO 9075-3", package: "iso-9075-3"),
