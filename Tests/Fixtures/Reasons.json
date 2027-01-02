@@ -1,38 +1,31 @@
 [
   {
-    "place": "Sources/SQL/Internal/String.swift swapping unseen",
-    "digest": "2bfc777b278bac67-deb1f3e7ee169a6e",
-    "claim": "safe",
-    "reason": "String.replacing(_:with:) of the standard library takes every pair of strings, an empty one included. The only callers in this module hand over literals for the part and its replacement, and any text to search.",
-    "writer": 9937
-  },
-  {
     "place": "Sources/SQL/KeyPath where Root is SQL.Table.swift joined unseen",
-    "digest": "c46149ee4141dd1c-93bbc27a2ad405de",
+    "digest": "c46149ee4141dd1c-f102313a361f50cc",
     "claim": "safe",
     "reason": "PartialKeyPath.appending(path:) gives nil when the root of the second path is not the value of the first; it does not stop. Here the second path is typed PartialKeyPath<Value>, and the optional is handed on.",
-    "writer": 9937
+    "writer": 11727
   },
   {
     "place": "Sources/SQL/KeyPath where Root is SQL.Table.swift through unseen",
-    "digest": "7fa08278412445b5-28dcdd53d1bcd6aa",
+    "digest": "7fa08278412445b5-d7cc9c88e32a6b78",
     "claim": "safe",
     "reason": "KeyPath.appending(path:) needs a second path whose root is the value of the first. The parameter member is typed KeyPath<Value, Member>, so the compiler holds that for every caller.",
-    "writer": 9937
+    "writer": 11727
   },
   {
     "place": "Sources/SQL/SQL.Column.swift fieldOffset unseen",
-    "digest": "b0645613d00b952e-ff1d42e98b8466ee",
+    "digest": "b0645613d00b952e-118eee3ee1aa0fa4",
     "claim": "safe",
     "reason": "MemoryLayout.offset(of:) gives nil for a path that is no stored field; it does not stop. The path is the column's own, typed PartialKeyPath<Root>, and the optional is handed on.",
-    "writer": 9937
+    "writer": 11727
   },
   {
     "place": "Sources/SQL/SQL.Loaded.swift values index",
-    "digest": "074b34460766f44f-dc61a2d34d0c5f3b",
+    "digest": "074b34460766f44f-41128e3b7934631f",
     "claim": "safe",
     "reason": "index comes from records.indices, and each of the columns was made by Part.column(of:from:_:), whose guard values.count == records.count throws unless there are as many values as records.",
-    "writer": 10086
+    "writer": 11727
   },
   {
     "place": "Sources/SQL/SQL.Observation.Observers.swift init index",
@@ -43,17 +36,17 @@
   },
   {
     "place": "Sources/SQL/SQL.Tally.waiting.swift passes unseen",
-    "digest": "0874dcb24ec8a2ef-bab047cc8d050e41",
+    "digest": "0874dcb24ec8a2ef-60bd839eea6c3e8f",
     "claim": "safe",
     "reason": "Clock.sleep(for:) throws when its task is cancelled, and that is caught. step is the smaller of left and one day and left starts at max(interval, .zero), so the clock is never asked for a negative time or for more than a day past its present moment.",
-    "writer": 9937
+    "writer": 11727
   },
   {
     "place": "Sources/SQL/SQL.Tally.waiting.swift passes arithmetic",
-    "digest": "16a91886d8636349-bab047cc8d050e41",
+    "digest": "16a91886d8636349-60bd839eea6c3e8f",
     "claim": "safe",
     "reason": "left starts at max(interval, .zero) and step is min(left, .seconds(86_400)), so step is at least zero and at most left, and the difference stays between zero and left.",
-    "writer": 9937
+    "writer": 11727
   },
   {
     "place": "Sources/SQL/Internal/ISO.9075.2.Fragment.swift ISO.`9075`.`2`.Fragment.init comparison",
@@ -68,20 +61,6 @@
     "claim": "unnoticeable",
     "reason": "SQL.Follow.Listener.follow(_:_:into:) ends the stream and returns at the first failed answer, so no caller ever sees a second failure that could be equal to the first.",
     "writer": 9783
-  },
-  {
-    "place": "Sources/SQL Macros Implementation/Internal/Diagnostic.swift error unseen",
-    "digest": "b0945f91f202348b-1e973328f0a6655d",
-    "claim": "safe",
-    "reason": "The initializer of swift-syntax's Diagnostic only stores what it is given; without a position it reads the start of the node, which every node has. This function hands over its own arguments, and any node, text, notes and repairs are accepted.",
-    "writer": 9937
-  },
-  {
-    "place": "Sources/SQL Macros Implementation/Internal/Diagnostic.swift warning unseen",
-    "digest": "db8c905210347f1f-71f20b81a8ded8c7",
-    "claim": "safe",
-    "reason": "The initializer of swift-syntax's Diagnostic only stores what it is given; without a position it reads the start of the node, which every node has. This function hands over its own arguments, and any node, position, text and repairs are accepted.",
-    "writer": 9937
   },
   {
     "place": "Sources/SQL Macros Implementation/Internal/Diagnostic.swift warning unseen",
@@ -102,13 +81,6 @@
     "digest": "5d05f05ca3e147b8-2d523c95cb77f2d0",
     "claim": "safe",
     "reason": "MacroExpansionFixItMessage of swift-syntax is a struct that stores one string and takes every string. This function hands over its parameter message.",
-    "writer": 9937
-  },
-  {
-    "place": "Sources/SQL Macros Implementation/Internal/MacroExpansionContext.swift report unseen",
-    "digest": "3b628701af366703-e488cf5fbb6190c4",
-    "claim": "safe",
-    "reason": "MacroExpansionContext.diagnose takes every diagnostic; the contexts of swift-syntax append it to an array. This function hands over its own parameter.",
     "writer": 9937
   },
   {
@@ -134,17 +106,17 @@
   },
   {
     "place": "Sources/SQL/Search/SQL.Search.Analysis.swift terms index",
-    "digest": "aaf15c0facf9e15e-cfc2199425120cf3",
+    "digest": "aaf15c0facf9e15e-1f89a5f209403e38",
     "claim": "safe",
     "reason": "The range runs from the start of one part to the end of a part that is not before it, and terms made every part by word.split in this function, so both places are places of word.",
-    "writer": 9937
+    "writer": 11727
   },
   {
     "place": "Sources/SQL/Search/SQL.Search.Analysis.swift terms range",
-    "digest": "35d053d59880e0e7-cfc2199425120cf3",
+    "digest": "35d053d59880e0e7-1f89a5f209403e38",
     "claim": "safe",
     "reason": "last comes from first..<runs.endIndex in the loop around this line, so the part it names is the first one or stands after it. word.split gives the parts in the order of the word, so the end of that part is not before the start of the first.",
-    "writer": 9937
+    "writer": 11727
   },
   {
     "place": "Sources/SQL/Search/SQL.Search.Snippet.swift init precondition",
@@ -162,58 +134,58 @@
   },
   {
     "place": "Sources/SQL/Statements/SQL.Layout.swift columnIndex unseen",
-    "digest": "80b908b888d7b682-346c4926d170d55a",
+    "digest": "9024d4acec3a25ef-d3ca0dc4ca99388e",
     "claim": "safe",
     "reason": "MemoryLayout.offset(of:) gives nil for a path that is no stored field; it does not stop. The path is typed PartialKeyPath<Value> and the layout asked is that of Value, and the guard answers nil with nil.",
-    "writer": 9937
+    "writer": 11727
   },
   {
     "place": "Sources/SQL/_Null.swift escaped index",
-    "digest": "b804e8a6d8af725f-5f71375debcd7b98",
+    "digest": "b804e8a6d8af725f-e23dee2c68ff08e0",
     "claim": "safe",
     "reason": "`index` is one of the indices of this same `literal.utf8`, which nothing changes.",
-    "writer": 10784
+    "writer": 11727
   },
   {
     "place": "Sources/SQL/_Null.swift escaped index",
-    "digest": "9c771790faecd26e-5f71375debcd7b98",
+    "digest": "9c771790faecd26e-e23dee2c68ff08e0",
     "claim": "safe",
     "reason": "`start` is the start of the text or an index that an earlier turn of this loop gave, and `index` is one that this turn gave; both lie at an ASCII byte or at the start, so both are indices of the same text.",
-    "writer": 10784
+    "writer": 11727
   },
   {
     "place": "Sources/SQL/_Null.swift escaped range",
-    "digest": "01259a7b375e90ac-5f71375debcd7b98",
+    "digest": "01259a7b375e90ac-e23dee2c68ff08e0",
     "claim": "safe",
     "reason": "`start` is the start of the text or an index that an earlier turn of this loop gave, and the indices come in rising order, so `start` is at or before `index`.",
-    "writer": 10784
+    "writer": 11727
   },
   {
     "place": "Sources/SQL/_Null.swift escaped index",
-    "digest": "ab65ea2573bfb7e6-5f71375debcd7b98",
+    "digest": "ab65ea2573bfb7e6-e23dee2c68ff08e0",
     "claim": "safe",
     "reason": "`start` is the start of the text or an index that an earlier turn of this loop gave, and so it is an index of `literal`, or its end when it is empty.",
-    "writer": 10784
+    "writer": 11727
   },
   {
     "place": "Sources/SQL Foundation Integration/Date+SQL.Query.Bindable.swift init unseen",
-    "digest": "3e70d41e80389f92-96d2a7ba49251b5b",
+    "digest": "b70cce5048c6d757-11ac9dd644cee20d",
     "claim": "safe",
     "reason": "Date.init(timeIntervalSince1970:) of Foundation stores the number it is given and takes every Double, infinite and not a number included. This initializer hands over the sum of two finite numbers made of an instant's integers.",
-    "writer": 10086
+    "writer": 11727
   },
   {
     "place": "Sources/SQL Foundation Integration/URL+SQL.Query.Bindable.swift init unseen",
-    "digest": "fe239a9a2bf9dfed-fa6a4f5c042067fd",
+    "digest": "4ffaae9d7b15a214-5eb9c0d3fdd4acf3",
     "claim": "safe",
     "reason": "URL.init(string:) of Foundation gives nil for a text that is no URL; it does not stop. This initializer hands over any stored text, and its guard throws where the answer is nil.",
-    "writer": 10086
+    "writer": 11727
   },
   {
     "place": "Sources/SQL Foundation Integration/UUID+SQL.Query.Bindable.swift init unseen",
-    "digest": "fffe708d2957db76-32aed2954563913f",
+    "digest": "2833bd684376d6d8-7426847f2ab6c311",
     "claim": "safe",
     "reason": "UUID.init(uuid:) of Foundation stores the sixteen bytes it is given and takes every value of them. This initializer hands over the bytes of the UUID it decoded.",
-    "writer": 10086
+    "writer": 11727
   }
 ]
